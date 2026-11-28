@@ -115,10 +115,15 @@ the Vitest suite.
     cost gold + iron ore (from village chests and cave veins), while the Iron Sword and
     Ember Staff cost gold + steel ingots. **Buy 1** is disabled until you can cover the
     whole price; a failed purchase toasts exactly what you are short of (e.g. "Need 2 more
-    Steel Ingot"). Steel is deliberately scarce: village and cave chests, steel veins in
-    the Crystal Cave, and **+2 Steel Ingot** on each of Brennan's three class-filtered
-    quests. **Ask about work** opens his quest list on top of the shop; closing it returns
-    you to the wares. Walk away and the shop closes.
+    Steel Ingot").     Steel is deliberately scarce: village and cave chests, steel veins in
+    the Crystal Cave, **+2 Steel Ingot** on each of Brennan's three class-filtered
+    quests, and **Forge work** at the top of the panel. There, **Smelt** trades
+    3 Iron Ore + 6 gold for 1 Steel Ingot from the data table in
+    `src/economy/smelting.ts`; the button stays disabled until ore, gold and pack room are
+    all there, and a failed batch never consumes your ore. **Ask about work** opens his
+    quest list on top of the shop; closing it returns you to the wares. Walk away and the
+    shop closes.
+
 13. **The Crystal Cave:** buy Brennan's **Miner's Pickaxe** (25 gold + 3 Iron Ore — iron
     comes from village chests and cave veins, so you can afford one before you ever see a
     cave), select it in the hotbar, then follow the Thornwood's main path east to the
@@ -361,23 +366,26 @@ mining / Crystal Cave plan — live locally (and untracked, like `.agents/` itse
 - Inventory is in scope by explicit sign-off: a 9-slot hotbar, a 27-slot pack, four
   equipment slots with stat bonuses, chest loot (walk up + **E**), and quest item rewards.
   Loose ground pickups are gone; chests are the only source of supplies. **Still out of
-  scope:** crafting, and combat.
+  scope:** other crafting, and combat.
 - Tree felling, the gold wallet, and trading wood are in scope by explicit sign-off (the
   `fifth_plan.md` override). The axe must be the selected hotbar item; trees take three
   hits, drop wood, and leave a permanent stump until replanted. The trader buys wood and
   sells saplings, both from data-driven tables (`src/economy/trade.ts`: 4 g per log, 12 g
   per sapling); gold persists in `dragonborne.wallet`. **Buying items** and **tree
   regrowth** are signed off by the regeneration plan — but only via the sapling loop:
-  purchase a sapling, select it at a stump, press **E**. **Still out of scope:** crafting,
-  durability, and passive regrowth that needs no sapling.
+  purchase a sapling, select it at a stump, press **E**. **Still out of scope:** other
+  crafting, durability, and passive regrowth that needs no sapling.
 - Brennan's smithy is in scope by explicit sign-off: a `smith` NPC service opens a shop
   panel selling eleven wares, each priced in **gold AND materials** from the data table in
   `src/economy/smith.ts` (iron-tier goods cost iron ore, steel-tier goods cost steel
   ingots), charged all-or-nothing via `smithShortfall`. Steel reaches the economy through
   village and cave chests, `+2` on each of Brennan's three quests, and the steel veins
-  mined in the Crystal Cave — the smithy itself is an `iron-ore`/`steel-ingot` sink, not a
-  source. Iron comes only from village chests and cave iron veins; no forest or cave chest
-  holds iron. **Still out of scope:** smelting or crafting raw materials into steel.
+  mined in the Crystal Cave, and Brennan's **Forge work** section. There, a data-driven
+  recipe in `src/economy/smelting.ts` trades **3 Iron Ore + 6 gold → 1 Steel Ingot**;
+  `smeltBatch` is all-or-nothing, and its shortfall, capacity and status helpers are pure
+  and unit-tested. The ware table is unchanged. Iron comes from village chests and cave
+  iron veins; no forest or cave chest holds iron. **Still out of scope:** other crafting,
+  building, and combat.
 - Mining is in scope by explicit sign-off (`.agents/plans/plan.md`): the **Miner's
   Pickaxe** sold by Brennan (25 gold + 3 iron ore), the `o`/`v`/`x` tiles in
   `src/world/tileset.ts`, and a third area — the Crystal Cave — on a portal off the
@@ -387,7 +395,7 @@ mining / Crystal Cave plan — live locally (and untracked, like `.agents/` itse
   pocket on reload, with no regrowth and no refining step. The resized cave carries a
   `caveLayout` version; a save written against an older layout has its `mine:cave:*` flags
   cleared once, and a saved position inside new rock falls back to the entry hall.
-  **Still out of scope:** smelting, crafting, combat, and multiplayer.
+  **Still out of scope:** other crafting, combat, and multiplayer.
 - Cave darkness and torches are in scope by the same sign-off: a render-texture darkness
   overlay with a radial hole around the player (`src/scenes/caveDarkness.ts`), a torch that
   lights automatically while carried in the cave, burns for `TORCH_BURN_MS` (90 s) per
@@ -414,7 +422,7 @@ mining / Crystal Cave plan — live locally (and untracked, like `.agents/` itse
   area placements and finds the next portal on a shortest route, while `src/compass/logic.ts`
   and `src/compass/status.ts` are pure direction/distance/HUD formatting. It reads the pin and
   world data only — no new localStorage key.
-- Explicitly out of scope: multiplayer, combat, crafting/building, and branching
+- Explicitly out of scope: multiplayer, combat, other crafting/building, and branching
   narrative content.
 
 ## Still TBD
@@ -454,7 +462,8 @@ authoring approach, art style, and any backend beyond localStorage.
 - `src/escort/` — escort definition/progress types, pure start/arrival/follower/portal rules,
   route data, status view model, versioned storage, and the subscribing store singleton
 - `src/economy/` — gold wallet pure helpers, versioned storage, subscribing store, the
-  trader's buy/sell price tables, and the smith's ware cost table + shortfall helpers
+  trader's buy/sell price tables, the smith's ware cost table + shortfall helpers, and
+  data-driven smelting recipes with pure transaction and status helpers
 - `src/scenes/` — `BootScene` (routes into the game, resumes saved progress and runs the
   cave-layout migration), `WorldScene` (movement, NPCs and their schedules, portals,
   rooms/doors, chests, chopping, replanting, mining, torch fuel, clock/weather, HUD),
