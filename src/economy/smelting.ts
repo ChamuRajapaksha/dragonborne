@@ -1,3 +1,5 @@
+import { remainingCapacity } from '../inventory/logic'
+import type { InventoryState } from '../inventory/types'
 import type { SmithItemCost } from './smith'
 
 export interface SmeltingRecipe {
@@ -31,4 +33,31 @@ export function formatSmeltingCost(
     `${recipe.gold} gold`,
   ]
   return `${parts.join(' + ')} → ${recipe.output.quantity} ${nameFor(recipe.output.itemId)}`
+}
+
+export interface SmeltingShortfall {
+  gold: number
+  items: SmithItemCost[]
+}
+
+export function smeltingShortfall(
+  gold: number,
+  held: Readonly<Record<string, number>>,
+  recipe: SmeltingRecipe,
+): SmeltingShortfall | null {
+  const missingGold = Math.max(0, recipe.gold - gold)
+  const missingItems: SmithItemCost[] = []
+  for (const line of recipe.inputs) {
+    const missing = Math.max(0, line.quantity - (held[line.itemId] ?? 0))
+    if (missing > 0) missingItems.push({ itemId: line.itemId, quantity: missing })
+  }
+  if (missingGold === 0 && missingItems.length === 0) return null
+  return { gold: missingGold, items: missingItems }
+}
+
+export function smeltingRoom(state: InventoryState, recipe: SmeltingRecipe): number {
+  return (
+    remainingCapacity(state, recipe.output.itemId, 'hotbar') +
+    remainingCapacity(state, recipe.output.itemId, 'slots')
+  )
 }
