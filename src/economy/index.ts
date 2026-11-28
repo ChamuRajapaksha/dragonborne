@@ -27,3 +27,5 @@ export {
   smeltingRoom,
   smeltingShortfall,
 } from './smelting'
+export type { SmeltingStatus, SmeltingStatusKind } from './smeltingStatus'
+export { smeltingStatus } from './smeltingStatus'
