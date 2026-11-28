@@ -148,11 +148,11 @@ pre-validated by `smithShortfall` over gold plus material counts across slots an
 hotbar, so a purchase is all-or-nothing and a short payment toasts the exact
 shortfall. Steel enters the economy only through five one-time `onceFlag` ground
 pickups (two forest, three village) and `+2 steel-ingot` on each of Brennan's three
-class-filtered quests — no smelting, no crafting. An **Ask about work** button layers
-his existing quest popup on top of the shop (closing quests returns to the wares), and
-walk-away closes both, mirroring the trade panel's flags and DOM-existence sync. This
-sign-off covers **buying wares for gold + materials** only; smelting, mining, combat
-and multiplayer remain banned.
+class-filtered quests — no smelting, no crafting at the time. An **Ask about work** button
+layers his existing quest popup on top of the shop (closing quests returns to the wares),
+and walk-away closes both, mirroring the trade panel's flags and DOM-existence sync. This
+sign-off covers **buying wares for gold + materials** only; forge smelting was signed off
+separately below, while building, combat and multiplayer remain banned.
 
 **Signed off in `.agents/plans/plan.md` (mining — pickaxe, ore nodes, and the Crystal
 Cave):** breaking ore nodes with a pickaxe is **in scope**. Brennan adds an eleventh ware,
@@ -169,9 +169,18 @@ permanent — `mine:${areaId}:${x},${y}` flags in world progress restore every n
 walkable mined-out pocket on reload (no regrowth, no clear function).
 `src/world/mapRules.ts` now requires every mineable tile to have a reachable walkable
 neighbour, so no vein can be sealed inside rock. This sign-off **supersedes every
-"mining" out-of-scope entry above**; smelting (ore → ingot refining), crafting, combat and
-multiplayer remain banned — steel enters the economy as the `steel-ingot` a steel vein
-drops, with no refining step.
+"mining" out-of-scope entry above**; steel veins still drop `steel-ingot` directly with no
+refining step, and forge smelting is signed off separately below. Other crafting,
+building, combat and multiplayer remain banned.
+
+**Signed off in `.agents/plans/crafting-smelting.md` (forge smelting — ore → ingot refining):**
+Brennan's smith panel has a **Forge work** section driven by `SMELTING_RECIPES` in
+`src/economy/smelting.ts`. The starter recipe trades **3 iron-ore + 6 gold → 1 steel-ingot**;
+shortfall, output capacity and the `smeltBatch` transaction are pure helpers with unit
+tests, and the panel's status view model disables **Smelt** until ore, gold and pack room
+are all available. A failed batch consumes nothing, no new localStorage key is added, and
+ware prices, quest rewards and ore nodes are unchanged. This sign-off covers **smelting
+only** — other crafting, building, combat and multiplayer remain out of scope.
 
 ---
 
@@ -265,10 +274,12 @@ type Quest = {
 - Use placeholder art (rectangles, circles, basic shapes) — do not spend time on final visuals.
 - Flag back if "Terraria-like" is expected to include crafting/building — current scope assumes it does not. Mining **is** in scope (see §5.5).
 - Do not add multiplayer or combat systems in this phase without explicit sign-off.
-- Inventory/equipment/world pickups **have** explicit sign-off and are implemented (see §5.5); crafting and building do not.
-- Tree felling and trading (sell wood for gold) **have** explicit sign-off and are implemented (see §5.5); crafting does not.
+- Inventory/equipment/world pickups **have** explicit sign-off and are implemented (see §5.5); other crafting and building do not.
+- Tree felling and trading (sell wood for gold) **have** explicit sign-off and are implemented (see §5.5); other crafting does not.
 - The forest layout redesign **has** explicit sign-off (see §5.5): a trail network with ~35–45 choppable trunks, map data pure in `src/world/maps.ts`, rules in `src/world/mapRules.ts`.
 - The forest regeneration & sapling loop **has** explicit sign-off (see §5.5): seeded procedural forest with full 2×2 walkable connectivity, a 12-gold sapling sold by the trader, and replanting felled stumps with **E** — which signs off *buying items* and *tree regrowth via saplings*, superseding those two out-of-scope entries above. Passive natural regrowth, combat and multiplayer remain out of scope.
-- Brennan's smithy **has** explicit sign-off (see §5.5): a `smith` NPC service selling eleven wares for gold AND iron-ore/steel-ingot from the data table in `src/economy/smith.ts`, steel fed by one-time pickups, quest rewards and mined steel veins, with an **Ask about work** button layering his class-filtered quests on top. Smelting, combat and multiplayer remain out of scope.
-- Mining **has** explicit sign-off (see §5.5): a pickaxe sold by Brennan (25 g + 3 iron-ore), ore definitions in `src/world/ore.ts`, `mine:` depletion flags in `src/world/progress.ts`, and the Crystal Cave as a third area off the Thornwood main path — which supersedes the "mining" out-of-scope entries above. Smelting (ore → ingot refining), crafting, combat and multiplayer remain banned.
-- **Phaser version:** this project uses Phaser 4, not Phaser 3. Phaser 4 has a rebuilt WebGL renderer and a cleaner logic/rendering separation compared to Phaser 3 — use the project's Phaser 4 skill for engine-specific conventions rather than defaulting to older Phaser 3 patterns you may know from training data. If a Phaser 3 vs 4 API difference matters for a given step, flag it rather than guessing.
+- Brennan's smithy **has** explicit sign-off (see §5.5): a `smith` NPC service selling eleven wares for gold AND iron-ore/steel-ingot from the data table in `src/economy/smith.ts`, steel fed by one-time pickups, quest rewards and mined steel veins, with an **Ask about work** button layering his class-filtered quests on top. Forge smelting has since been signed off (below); building, combat and multiplayer remain out of scope.
+- Mining **has** explicit sign-off (see §5.5): a pickaxe sold by Brennan (25 g + 3 iron-ore), ore definitions in `src/world/ore.ts`, `mine:` depletion flags in `src/world/progress.ts`, and the Crystal Cave as a third area off the Thornwood main path — which supersedes the "mining" out-of-scope entries above. Forge smelting is separately signed off (below); other crafting, building, combat and multiplayer remain banned.
+- Forge smelting **has** explicit sign-off (see §5.5): one data-driven ore-to-ingot recipe in `src/economy/smelting.ts`, pure affordability/transaction/status helpers, and a **Forge work** section in the smith panel. Other crafting and building remain out of scope.
+- **Phaser version:** this project uses Phaser 4, not Phaser 3.
+ Phaser 4 has a rebuilt WebGL renderer and a cleaner logic/rendering separation compared to Phaser 3 — use the project's Phaser 4 skill for engine-specific conventions rather than defaulting to older Phaser 3 patterns you may know from training data. If a Phaser 3 vs 4 API difference matters for a given step, flag it rather than guessing.
