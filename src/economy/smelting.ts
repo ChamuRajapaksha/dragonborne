@@ -95,7 +95,9 @@ export function smeltBatch(state: InventoryState, recipe: SmeltingRecipe): Smelt
   const intoHotbar = addItem(next, recipe.output.itemId, recipe.output.quantity, 'hotbar')
   next = intoHotbar.state
   if (intoHotbar.remainder > 0) {
-    next = addItem(next, recipe.output.itemId, intoHotbar.remainder).state
+    const intoPack = addItem(next, recipe.output.itemId, intoHotbar.remainder, 'slots')
+    if (intoPack.remainder > 0) return { state, crafted: 0, reason: 'full' }
+    next = intoPack.state
   }
 
   return { state: next, crafted: recipe.output.quantity, reason: 'ok' }

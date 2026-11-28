@@ -3,11 +3,12 @@ import {
   SMELTING_RECIPES,
   formatSmeltingCost,
   getSmeltingRecipe,
+  smeltBatch,
   smeltingRoom,
   smeltingShortfall,
 } from './smelting'
 import { getItemById } from '../inventory/catalog'
-import { addItem, createEmptyInventory } from '../inventory/logic'
+import { addItem, countItem, createEmptyInventory } from '../inventory/logic'
 import { HOTBAR_SLOT_COUNT, INVENTORY_SLOT_COUNT } from '../inventory/types'
 import type { InventoryState } from '../inventory/types'
 
@@ -153,5 +154,75 @@ describe('smeltingRoom', () => {
   it('returns no room for an output that is not in the catalog', () => {
     const unknown = { ...recipe, output: { itemId: 'unknown', quantity: 1 } }
     expect(smeltingRoom(createEmptyInventory(), unknown)).toBe(0)
+  })
+})
+
+describe('smeltBatch', () => {
+  const recipe = getSmeltingRecipe('steel-ingot')!
+
+  function fillAll(state: InventoryState, itemId: string): InventoryState {
+    let next = state
+    for (let index = 0; index < HOTBAR_SLOT_COUNT; index += 1) {
+      next = addItem(next, itemId, 99, 'hotbar').state
+    }
+    for (let index = 0; index < INVENTORY_SLOT_COUNT; index += 1) {
+      next = addItem(next, itemId, 99).state
+    }
+    return next
+  }
+
+  it('consumes the ore and grants one ingot', () => {
+    const state = addItem(createEmptyInventory(), 'iron-ore', 3).state
+    const result = smeltBatch(state, recipe)
+    expect(result.reason).toBe('ok')
+    expect(result.crafted).toBe(1)
+    expect(countItem(result.state, 'iron-ore')).toBe(0)
+    expect(countItem(result.state, 'steel-ingot', 'hotbar')).toBe(1)
+  })
+
+  it('takes ore from the pack before the hotbar', () => {
+    let state = addItem(createEmptyInventory(), 'iron-ore', 3, 'hotbar').state
+    state = addItem(state, 'iron-ore', 3).state
+    const result = smeltBatch(state, recipe)
+    expect(result.reason).toBe('ok')
+    expect(countItem(result.state, 'iron-ore', 'slots')).toBe(0)
+    expect(countItem(result.state, 'iron-ore', 'hotbar')).toBe(3)
+  })
+
+  it('puts the output in the pack when the hotbar is full', () => {
+    let state = createEmptyInventory()
+    for (let index = 0; index < HOTBAR_SLOT_COUNT; index += 1) {
+      state = addItem(state, 'steel-ingot', 99, 'hotbar').state
+    }
+    state = addItem(state, 'iron-ore', 3).state
+    const bulk = { ...recipe, output: { itemId: 'steel-ingot', quantity: 2 } }
+    const result = smeltBatch(state, bulk)
+    expect(result.reason).toBe('ok')
+    expect(countItem(result.state, 'steel-ingot', 'hotbar')).toBe(9 * 99)
+    expect(countItem(result.state, 'steel-ingot', 'slots')).toBe(2)
+  })
+
+  it('leaves the input untouched and returns no output when ore is short', () => {
+    const state = addItem(createEmptyInventory(), 'iron-ore', 2).state
+    const before = JSON.stringify(state)
+    const result = smeltBatch(state, recipe)
+    expect(result).toEqual({ state, crafted: 0, reason: 'short' })
+    expect(JSON.stringify(state)).toBe(before)
+  })
+
+  it('leaves the ore in place when every slot is occupied', () => {
+    const state = fillAll(createEmptyInventory(), 'iron-ore')
+    const before = JSON.stringify(state)
+    const result = smeltBatch(state, recipe)
+    expect(result).toEqual({ state, crafted: 0, reason: 'full' })
+    expect(JSON.stringify(state)).toBe(before)
+  })
+
+  it('rejects a recipe with no inputs or no output', () => {
+    const state = addItem(createEmptyInventory(), 'iron-ore', 3).state
+    expect(smeltBatch(state, { ...recipe, inputs: [] }).reason).toBe('invalid')
+    expect(smeltBatch(state, { ...recipe, output: { itemId: 'steel-ingot', quantity: 0 } }).reason).toBe(
+      'invalid',
+    )
   })
 })
