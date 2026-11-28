@@ -18,3 +18,12 @@ export {
   getSmithOffer,
   smithShortfall,
 } from './smith'
+export type { SmeltResult, SmeltingRecipe, SmeltingShortfall } from './smelting'
+export {
+  SMELTING_RECIPES,
+  formatSmeltingCost,
+  getSmeltingRecipe,
+  smeltBatch,
+  smeltingRoom,
+  smeltingShortfall,
+} from './smelting'
