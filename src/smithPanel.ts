@@ -8,16 +8,19 @@
  * on top of the shop; closing quests lands back on the wares.
  */
 import {
+  SMELTING_RECIPES,
   SMITH_OFFERS,
   discountedSmithOffer,
   formatGold,
   formatSmithCost,
+  formatSmeltingCost,
   getGold,
   getSmithOffer,
+  smeltingStatus,
   smithShortfall,
   updateGold,
 } from './economy'
-import type { SmithOffer, SmithShortfall } from './economy'
+import type { SmithItemCost, SmithOffer, SmithShortfall, SmeltingRecipe } from './economy'
 import { formatShopStanding, getAllReputation, getReputation, tierFor } from './factions'
 import {
   addItem,
@@ -27,7 +30,7 @@ import {
   removeItemEverywhere,
   updateInventory,
 } from './inventory'
-import type { ItemKind, StatKey } from './inventory'
+import type { InventoryState, ItemKind, StatKey } from './inventory'
 import { npcGreeting } from './story'
 import type { NpcDefinition } from './story'
 import { paintItemIcons } from './itemIcon'
@@ -94,12 +97,21 @@ function effectLine(itemId: string): string {
  * green when owned, red when short, both decided by the same `smithShortfall`
  * that gates the purchase.
  */
-function costHtml(offer: SmithOffer, missing: SmithShortfall | null): string {
+interface CostGap {
+  gold: number
+  items: readonly SmithItemCost[]
+}
+
+function costHtml(
+  gold: number,
+  items: readonly SmithItemCost[],
+  missing: CostGap | null,
+): string {
   const shortGold = (missing?.gold ?? 0) > 0
   const shortItems = new Set(missing?.items.map((line) => line.itemId) ?? [])
   const parts = [
-    `<span class="${shortGold ? 'cost-short' : 'cost-met'}">${offer.cost.gold} gold</span>`,
-    ...offer.cost.items.map(
+    `<span class="${shortGold ? 'cost-short' : 'cost-met'}">${gold} gold</span>`,
+    ...items.map(
       (line) =>
         `<span class="${shortItems.has(line.itemId) ? 'cost-short' : 'cost-met'}">${
           line.quantity
@@ -139,7 +151,7 @@ function smithRowHtml(
             <span class="trade-row-name">${nameFor(itemId)}</span>
             <span class="trade-row-effect">${effectLine(itemId)}</span>
           </span>
-          <span class="trade-row-deal">${costHtml(offer, missing)}</span>
+          <span class="trade-row-deal">${costHtml(offer.cost.gold, offer.cost.items, missing)}</span>
           <span class="trade-row-actions">
             <button type="button" data-smith-buy="${itemId}" ${
               missing ? 'disabled' : ''
@@ -150,6 +162,29 @@ function smithRowHtml(
               ? `<span class="trade-row-reason">${shortfallReason(missing, gold, held)}</span>`
               : ''
           }
+        </div>`
+}
+
+function smeltingRowHtml(
+  recipe: SmeltingRecipe,
+  gold: number,
+  held: Record<string, number>,
+  state: InventoryState,
+): string {
+  const status = smeltingStatus(gold, held, state, recipe, nameFor)
+  const ready = status.kind === 'ready'
+  return `
+        <div class="trade-row${ready ? '' : ' is-disabled'}">
+          <span class="trade-row-icon"><span data-item-id="${recipe.output.itemId}"></span></span>
+          <span class="trade-row-main">
+            <span class="trade-row-name">Smelt ${nameFor(recipe.output.itemId)}</span>
+            <span class="trade-row-effect">${formatSmeltingCost(recipe, nameFor)}</span>
+          </span>
+          <span class="trade-row-deal">${costHtml(recipe.gold, recipe.inputs, status.missing)}</span>
+          <span class="trade-row-actions">
+            <button type="button" data-smelt="${recipe.id}" ${ready ? '' : 'disabled'}>Smelt</button>
+          </span>
+          ${ready ? '' : `<span class="trade-row-reason">${status.reason}</span>`}
         </div>`
 }
 
@@ -219,6 +254,7 @@ export function showSmithPanel(
   const render = () => {
     const gold = getGold()
     const held = heldByMaterial()
+    const state = getInventory()
     const tier = tierFor(getReputation('forge'))
     const wares = SMITH_OFFERS.filter(
       (offer) => chip === 'all' || (getItemById(offer.itemId)?.kind ?? 'resource') === chip,
@@ -242,6 +278,12 @@ export function showSmithPanel(
           ).join('')}
         </div>
         <div class="trade-body">
+          <div class="smith-forge">
+            <p class="smith-forge-title">Forge work</p>
+            ${SMELTING_RECIPES.map((recipe) =>
+              smeltingRowHtml(recipe, gold, held, state),
+            ).join('')}
+          </div>
           ${
             wares.length === 0
               ? '<p class="trade-empty">Nothing in this category yet</p>'

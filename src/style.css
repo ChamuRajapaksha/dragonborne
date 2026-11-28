@@ -388,6 +388,23 @@ body {
   color: #fff;
 }
 
+.smith-forge {
+  flex: 0 0 auto;
+  max-height: 30vh;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #4a4a58;
+}
+
+.smith-forge-title {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffd27f;
+}
+
 .trade-body {
   flex: 1 1 auto;
   min-height: 0;
