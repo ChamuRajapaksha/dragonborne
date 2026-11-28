@@ -1,4 +1,4 @@
-import { remainingCapacity } from '../inventory/logic'
+import { addItem, countItem, remainingCapacity, removeItemEverywhere } from '../inventory/logic'
 import type { InventoryState } from '../inventory/types'
 import type { SmithItemCost } from './smith'
 
@@ -60,4 +60,43 @@ export function smeltingRoom(state: InventoryState, recipe: SmeltingRecipe): num
     remainingCapacity(state, recipe.output.itemId, 'hotbar') +
     remainingCapacity(state, recipe.output.itemId, 'slots')
   )
+}
+
+export interface SmeltResult {
+  state: InventoryState
+  crafted: number
+  reason: 'ok' | 'short' | 'full' | 'invalid'
+}
+
+export function smeltBatch(state: InventoryState, recipe: SmeltingRecipe): SmeltResult {
+  if (recipe.inputs.length === 0 || recipe.output.quantity <= 0) {
+    return { state, crafted: 0, reason: 'invalid' }
+  }
+
+  const held: Record<string, number> = {}
+  for (const line of recipe.inputs) {
+    held[line.itemId] =
+      countItem(state, line.itemId, 'slots') + countItem(state, line.itemId, 'hotbar')
+  }
+  for (const line of recipe.inputs) {
+    if ((held[line.itemId] ?? 0) < line.quantity) {
+      return { state, crafted: 0, reason: 'short' }
+    }
+  }
+  if (smeltingRoom(state, recipe) < recipe.output.quantity) {
+    return { state, crafted: 0, reason: 'full' }
+  }
+
+  let next = state
+  for (const line of recipe.inputs) {
+    next = removeItemEverywhere(next, line.itemId, line.quantity).state
+  }
+
+  const intoHotbar = addItem(next, recipe.output.itemId, recipe.output.quantity, 'hotbar')
+  next = intoHotbar.state
+  if (intoHotbar.remainder > 0) {
+    next = addItem(next, recipe.output.itemId, intoHotbar.remainder).state
+  }
+
+  return { state: next, crafted: recipe.output.quantity, reason: 'ok' }
 }
