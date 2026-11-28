@@ -16,6 +16,9 @@ import {
   formatSmeltingCost,
   getGold,
   getSmithOffer,
+  getSmeltingRecipe,
+  smeltBatch,
+  smeltingShortfall,
   smeltingStatus,
   smithShortfall,
   updateGold,
@@ -61,10 +64,12 @@ function countHeld(itemId: string): number {
 /** Every cost material the smith accepts, held count included. */
 function heldByMaterial(): Record<string, number> {
   const held: Record<string, number> = {}
-  for (const offer of SMITH_OFFERS) {
-    for (const line of offer.cost.items) {
-      if (held[line.itemId] === undefined) held[line.itemId] = countHeld(line.itemId)
-    }
+  const materials = [
+    ...SMITH_OFFERS.flatMap((offer) => offer.cost.items),
+    ...SMELTING_RECIPES.flatMap((recipe) => recipe.inputs),
+  ]
+  for (const line of materials) {
+    if (held[line.itemId] === undefined) held[line.itemId] = countHeld(line.itemId)
   }
   return held
 }
@@ -198,6 +203,31 @@ function nameShortfall(missing: SmithShortfall): string[] {
   return messages
 }
 
+function smelt(recipeId: string): void {
+  const recipe = getSmeltingRecipe(recipeId)
+  if (!recipe) return
+
+  const missing = smeltingShortfall(getGold(), heldByMaterial(), recipe)
+  if (missing) {
+    for (const message of nameShortfall(missing)) showToast(message)
+    return
+  }
+
+  const result = smeltBatch(getInventory(), recipe)
+  if (result.reason === 'full') {
+    showToast('Your pack is full')
+    return
+  }
+  if (result.reason !== 'ok') {
+    showToast('Missing materials for smelting')
+    return
+  }
+
+  updateInventory(() => result.state)
+  updateGold(-recipe.gold)
+  showToast(`Smelted ${nameFor(recipe.output.itemId)} for ${formatSmeltingCost(recipe, nameFor)}`)
+}
+
 /**
  * Buys one ware. The whole payment is pre-validated, then the ware is added
  * first — a full pack toasts and charges nothing — and gold plus materials are
@@ -309,6 +339,13 @@ export function showSmithPanel(
     overlay.querySelectorAll<HTMLButtonElement>('[data-smith-buy]').forEach((button) => {
       button.addEventListener('click', () => {
         buy(button.dataset.smithBuy!)
+        render()
+      })
+    })
+
+    overlay.querySelectorAll<HTMLButtonElement>('[data-smelt]').forEach((button) => {
+      button.addEventListener('click', () => {
+        smelt(button.dataset.smelt!)
         render()
       })
     })
