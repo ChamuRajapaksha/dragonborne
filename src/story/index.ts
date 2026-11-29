@@ -40,3 +40,5 @@ export {
   placeQuestRewards,
   questRewardShortfalls,
 } from './rewardCapacity'
+export type { QuestRewardStatus, QuestRewardStatusKind } from './rewardStatus'
+export { questRewardStatus } from './rewardStatus'
