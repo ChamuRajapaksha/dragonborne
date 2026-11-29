@@ -13,6 +13,7 @@ import {
   pickUpSlot,
   placeCursor,
   placeOne,
+  remainingCapacity,
   removeItem,
   removeItemEverywhere,
   returnCursor,
@@ -345,6 +346,37 @@ describe('countItem', () => {
 
     expect(countItem(state, 'heath-herb')).toBe(30)
     expect(countItem(state, 'heath-herb', 'hotbar')).toBe(5)
+  })
+})
+
+describe('remainingCapacity', () => {
+  it('counts empty slots and same-item room but not unrelated stacks', () => {
+    const state = {
+      ...createEmptyInventory(),
+      slots: [
+        { itemId: 'torch', quantity: 1 },
+        { itemId: 'iron-ore', quantity: 99 },
+        { itemId: 'iron-ore', quantity: 5 },
+        null,
+      ],
+    }
+
+    expect(remainingCapacity(state, 'iron-ore')).toBe(193)
+  })
+
+  it('keeps hotbar and pack capacity separate', () => {
+    const state = {
+      ...createEmptyInventory(),
+      hotbar: [{ itemId: 'heath-herb', quantity: 50 }, { itemId: 'torch', quantity: 1 }, null],
+      slots: [{ itemId: 'heath-herb', quantity: 30 }],
+    }
+
+    expect(remainingCapacity(state, 'heath-herb', 'hotbar')).toBe(148)
+    expect(remainingCapacity(state, 'heath-herb', 'slots')).toBe(69)
+  })
+
+  it('returns zero for an unknown item', () => {
+    expect(remainingCapacity(createEmptyInventory(), 'not-an-item')).toBe(0)
   })
 })
 

@@ -570,5 +570,9 @@ export function remainingCapacity(
 ): number {
   const item = getItemById(itemId)
   if (!item) return 0
-  return item.maxStack * readContainer(state, container).length - countItem(state, itemId, container)
+  return readContainer(state, container).reduce((room, stack) => {
+    if (!stack) return room + item.maxStack
+    if (stack.itemId !== itemId) return room
+    return room + Math.max(0, item.maxStack - stack.quantity)
+  }, 0)
 }
