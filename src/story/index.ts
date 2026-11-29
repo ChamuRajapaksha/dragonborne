@@ -34,3 +34,9 @@ export {
   toggleTrackedQuest,
   trackedQuestHudLine,
 } from './questTrackingModel'
+export type { QuestRewardPlacement, QuestRewardShortfall } from './rewardCapacity'
+export {
+  canGrantQuestRewards,
+  placeQuestRewards,
+  questRewardShortfalls,
+} from './rewardCapacity'
