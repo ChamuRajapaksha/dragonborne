@@ -49,8 +49,10 @@ the Vitest suite.
    a Mage; create a second character to compare. The Stranger in the forest gives every
    class the same first errand: *The Road to Emberhold*.
 6. Press **Complete (stub)** on a quest to mark it complete: it pays the quest's item
-   rewards into your pack, awards its **XP** (a toast confirms both), and the completed
-   state persists. Enough XP raises your level, which grants class-specific stat gains and
+   rewards into your hotbar and pack, awards its **XP** (a toast confirms both), and the
+   completed state persists. Payouts are **all-or-nothing**: if the whole reward will not
+   fit, the button stays disabled with `Need room for ...`, and no completion, XP, standing
+   or item is spent. Enough XP raises your level, which grants class-specific stat gains and
    announces itself with a level-up toast. Quests with unmet stat requirements are listed
    but locked — bonuses from equipped gear **and your level** count toward them. Press **J** at any time to open the **Quest Journal**: every quest
    your class can see, grouped into **Available**, **Locked**, and **Completed**, each
@@ -365,8 +367,10 @@ mining / Crystal Cave plan — live locally (and untracked, like `.agents/` itse
   additions with no hardcoded branches.
 - Inventory is in scope by explicit sign-off: a 9-slot hotbar, a 27-slot pack, four
   equipment slots with stat bonuses, chest loot (walk up + **E**), and quest item rewards.
-  Loose ground pickups are gone; chests are the only source of supplies. **Still out of
-  scope:** other crafting, and combat.
+  Quest rewards are placed hotbar-first, and a quest cannot be completed unless every
+  reward fits — `src/story/rewardCapacity.ts` and `src/story/rewardStatus.ts` keep the
+  shortfall pure and unit-tested. Loose ground pickups are gone; chests are the only source
+  of supplies. **Still out of scope:** other crafting, and combat.
 - Tree felling, the gold wallet, and trading wood are in scope by explicit sign-off (the
   `fifth_plan.md` override). The axe must be the selected hotbar item; trees take three
   hits, drop wood, and leave a permanent stump until replanted. The trader buys wood and
