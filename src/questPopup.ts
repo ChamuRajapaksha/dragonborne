@@ -6,8 +6,10 @@ import {
   completeQuest,
   isQuestCompleted,
   npcGreeting,
+  placeQuestRewards,
+  questRewardStatus,
 } from './story'
-import type { ItemReward, NpcDefinition, Quest } from './story'
+import type { NpcDefinition, Quest, QuestRewardShortfall } from './story'
 import {
   canAskEscortToFollow,
   canCompleteEscortQuest,
@@ -31,34 +33,22 @@ import {
   unmetReputation,
 } from './factions'
 import type { ReputationReward } from './factions'
-import { addItem, getItemById, updateInventory } from './inventory'
+import { getItemById, getInventory, setInventory } from './inventory'
 import { getLevel, grantXp } from './progression'
 import { showToast } from './toast'
 
-/**
- * Pays a quest's rewards into the pack. Runs only on first completion, so each
- * reward is granted exactly once. Anything that does not fit is reported rather
- * than silently dropped — the reward itself is already spent.
- */
-function grantQuestRewards(rewards: readonly ItemReward[]): void {
-  const granted: string[] = []
-  let shortfall = 0
+function rewardStatusFor(quest: Quest) {
+  return questRewardStatus(
+    getInventory(),
+    quest.rewards ?? [],
+    (itemId) => getItemById(itemId)?.name ?? itemId,
+  )
+}
 
-  updateInventory((current) => {
-    let next = current
-
-    for (const reward of rewards) {
-      const result = addItem(next, reward.itemId, reward.quantity ?? 1)
-      next = result.state
-      shortfall += result.remainder
-      if (result.added > 0) granted.push(getItemById(reward.itemId)?.name ?? reward.itemId)
-    }
-
-    return next
-  })
-
-  if (granted.length > 0) showToast(`Received: ${granted.join(', ')}`)
-  if (shortfall > 0) showToast('Your pack is full')
+function toastGrantedRewards(granted: readonly QuestRewardShortfall[]): void {
+  if (granted.length === 0) return
+  const names = granted.map((entry) => getItemById(entry.itemId)?.name ?? entry.itemId)
+  showToast(`Received: ${names.join(', ')}`)
 }
 
 /** Pays a quest's XP once and returns how many levels the award crossed. */
@@ -166,6 +156,7 @@ export function showQuestPopup(
                   getActiveEscort(),
                   getCompletedQuestIds(),
                 )
+                const payout = rewardStatusFor(q)
                 return `
           <div class="quest-card ${completed ? 'completed' : ''} ${lockedClass}">
             <h3>${q.title}</h3>
@@ -176,10 +167,15 @@ export function showQuestPopup(
             ${renderXpReward(q)}
             ${renderReputationRewards(q)}
             ${
+              !completed && unlocked && payout.kind === 'full'
+                ? `<span class="quest-requirements">${payout.reason}</span>`
+                : ''
+            }
+            ${
               completed
                 ? '<span class="quest-status">Completed</span>'
                 : unlocked
-                  ? `<button data-complete="${q.id}" ${canComplete ? '' : 'disabled'}>Complete (stub)</button>`
+                  ? `<button data-complete="${q.id}" ${canComplete && payout.kind === 'ready' ? '' : 'disabled'}>Complete (stub)</button>`
                   : '<span class="quest-status locked">Locked</span>'
             }
           </div>`
@@ -195,10 +191,11 @@ export function showQuestPopup(
         button.addEventListener('click', () => {
           const questId = button.dataset.complete!
           const quest = quests.find((entry) => entry.id === questId)
+          if (!quest) return
           if (
             !canCompleteEscortQuest(
               questId,
-              quest?.escortId,
+              quest.escortId,
               getActiveEscort(),
               getCompletedQuestIds(),
             )
@@ -206,13 +203,20 @@ export function showQuestPopup(
             showToast('Reach the final stop before completing this quest')
             return
           }
+          const payout = rewardStatusFor(quest)
+          if (payout.kind === 'full') {
+            showToast(payout.reason)
+            return
+          }
+          const placement = placeQuestRewards(getInventory(), quest.rewards ?? [])
           const firstCompletion = completeQuest(questId)
           if (firstCompletion) {
-            const levelsGained = grantQuestXp(quest?.xp ?? 0)
+            setInventory(placement.state)
+            const levelsGained = grantQuestXp(quest.xp ?? 0)
             if (levelsGained > 0) showToast(`Level up! You are now level ${getLevel()}`)
-            if (quest?.rewards?.length) grantQuestRewards(quest.rewards)
-            if (quest?.reputation?.length) grantQuestReputation(quest.reputation)
-            if (quest?.escortId && getActiveEscort()?.escortId === quest.escortId) {
+            toastGrantedRewards(placement.granted)
+            if (quest.reputation?.length) grantQuestReputation(quest.reputation)
+            if (quest.escortId && getActiveEscort()?.escortId === quest.escortId) {
               resetEscorts()
             }
           }
