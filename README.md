@@ -225,6 +225,17 @@ the Vitest suite.
   key, `dragonborne.clock`, separate from world progress. Creating a new character
   resets it to Day 1, 08:00, clear.
 
+## HUD
+
+The top-right status HUD is a DOM overlay (`src/hudPanel.ts`) backed by a pure model
+in `src/hud/`. It shows character identity, an XP bar, and configurable rows for level,
+gold, area, clock, weather, selected item, standing, tracked quest, compass, escort,
+torch, and core stats.
+
+- **H**: collapse/expand the HUD panel
+- **G**: open HUD settings (toggle visible rows, compact mode)
+- Preferences persist in `localStorage` under `dragonborne.hud`.
+
 ## Factions and reputation
 
 - **Five factions:** Emberhold (the watch and the village law), Thornwood Wardens (the forest
