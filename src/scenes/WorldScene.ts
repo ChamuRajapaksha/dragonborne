@@ -55,12 +55,15 @@ import {
 import type { InventoryState } from '../inventory'
 import {
   characterStats,
-  formatLevelProgress,
   getLevel,
   getXp,
+  levelProgress,
+  MAX_LEVEL,
   subscribeProgression,
 } from '../progression'
 import { destroyHotbar, mountHotbar, renderHotbar } from '../hotbar'
+import { destroyHudPanel, mountHudPanel, toggleHudPanelOpen, toggleHudSettings, updateHudSnapshot } from '../hudPanel'
+import type { HudSnapshot } from '../hud'
 import { showToast } from '../toast'
 import { getNpcById, isNpcActive } from '../story'
 import type { QuestLogEntry } from '../story'
@@ -117,30 +120,8 @@ const PORTAL_RANGE = 26
 const NPC_INTERACT_HINT = 'Press E'
 const IDLE_SAVE_SECONDS = 1.5
 const UNSAVED_POINT = Number.NaN
-const HUD_PANEL_WIDTH = 300
-const HUD_PANEL_HEIGHT = 310
-const HUD_CAVE_PANEL_HEIGHT = 330
 const TORCH_FUEL_SAVE_INTERVAL_MS = 1000
 const CLOCK_SAVE_INTERVAL_MS = 1000
-const HUD_BACKGROUND_COLOR = 0x000000
-const HUD_BACKGROUND_ALPHA = 0.5
-const HUD_PANEL_DEPTH = 10
-const HUD_TEXT_DEPTH = 11
-const HUD_NAME_STYLE = { color: '#ffffff', fontSize: '16px', fontStyle: 'bold' } as const
-const HUD_CLASS_STYLE = { color: '#aa3bff', fontSize: '12px' } as const
-const HUD_PROGRESSION_STYLE = { color: '#a8e6a1', fontSize: '12px' } as const
-const HUD_AREA_STYLE = { color: '#cfe6b0', fontSize: '12px' } as const
-const HUD_TIME_STYLE = { color: '#cdd7ff', fontSize: '12px' } as const
-const HUD_WEATHER_STYLE = { color: '#9fb7d4', fontSize: '12px' } as const
-const HUD_GOLD_STYLE = { color: '#ffd166', fontSize: '12px' } as const
-const HUD_HINT_STYLE = { color: '#ffd27f', fontSize: '12px' } as const
-const HUD_SELECTED_STYLE = { color: '#e5e5ea', fontSize: '12px' } as const
-const HUD_JOURNAL_STYLE = { color: '#8a8a96', fontSize: '12px' } as const
-const HUD_TRACKED_STYLE = { color: '#c9a7ff', fontSize: '12px' } as const
-const HUD_QUEST_COMPASS_STYLE = { color: '#f0c8ff', fontSize: '12px' } as const
-const HUD_STANDING_STYLE = { color: '#9fb7d4', fontSize: '12px' } as const
-const HUD_ESCORT_STYLE = { color: '#b7e4ff', fontSize: '12px' } as const
-const HUD_TORCH_STYLE = { color: '#ffb347', fontSize: '12px' } as const
 const TORCH_ITEM_ID = 'torch'
 const AXE_ITEM_ID = 'axe'
 const PICKAXE_ITEM_ID = 'pickaxe'
@@ -216,17 +197,9 @@ export default class WorldScene extends Phaser.Scene {
   private hotbarKeys: Phaser.Input.Keyboard.Key[] = []
   private interactHint!: Phaser.GameObjects.Text
   private waypointHint!: Phaser.GameObjects.Text
-  private hudSelectedItem!: Phaser.GameObjects.Text
-  private hudGold!: Phaser.GameObjects.Text
-  private hudProgression!: Phaser.GameObjects.Text
-  private hudClock!: Phaser.GameObjects.Text
-  private hudWeather!: Phaser.GameObjects.Text
-  private hudTorch: Phaser.GameObjects.Text | null = null
-  private hudTrackedQuest!: Phaser.GameObjects.Text
-  private hudQuestCompass!: Phaser.GameObjects.Text
+  private hudToggleKey: Phaser.Input.Keyboard.Key | null = null
+  private hudSettingsKey: Phaser.Input.Keyboard.Key | null = null
   private trackedQuest: QuestLogEntry | null = null
-  private hudStanding!: Phaser.GameObjects.Text
-  private hudEscort!: Phaser.GameObjects.Text
   private waypoint: Waypoint | null = null
   private npcMarkers: AreaNpcMarker[] = []
   private activeEscort: EscortProgress | null = null
@@ -247,6 +220,8 @@ export default class WorldScene extends Phaser.Scene {
   private smithOpen = false
   private journalOpen = false
   private reputationOpen = false
+  private hudCompassLine = ''
+  private hudCompassVisible = false
   private unsubscribeInventory: (() => void) | null = null
   private unsubscribeGold: (() => void) | null = null
   private unsubscribeReputation: (() => void) | null = null
@@ -316,7 +291,10 @@ export default class WorldScene extends Phaser.Scene {
     this.weatherLayer = null
     this.weatherLayerHidden = true
     this.weatherLayerKind = null
-    this.hudTorch = null
+    this.hudToggleKey = null
+    this.hudSettingsKey = null
+    this.hudCompassLine = ''
+    this.hudCompassVisible = false
     this.torchFuelMs = 0
     this.torchFuelSaveElapsed = 0
     this.lowFuelWarned = false
@@ -349,6 +327,8 @@ export default class WorldScene extends Phaser.Scene {
     this.inventoryKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.I)
     this.journalKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.J)
     this.reputationKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.F)
+    this.hudToggleKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.H)
+    this.hudSettingsKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.G)
 
     this.hotbarKeys = [
       Phaser.Input.Keyboard.KeyCodes.ONE,
@@ -392,22 +372,22 @@ export default class WorldScene extends Phaser.Scene {
     this.ambientOverlay = new AmbientOverlay(this, this.scale.width, this.scale.height)
     this.weatherLayer = new WeatherLayer(this, this.scale.width, this.scale.height)
 
-    this.buildHud(area)
+    mountHudPanel(this.buildHudSnapshot())
+    this.syncHud()
 
     mountHotbar(getInventory())
     this.unsubscribeInventory = subscribeInventory((state) => {
       renderHotbar(state)
-      this.refreshSelectedHud(state)
+      this.syncHud()
     })
-    this.unsubscribeGold = subscribeGold((gold) => this.refreshGoldHud(gold))
-    this.unsubscribeReputation = subscribeReputation((values) => this.refreshStandingHud(values))
-    this.unsubscribeProgression = subscribeProgression((state) => {
-      this.refreshProgressionHud(state.xp)
-      this.refreshTrackedQuestHud()
+    this.unsubscribeGold = subscribeGold(() => this.syncHud())
+    this.unsubscribeReputation = subscribeReputation(() => this.syncHud())
+    this.unsubscribeProgression = subscribeProgression(() => {
+      this.syncHud()
     })
     this.unsubscribeEscorts = subscribeEscorts((active) => {
       this.activeEscort = active
-      this.refreshEscortHud()
+      this.syncHud()
     })
 
     this.maybeShowIntroCard(area)
@@ -426,6 +406,7 @@ export default class WorldScene extends Phaser.Scene {
       this.unsubscribeEscorts = null
       closeQuestJournal()
       closeReputationPanel()
+      destroyHudPanel()
       destroyHotbar()
       for (const rect of this.dimRects) rect.destroy()
       this.dimRects = []
@@ -569,11 +550,11 @@ export default class WorldScene extends Phaser.Scene {
     const room = this.currentRoom()
     if (room) {
       this.teleportTo(tileToWorld(entry.door.outside))
-      this.refreshHudAreaName(this.areaDef.name)
+      this.refreshHudAreaName()
       return
     }
     this.teleportTo(tileToWorld(entry.room.spawn))
-    this.refreshHudAreaName(`${this.areaDef.name} — ${entry.room.name}`)
+    this.refreshHudAreaName()
   }
 
   private teleportTo(point: { x: number; y: number }): void {
@@ -585,126 +566,81 @@ export default class WorldScene extends Phaser.Scene {
     this.saveCurrentProgress()
   }
 
-  private refreshHudAreaName(name: string): void {
-    // HUD area name is set once in buildHud; simplest is to update via the text object
-    // We'll search by recreating isn't trivial; just update if we can find it
-    const children = this.children.list as Phaser.GameObjects.GameObject[]
-    for (const child of children) {
-      if ((child as Phaser.GameObjects.Text).text === this.areaDef.name || (child as Phaser.GameObjects.Text).text?.startsWith(this.areaDef.name + ' —')) {
-        ;(child as Phaser.GameObjects.Text).setText(name)
-        return
-      }
-    }
+  private refreshHudAreaName(): void {
+    this.syncHud()
   }
 
-  private buildHud(area: AreaDefinition): void {
-    const panelHeight = area.id === 'cave' ? HUD_CAVE_PANEL_HEIGHT : HUD_PANEL_HEIGHT
-    this.add
-      .rectangle(0, 0, HUD_PANEL_WIDTH, panelHeight, HUD_BACKGROUND_COLOR, HUD_BACKGROUND_ALPHA)
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(HUD_PANEL_DEPTH)
-
-    let row = 10
-    const addRow = (
-      content: string,
-      style: Phaser.Types.GameObjects.Text.TextStyle,
-    ): Phaser.GameObjects.Text => {
-      const line = this.add
-        .text(12, row, content, style)
-        .setScrollFactor(0)
-        .setDepth(HUD_TEXT_DEPTH)
-      row += 20
-      return line
-    }
-
-    const characterName = this.character?.name ?? ''
-    if (characterName) {
-      addRow(characterName, HUD_NAME_STYLE)
-      addRow(getClassById(this.character?.classId ?? '')?.name ?? 'Unknown', HUD_CLASS_STYLE)
-    }
-
-    this.hudProgression = addRow(formatLevelProgress(getXp()), HUD_PROGRESSION_STYLE)
-
-    addRow(area.name, HUD_AREA_STYLE)
-    this.hudClock = addRow(this.clockHudText(), HUD_TIME_STYLE)
-    this.hudWeather = addRow(this.weatherHudText(), HUD_WEATHER_STYLE)
-
-    this.hudGold = addRow(formatGold(getGold()), HUD_GOLD_STYLE)
-
-    this.waypointHint = addRow('', HUD_HINT_STYLE)
-    this.refreshWaypointHint()
-
-    this.hudSelectedItem = addRow('', HUD_SELECTED_STYLE)
-    this.refreshSelectedHud(getInventory())
-
-    addRow('J: quest journal', HUD_JOURNAL_STYLE)
-    addRow('F: reputation', HUD_JOURNAL_STYLE)
-
-    this.hudQuestCompass = addRow('', HUD_QUEST_COMPASS_STYLE)
-    this.hudTrackedQuest = addRow('', HUD_TRACKED_STYLE)
-    this.refreshTrackedQuestHud()
-
-    this.hudStanding = addRow('', HUD_STANDING_STYLE)
-    this.refreshStandingHud(getAllReputation())
-
-    this.hudEscort = addRow('', HUD_ESCORT_STYLE)
-    this.refreshEscortHud()
-
-    if (area.id === 'cave') {
-      this.hudTorch = addRow(this.torchHudText(), HUD_TORCH_STYLE)
-    }
-  }
-
-  private refreshSelectedHud(state: InventoryState): void {
-    const stack = state.hotbar[state.selectedHotbarSlot]
-    const item = stack ? getItemById(stack.itemId) : undefined
-    const text =
-      !stack || !item
+  private buildHudSnapshot(): HudSnapshot {
+    const character = this.character
+    const className = character ? (getClassById(character.classId)?.name ?? 'Unknown') : 'Unknown'
+    const name = character?.name ?? ''
+    const xp = getXp()
+    const progress = levelProgress(xp)
+    const levelText =
+      progress.level >= MAX_LEVEL ? `Lv ${progress.level} · MAX` : `Lv ${progress.level} · ${progress.current}/${progress.needed} XP`
+    const xpDetail =
+      progress.level >= MAX_LEVEL ? 'Max level' : `${progress.remaining} XP to next level`
+    const selectedStack = getInventory().hotbar[getInventory().selectedHotbarSlot]
+    const selectedItem = selectedStack ? getItemById(selectedStack.itemId) : undefined
+    const selectedText =
+      !selectedStack || !selectedItem
         ? 'Selected: nothing'
-        : `Selected: ${item.name}${stack.quantity > 1 ? ` \u00d7 ${stack.quantity}` : ''}`
-
-    if (this.hudSelectedItem.text !== text) this.hudSelectedItem.setText(text)
+        : `Selected: ${selectedItem.name}${selectedStack.quantity > 1 ? ` × ${selectedStack.quantity}` : ''}`
+    const top = topStanding(getAllReputation())
+    const standingText = top
+      ? `Standing: ${formatStanding(top.factionId, top.value)}`
+      : 'Standing: Neutral'
+    const escortText = (() => {
+      const escort = this.activeEscort
+      const definition = escort ? getEscortDefinition(escort.escortId) : null
+      const npcName = definition ? getNpcById(definition.npcId)?.name : undefined
+      return escortHudLine(escort, definition, npcName)
+    })()
+    const torchText =
+      this.areaId === 'cave'
+        ? this.torchHudText()
+        : this.torchCount() === 0
+          ? 'Torch: none'
+          : `Torch: ${formatTorchTime(this.torchFuelMs)}`
+    const stats = character
+      ? characterStats(character, getInventory(), getLevel())
+      : {}
+    return {
+      name,
+      className,
+      levelText,
+      xpRatio: progress.ratio,
+      xpDetail,
+      goldText: formatGold(getGold()),
+      areaText: this.currentRoom()
+        ? `${this.areaDef.name} — ${this.currentRoom()!.name}`
+        : this.areaDef.name,
+      clockText: `${formatClock(this.clock)} · ${phaseAt(this.clock.totalMinutes)}`,
+      weatherText:
+        this.areaId === 'cave' ? 'Weather: underground' : `Weather: ${this.weather.kind}`,
+      selectedText,
+      standingText,
+      trackedQuestText: this.trackedQuest ? trackedQuestHudLine(this.trackedQuest) : '',
+      compassText: this.hudCompassLine,
+      compassVisible: this.hudCompassVisible,
+      escortText,
+      torchText,
+      torchVisible: this.areaId === 'cave' || this.torchCount() > 0,
+      stats,
+    }
   }
 
-  private refreshGoldHud(gold: number): void {
-    const text = formatGold(gold)
-    if (this.hudGold.text !== text) this.hudGold.setText(text)
+  private syncHud(): void {
+    this.refreshTrackedQuestState()
+    this.refreshQuestCompassState()
+    updateHudSnapshot(this.buildHudSnapshot())
   }
 
-  private refreshProgressionHud(xp: number): void {
-    const text = formatLevelProgress(xp)
-    if (this.hudProgression.text !== text) this.hudProgression.setText(text)
-  }
-
-  private clockHudText(): string {
-    return `${formatClock(this.clock)} \u00b7 ${phaseAt(this.clock.totalMinutes)}`
-  }
-
-  private refreshClockHud(): void {
-    const text = this.clockHudText()
-    if (this.hudClock.text !== text) this.hudClock.setText(text)
-  }
-
-  private weatherHudText(): string {
-    if (this.areaId === 'cave') return 'Weather: underground'
-    return `Weather: ${this.weather.kind}`
-  }
-
-  private refreshWeatherHud(): void {
-    const text = this.weatherHudText()
-    if (this.hudWeather.text !== text) this.hudWeather.setText(text)
-  }
-
-  /** The journal's pinned quest, resolved against the character's current stats. */
-  private refreshTrackedQuestHud(): void {
+  private refreshTrackedQuestState(): void {
     if (!this.character) {
       this.trackedQuest = null
-      this.hudTrackedQuest.setVisible(false)
-      this.hudQuestCompass.setVisible(false)
       return
     }
-
     const completedIds = getCompletedQuestIds()
     const entries = buildQuestLog(
       this.character.classId,
@@ -715,9 +651,6 @@ export default class WorldScene extends Phaser.Scene {
     const trackedId = getTrackedQuestId()
     const entry = resolveTrackedQuest(entries, trackedId)
     this.trackedQuest = entry
-
-    // A finished or vanished quest must not stay pinned. Completion is worth a
-    // toast; an unknown id simply drops.
     const reconciled = reconcileTrackedQuestId(entries, trackedId)
     if (reconciled !== trackedId) {
       setTrackedQuestId(reconciled)
@@ -725,14 +658,9 @@ export default class WorldScene extends Phaser.Scene {
         showToast('Tracked quest complete')
       }
     }
-
-    const line = trackedQuestHudLine(entry)
-    if (this.hudTrackedQuest.text !== line) this.hudTrackedQuest.setText(line)
-    this.hudTrackedQuest.setVisible(line.length > 0)
-    this.refreshQuestCompass()
   }
 
-  private refreshQuestCompass(): void {
+  private refreshQuestCompassState(): void {
     const entry = this.trackedQuest
     const point = entry
       ? questCompassPoint(
@@ -743,25 +671,8 @@ export default class WorldScene extends Phaser.Scene {
         )
       : null
     const line = questCompassLine(point, this.playerPoint)
-    if (this.hudQuestCompass.text !== line) this.hudQuestCompass.setText(line)
-    this.hudQuestCompass.setVisible(line.length > 0)
-  }
-
-  /** Top standing from the live reputation store, or Neutral for a fresh save. */
-  private refreshStandingHud(values: Readonly<Record<string, number>>): void {
-    const top = topStanding(values)
-    const text = top
-      ? `Standing: ${formatStanding(top.factionId, top.value)}`
-      : 'Standing: Neutral'
-    if (this.hudStanding.text !== text) this.hudStanding.setText(text)
-  }
-
-  private refreshEscortHud(): void {
-    const escort = this.activeEscort
-    const definition = escort ? getEscortDefinition(escort.escortId) : null
-    const npcName = definition ? getNpcById(definition.npcId)?.name : undefined
-    const text = escortHudLine(escort, definition, npcName)
-    if (this.hudEscort.text !== text) this.hudEscort.setText(text)
+    this.hudCompassLine = line
+    this.hudCompassVisible = line.length > 0
   }
 
   private resolveWaypoint(area: AreaDefinition): Waypoint | null {
@@ -818,11 +729,7 @@ export default class WorldScene extends Phaser.Scene {
     return `Torch: ${formatTorchTime(this.torchFuelMs)}`
   }
 
-  private refreshTorchHud(): void {
-    if (!this.hudTorch) return
-    const text = this.torchHudText()
-    if (this.hudTorch.text !== text) this.hudTorch.setText(text)
-  }
+  // Torch HUD text is computed in buildHudSnapshot(); no separate Phaser row.
 
   /**
    * A carried torch lights itself in the cave and burns only while the player
@@ -858,7 +765,7 @@ export default class WorldScene extends Phaser.Scene {
     }
 
     if (inCave) this.persistTorchFuel(delta)
-    this.refreshTorchHud()
+    this.syncHud()
 
     if (inCave) {
       this.caveDarkness?.update(
@@ -979,8 +886,7 @@ export default class WorldScene extends Phaser.Scene {
       }
     }
     this.persistClock(delta)
-    this.refreshClockHud()
-    this.refreshWeatherHud()
+    this.syncHud()
 
     const currentRoom = this.currentRoom()
     this.updateRoomDim(currentRoom)
@@ -1003,12 +909,11 @@ export default class WorldScene extends Phaser.Scene {
     this.playerPoint = { x: this.player.x, y: this.player.y }
     this.updateEscortFollower(delta)
     this.checkEscortArrival()
-    if (escortActive) this.refreshEscortHud()
     this.updateTorch(delta)
     this.selectHotbarSlotFromKeys()
     this.trackIdleSave(delta)
     this.refreshWaypointHint()
-    this.refreshQuestCompass()
+    this.syncHud()
     this.updateNpcSchedule()
 
     const portal = this.findPortalUnderfoot()
@@ -1025,6 +930,11 @@ export default class WorldScene extends Phaser.Scene {
     const inventoryPressed = Phaser.Input.Keyboard.JustDown(this.inventoryKey)
     const journalPressed = Phaser.Input.Keyboard.JustDown(this.journalKey)
     const reputationPressed = Phaser.Input.Keyboard.JustDown(this.reputationKey)
+    const hudPressed = this.hudToggleKey ? Phaser.Input.Keyboard.JustDown(this.hudToggleKey) : false
+    const hudSettingsPressed = this.hudSettingsKey ? Phaser.Input.Keyboard.JustDown(this.hudSettingsKey) : false
+
+    if (hudPressed) toggleHudPanelOpen()
+    if (hudSettingsPressed) toggleHudSettings()
 
     if (inventoryPressed && (this.inventoryOpen || (!this.popupOpen && !this.introCardOpen))) {
       this.toggleInventory()
@@ -1103,7 +1013,7 @@ export default class WorldScene extends Phaser.Scene {
     ) {
       closeQuestPopup()
       this.popupOpen = false
-      this.refreshTrackedQuestHud()
+      this.syncHud()
     }
 
     // The trade panel closes on walk-away like the quest popup, but only for
@@ -1258,7 +1168,7 @@ export default class WorldScene extends Phaser.Scene {
     if (!this.journalOpen || isQuestJournalOpen()) return
     this.journalOpen = false
     this.popupOpen = false
-    this.refreshTrackedQuestHud()
+    this.syncHud()
   }
 
   private syncReputationFlag(): void {
