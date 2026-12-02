@@ -28,6 +28,12 @@ export function buildHudRows(
     { id: 'level', text: snap.levelText, tone: 'accent', visible: visible.level },
     { id: 'gold', text: snap.goldText, tone: 'gold', visible: visible.gold },
     { id: 'area', text: snap.areaText, visible: visible.area },
+    {
+      id: 'waypoint',
+      text: snap.waypointText,
+      tone: 'accent',
+      visible: visible.waypoint && snap.waypointText.length > 0,
+    },
     { id: 'clock', text: snap.clockText, visible: visible.clock },
     { id: 'weather', text: snap.weatherText, tone: 'muted', visible: visible.weather },
     { id: 'selected', text: snap.selectedText, visible: visible.selected },
