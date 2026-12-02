@@ -196,7 +196,6 @@ export default class WorldScene extends Phaser.Scene {
   private reputationKey!: Phaser.Input.Keyboard.Key
   private hotbarKeys: Phaser.Input.Keyboard.Key[] = []
   private interactHint!: Phaser.GameObjects.Text
-  private waypointHint!: Phaser.GameObjects.Text
   private hudToggleKey: Phaser.Input.Keyboard.Key | null = null
   private hudSettingsKey: Phaser.Input.Keyboard.Key | null = null
   private trackedQuest: QuestLogEntry | null = null
@@ -605,6 +604,9 @@ export default class WorldScene extends Phaser.Scene {
     const stats = character
       ? characterStats(character, getInventory(), getLevel())
       : {}
+    const waypointText = this.waypoint
+      ? formatCompassReading(this.waypoint, this.playerPoint)
+      : ''
     return {
       name,
       className,
@@ -615,6 +617,7 @@ export default class WorldScene extends Phaser.Scene {
       areaText: this.currentRoom()
         ? `${this.areaDef.name} — ${this.currentRoom()!.name}`
         : this.areaDef.name,
+      waypointText,
       clockText: `${formatClock(this.clock)} · ${phaseAt(this.clock.totalMinutes)}`,
       weatherText:
         this.areaId === 'cave' ? 'Weather: underground' : `Weather: ${this.weather.kind}`,
@@ -683,19 +686,6 @@ export default class WorldScene extends Phaser.Scene {
     if (!portal) return null
 
     return { label: portal.toAreaName, x: portal.x, y: portal.y }
-  }
-
-  private refreshWaypointHint(): void {
-    const waypoint = this.waypoint
-    if (!waypoint) {
-      this.waypointHint.setVisible(false)
-      return
-    }
-
-    const text = formatCompassReading(waypoint, this.playerPoint)
-
-    if (this.waypointHint.text !== text) this.waypointHint.setText(text)
-    this.waypointHint.setVisible(true)
   }
 
   private maybeShowIntroCard(area: AreaDefinition): void {
@@ -912,7 +902,6 @@ export default class WorldScene extends Phaser.Scene {
     this.updateTorch(delta)
     this.selectHotbarSlotFromKeys()
     this.trackIdleSave(delta)
-    this.refreshWaypointHint()
     this.syncHud()
     this.updateNpcSchedule()
 
