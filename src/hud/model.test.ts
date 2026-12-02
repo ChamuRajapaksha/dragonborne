@@ -11,6 +11,7 @@ function snap(overrides: Partial<HudSnapshot> = {}): HudSnapshot {
     xpDetail: '90 XP to next level',
     goldText: '24g',
     areaText: 'Forest',
+    waypointText: 'Emberhold: east, 42 tiles',
     clockText: 'Day 1 08:00 · morning',
     weatherText: 'Weather: clear',
     selectedText: 'Selected: Axe',
@@ -30,6 +31,7 @@ const allVisible = {
   level: true,
   gold: true,
   area: true,
+  waypoint: true,
   clock: true,
   weather: true,
   selected: true,
@@ -67,9 +69,10 @@ describe('buildHudRows', () => {
 
   it('hides contextual rows when no content applies', () => {
     const rows = buildHudRows(
-      snap({ trackedQuestText: '', compassText: '', compassVisible: false, escortText: '', torchVisible: false }),
+      snap({ waypointText: '', trackedQuestText: '', compassText: '', compassVisible: false, escortText: '', torchVisible: false }),
       allVisible,
     )
+    expect(rows.find((r) => r.id === 'waypoint')?.visible).toBe(false)
     expect(rows.find((r) => r.id === 'trackedQuest')?.visible).toBe(false)
     expect(rows.find((r) => r.id === 'compass')?.visible).toBe(false)
     expect(rows.find((r) => r.id === 'escort')?.visible).toBe(false)
