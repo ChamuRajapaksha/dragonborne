@@ -2,6 +2,7 @@ export const HUD_WIDGET_IDS = [
   'level',
   'gold',
   'area',
+  'waypoint',
   'clock',
   'weather',
   'selected',
@@ -40,6 +41,7 @@ export interface HudSnapshot {
   xpDetail: string
   goldText: string
   areaText: string
+  waypointText: string
   clockText: string
   weatherText: string
   selectedText: string
