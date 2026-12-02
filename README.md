@@ -229,8 +229,8 @@ the Vitest suite.
 
 The top-right status HUD is a DOM overlay (`src/hudPanel.ts`) backed by a pure model
 in `src/hud/`. It shows character identity, an XP bar, and configurable rows for level,
-gold, area, clock, weather, selected item, standing, tracked quest, compass, escort,
-torch, and core stats.
+gold, area, waypoint, clock, weather, selected item, standing, tracked quest, compass,
+escort, torch, and core stats.
 
 - **H**: collapse/expand the HUD panel
 - **G**: open HUD settings (toggle visible rows, compact mode)
