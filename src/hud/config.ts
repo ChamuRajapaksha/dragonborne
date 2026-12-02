@@ -5,6 +5,7 @@ export const HUD_WIDGETS: readonly HudWidgetDef[] = [
   { id: 'level', label: 'Level & XP', description: 'Character level and XP progress', defaultVisible: true },
   { id: 'gold', label: 'Gold', description: 'Current wallet balance', defaultVisible: true },
   { id: 'area', label: 'Area', description: 'Current area name', defaultVisible: true },
+  { id: 'waypoint', label: 'Waypoint', description: 'Direction to the area exit', defaultVisible: true },
   { id: 'clock', label: 'Clock', description: 'In-game time and day phase', defaultVisible: true },
   { id: 'weather', label: 'Weather', description: 'Current weather conditions', defaultVisible: true },
   { id: 'selected', label: 'Selected Item', description: 'Active hotbar item', defaultVisible: true },
