@@ -1,5 +1,6 @@
 import { CLASSES, createCharacter, saveCharacter } from './character'
 import type { Character } from './character'
+import { resetCrafting } from './crafting'
 import { resetGold } from './economy'
 import { resetEscorts } from './escort'
 import { resetReputation } from './factions'
@@ -54,6 +55,7 @@ export function showCreationScreen(onCreated: (character: Character) => void): v
     resetReputation()
     resetProgression()
     resetEscorts()
+    resetCrafting()
     clearCompletedQuests()
     clearTrackedQuest()
     clearClockSave()

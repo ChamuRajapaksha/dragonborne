@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { loadCharacter } from '../character'
 import type { Character } from '../character'
+import { hydrateCrafting } from '../crafting'
 import { showCreationScreen } from '../creationScreen'
 import { hydrateGold } from '../economy'
 import { hydrateEscorts } from '../escort'
@@ -22,6 +23,7 @@ export default class BootScene extends Phaser.Scene {
     hydrateReputation()
     hydrateProgression()
     hydrateEscorts()
+    hydrateCrafting()
     const saved = loadCharacter()
     if (saved) {
       this.gotoWorld(saved)
