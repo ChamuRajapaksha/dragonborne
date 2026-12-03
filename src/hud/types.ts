@@ -11,6 +11,7 @@ export const HUD_WIDGET_IDS = [
   'compass',
   'escort',
   'torch',
+  'crafted',
   'stats',
 ] as const
 
@@ -52,5 +53,6 @@ export interface HudSnapshot {
   escortText: string
   torchText: string
   torchVisible: boolean
+  craftedText: string
   stats: Readonly<Record<string, number>>
 }

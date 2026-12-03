@@ -41,6 +41,7 @@ import {
 } from '../reputationPanel'
 import { closeInventoryPanel, isInventoryPanelOpen, showInventoryPanel } from '../inventoryPanel'
 import { closeCraftingPanel, isCraftingPanelOpen, showCraftingPanel } from '../craftingPanel'
+import { CRAFT_RECIPES, discoveredRecipeCount, getCraftingState } from '../crafting'
 import { closeTradePanel, isTradePanelOpen, showTradePanel } from '../tradePanel'
 import { showSmithPanel, closeSmithPanel, isSmithPanelOpen } from '../smithPanel'
 import {
@@ -611,6 +612,9 @@ export default class WorldScene extends Phaser.Scene {
         : this.torchCount() === 0
           ? 'Torch: none'
           : `Torch: ${formatTorchTime(this.torchFuelMs)}`
+    const craftedText = `Crafted: ${discoveredRecipeCount(
+      getCraftingState(),
+    )}/${CRAFT_RECIPES.length} recipes`
     const stats = character
       ? characterStats(character, getInventory(), getLevel())
       : {}
@@ -639,6 +643,7 @@ export default class WorldScene extends Phaser.Scene {
       escortText,
       torchText,
       torchVisible: this.areaId === 'cave' || this.torchCount() > 0,
+      craftedText,
       stats,
     }
   }

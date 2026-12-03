@@ -14,6 +14,7 @@ export const HUD_WIDGETS: readonly HudWidgetDef[] = [
   { id: 'compass', label: 'Quest Compass', description: 'Direction to tracked quest', defaultVisible: true },
   { id: 'escort', label: 'Escort', description: 'Active escort status', defaultVisible: true },
   { id: 'torch', label: 'Torch', description: 'Cave torch fuel (cave only)', defaultVisible: true },
+  { id: 'crafted', label: 'Crafted', description: 'Recipes crafted at least once', defaultVisible: true },
   { id: 'stats', label: 'Stats', description: 'Strength, agility, intellect totals', defaultVisible: false },
 ]
 

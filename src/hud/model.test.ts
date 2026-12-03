@@ -22,6 +22,7 @@ function snap(overrides: Partial<HudSnapshot> = {}): HudSnapshot {
     escortText: '',
     torchText: 'Torch: none',
     torchVisible: false,
+    craftedText: 'Crafted: 0/15',
     stats: { strength: 7, agility: 4, intellect: 2 },
     ...overrides,
   }
@@ -40,6 +41,7 @@ const allVisible = {
   compass: true,
   escort: true,
   torch: true,
+  crafted: true,
   stats: true,
 }
 
@@ -59,6 +61,7 @@ describe('buildHudRows', () => {
   it('includes visible rows with formatted text', () => {
     const rows = buildHudRows(snap(), allVisible)
     expect(rows.find((r) => r.id === 'level')?.text).toBe('Lv 2 · 10/100 XP')
+    expect(rows.find((r) => r.id === 'crafted')?.text).toBe('Crafted: 0/15')
     expect(rows.find((r) => r.id === 'stats')?.text).toContain('STR 7')
   })
 

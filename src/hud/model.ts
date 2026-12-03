@@ -62,6 +62,7 @@ export function buildHudRows(
       tone: 'warn',
       visible: visible.torch && snap.torchVisible,
     },
+    { id: 'crafted', text: snap.craftedText, tone: 'muted', visible: visible.crafted },
     {
       id: 'stats',
       text: `Stats: ${formatStatsLine(snap.stats)}`,
