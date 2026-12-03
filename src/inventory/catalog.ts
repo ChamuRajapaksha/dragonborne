@@ -193,6 +193,22 @@ const itemData = [
     icon: { glyph: 'k', color: 0x9a8256 },
   },
   {
+    id: 'oak-planks',
+    name: 'Oak Planks',
+    description: 'Rough-sawn boards, still smelling of sap. The bones of most village work.',
+    kind: 'resource',
+    maxStack: 99,
+    icon: { glyph: '=', color: 0xa9824f },
+  },
+  {
+    id: 'wood-stick',
+    name: 'Wooden Stick',
+    description: 'A trimmed branch with the bark left on one side. Good for hafts and handles.',
+    kind: 'resource',
+    maxStack: 99,
+    icon: { glyph: '-', color: 0x9a8256 },
+  },
+  {
     id: 'emberglass',
     name: 'Emberglass',
     description: 'A splinter fused mid-fall, still warm. There is no volcano within a hundred miles.',

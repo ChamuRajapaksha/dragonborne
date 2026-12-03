@@ -41,6 +41,19 @@ describe('item catalog completeness', () => {
     expect(getItemsByKind('resource').length).toBeGreaterThan(0)
     expect(getItemsByKind('resource').every((item) => item.kind === 'resource')).toBe(true)
   })
+
+  it('defines the crafted materials as stackable resources', () => {
+    expect(getItemById('oak-planks')).toMatchObject({
+      name: 'Oak Planks',
+      kind: 'resource',
+      maxStack: 99,
+    })
+    expect(getItemById('wood-stick')).toMatchObject({
+      name: 'Wooden Stick',
+      kind: 'resource',
+      maxStack: 99,
+    })
+  })
 })
 
 describe('starting kit', () => {
