@@ -82,8 +82,8 @@ import { AmbientOverlay } from './ambientOverlay'
 import { WeatherLayer } from './weatherLayer'
 import { AREAS, getAreaById, getAreaSpawn, tileToWorld, worldToTile } from '../world/areas'
 import type { AreaDefinition, AreaRoom, AreaRoomDoor } from '../world/areas'
-import type { AreaNpcMarker, AreaItemMarker, AreaPortalMarker, AreaChestMarker } from '../world/buildArea'
-import { buildChests, buildItems, buildMarkers, buildPortals, buildTerrain } from '../world/buildArea'
+import type { AreaNpcMarker, AreaItemMarker, AreaPortalMarker, AreaChestMarker, AreaStationMarker } from '../world/buildArea'
+import { buildChests, buildItems, buildMarkers, buildPortals, buildStations, buildTerrain } from '../world/buildArea'
 import { mineHitsRemaining, oreForTile } from '../world/ore'
 import type { TorchLightState } from '../world/torch'
 import { TORCH_BURN_MS, burnFuel, formatTorchTime, isLowFuel } from '../world/torch'
@@ -209,6 +209,8 @@ export default class WorldScene extends Phaser.Scene {
   private itemMarkers: AreaItemMarker[] = []
   /** Chests in the area, kept live so opening can remove them. */
   private chestMarkers: AreaChestMarker[] = []
+  /** Crafting stations placed in the area. */
+  private stationMarkers: AreaStationMarker[] = []
   private terrain!: Phaser.Tilemaps.TilemapLayerBase
   /** Transient hits remaining per tree tile, keyed `"x,y"`; never persisted. */
   private chopProgress = new Map<string, number>()
@@ -267,6 +269,7 @@ export default class WorldScene extends Phaser.Scene {
     this.portalMarkers = []
     this.itemMarkers = []
     this.chestMarkers = []
+    this.stationMarkers = []
     this.chopProgress = new Map()
     this.mineProgress = new Map()
     this.hotbarKeys = []
@@ -360,6 +363,7 @@ export default class WorldScene extends Phaser.Scene {
     this.portalMarkers = buildPortals(this, area)
     this.itemMarkers = buildItems(this, area)
     this.chestMarkers = buildChests(this, area)
+    this.stationMarkers = buildStations(this, area)
     this.waypoint = this.resolveWaypoint(area)
 
     this.interactHint = this.add
@@ -916,6 +920,7 @@ export default class WorldScene extends Phaser.Scene {
 
     const portal = this.findPortalUnderfoot()
     const nearest = this.findNearestNpc()
+    const nearestStation = this.findNearestStation()
     const nearestItem = this.findNearestItem()
     const nearestChest = this.findNearestChest()
     const nearestTree = this.findNearestTree()
@@ -973,6 +978,12 @@ export default class WorldScene extends Phaser.Scene {
       }
     } else if (nearest) {
       this.showInteractHint(NPC_INTERACT_HINT, nearest.x, nearest.y - 30)
+    } else if (nearestStation) {
+      this.showInteractHint(
+        `Press E \u2192 Use ${nearestStation.name.toLowerCase()}`,
+        nearestStation.x,
+        nearestStation.y - 30,
+      )
     } else if (nearestItem) {
       const label =
         nearestItem.quantity > 1
@@ -1064,6 +1075,10 @@ export default class WorldScene extends Phaser.Scene {
         )
         this.popupOpen = true
       }
+    } else if (nearestStation && interactPressed && !this.popupOpen) {
+      showCraftingPanel(['hand', 'workbench'])
+      this.craftingOpen = true
+      this.popupOpen = true
     } else if (nearestItem && interactPressed && !this.popupOpen) {
       this.pickupItem(nearestItem)
     } else if (nearestChest && interactPressed && !this.popupOpen) {
@@ -1383,6 +1398,26 @@ export default class WorldScene extends Phaser.Scene {
     for (const marker of this.npcMarkers) {
       // Off-duty NPCs are hidden and cannot be interacted with.
       if (!marker.object.visible) continue
+      const distance = Phaser.Math.Distance.Between(
+        this.playerPoint.x,
+        this.playerPoint.y,
+        marker.x,
+        marker.y,
+      )
+      if (distance <= nearestDistance) {
+        nearest = marker
+        nearestDistance = distance
+      }
+    }
+
+    return nearest
+  }
+
+  private findNearestStation(): AreaStationMarker | null {
+    let nearest: AreaStationMarker | null = null
+    let nearestDistance = INTERACT_RANGE
+
+    for (const marker of this.stationMarkers) {
       const distance = Phaser.Math.Distance.Between(
         this.playerPoint.x,
         this.playerPoint.y,
