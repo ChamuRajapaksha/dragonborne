@@ -306,7 +306,8 @@ body {
 }
 
 #trade-popup,
-#smith-popup {
+#smith-popup,
+#crafting-popup {
   position: fixed;
   inset: 0;
   display: flex;
