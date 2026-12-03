@@ -2,6 +2,7 @@ import type Phaser from 'phaser'
 import type { AreaDefinition } from './areas'
 import { getAreaById, getAreaSize, parseAreaMap, resolveAreaRows, tileToWorld } from './areas'
 import { getNpcById } from '../story'
+import { getCraftStation } from '../crafting'
 import { getItemById } from '../inventory'
 import { chopFlagKey, getProgressFlag, mineFlagKey, pickupFlagKey } from './progress'
 import {
@@ -41,6 +42,16 @@ export interface AreaPortalMarker {
   label: string
   x: number
   y: number
+}
+
+export interface AreaStationMarker {
+  stationId: string
+  name: string
+  x: number // px
+  y: number // px
+  /** The rendered placeholder, kept so the scene can hint at it. */
+  object: Phaser.GameObjects.Rectangle
+  label: Phaser.GameObjects.Text
 }
 
 export interface AreaItemMarker {
@@ -188,6 +199,38 @@ export function buildPortals(
       x,
       y,
     }
+  })
+}
+
+/**
+ * Places the area's crafting stations as labelled placeholders. Unknown station
+ * ids throw at `create()` time, same philosophy as unknown npc or item ids.
+ */
+export function buildStations(
+  scene: Phaser.Scene,
+  area: AreaDefinition,
+): AreaStationMarker[] {
+  return (area.stations ?? []).flatMap((placement) => {
+    const station = getCraftStation(placement.stationId)
+    if (!station) {
+      throw new Error(
+        `Area '${area.id}' places unknown station '${placement.stationId}' at ${placement.x},${placement.y}`,
+      )
+    }
+
+    const { x, y } = tileToWorld(placement)
+
+    const object = scene.add
+      .rectangle(x, y, 26, 20, 0x8b5a2b)
+      .setStrokeStyle(2, 0x3a2412)
+      .setDepth(1)
+
+    const label = scene.add
+      .text(x, y + 12, station.name, { color: '#ffd27f', fontSize: '11px' })
+      .setOrigin(0.5, 0)
+      .setDepth(2)
+
+    return [{ stationId: station.id, name: station.name, x, y, object, label }]
   })
 }
 

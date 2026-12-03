@@ -41,6 +41,12 @@ export interface AreaItemPlacement {
   onceFlag?: boolean
 }
 
+export interface AreaStationPlacement {
+  stationId: string
+  x: number // tile coords
+  y: number
+}
+
 export interface AreaChestPlacement {
   chestId: string
   x: number // tile coords
@@ -162,6 +168,10 @@ export const VILLAGE_NPCS: readonly AreaNpcPlacement[] = [
   { npcId: 'village-host', x: 27, y: 42 },
   { npcId: 'village-trader', x: 56, y: 22 },
   { npcId: 'night-watch', x: 50, y: 36 },
+]
+
+export const VILLAGE_STATIONS: readonly AreaStationPlacement[] = [
+  { stationId: 'workbench', x: 54, y: 37 },
 ]
 
 export const FOREST_PORTALS: readonly Portal[] = [

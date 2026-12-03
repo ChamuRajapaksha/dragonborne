@@ -3,6 +3,7 @@ import type {
   AreaChestPlacement,
   AreaItemPlacement,
   AreaNpcPlacement,
+  AreaStationPlacement,
   Portal,
   TilePoint,
 } from './maps'
@@ -30,6 +31,7 @@ import {
   VILLAGE_NPCS,
   VILLAGE_PORTALS,
   VILLAGE_SPAWN,
+  VILLAGE_STATIONS,
 } from './maps'
 import { CAVE_SKELETON, generateCaveMap } from './caveGen'
 import { FOREST_SKELETON, generateForestMap } from './forestGen'
@@ -39,7 +41,7 @@ import { VILLAGE_ROOMS } from './rooms'
 import type { TileLegendEntry } from './tileset'
 import { TILE_BY_CHAR, TILE_SIZE } from './tileset'
 
-export type { AreaChestPlacement, AreaItemPlacement, AreaNpcPlacement, Portal, TilePoint } from './maps'
+export type { AreaChestPlacement, AreaItemPlacement, AreaNpcPlacement, AreaStationPlacement, Portal, TilePoint } from './maps'
 export type { AreaRoom, AreaRoomDoor } from './rooms'
 
 export function parseAreaMap(
@@ -100,6 +102,8 @@ export interface AreaDefinition {
   items?: readonly AreaItemPlacement[]
   /** Chests placed in the area. */
   chests?: readonly AreaChestPlacement[]
+  /** Crafting stations placed in the area (workbench, etc.). */
+  stations?: readonly AreaStationPlacement[]
   intro?: AreaIntro
   /** Area the HUD waypoint hint points at; must be the destination of one of `portals`. */
   waypointAreaId?: string
@@ -116,6 +120,7 @@ export const VILLAGE: AreaDefinition = {
   portals: VILLAGE_PORTALS,
   items: VILLAGE_ITEMS,
   chests: VILLAGE_CHESTS,
+  stations: VILLAGE_STATIONS,
   rooms: VILLAGE_ROOMS,
 }
 
