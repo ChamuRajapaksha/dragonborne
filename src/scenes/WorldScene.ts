@@ -40,6 +40,7 @@ import {
   showReputationPanel,
 } from '../reputationPanel'
 import { closeInventoryPanel, isInventoryPanelOpen, showInventoryPanel } from '../inventoryPanel'
+import { closeCraftingPanel, isCraftingPanelOpen, showCraftingPanel } from '../craftingPanel'
 import { closeTradePanel, isTradePanelOpen, showTradePanel } from '../tradePanel'
 import { showSmithPanel, closeSmithPanel, isSmithPanelOpen } from '../smithPanel'
 import {
@@ -192,6 +193,7 @@ export default class WorldScene extends Phaser.Scene {
   private shiftKey: Phaser.Input.Keyboard.Key | null = null
   private interactKey!: Phaser.Input.Keyboard.Key
   private inventoryKey!: Phaser.Input.Keyboard.Key
+  private craftingKey!: Phaser.Input.Keyboard.Key
   private journalKey!: Phaser.Input.Keyboard.Key
   private reputationKey!: Phaser.Input.Keyboard.Key
   private hotbarKeys: Phaser.Input.Keyboard.Key[] = []
@@ -215,6 +217,7 @@ export default class WorldScene extends Phaser.Scene {
   private popupOpen = false
   private introCardOpen = false
   private inventoryOpen = false
+  private craftingOpen = false
   private tradeOpen = false
   private smithOpen = false
   private journalOpen = false
@@ -273,6 +276,7 @@ export default class WorldScene extends Phaser.Scene {
     this.popupOpen = false
     this.introCardOpen = false
     this.inventoryOpen = false
+    this.craftingOpen = false
     this.tradeOpen = false
     this.smithOpen = false
     this.journalOpen = false
@@ -324,6 +328,7 @@ export default class WorldScene extends Phaser.Scene {
     this.shiftKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT)
     this.interactKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.E)
     this.inventoryKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.I)
+    this.craftingKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.C)
     this.journalKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.J)
     this.reputationKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.F)
     this.hudToggleKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.H)
@@ -405,6 +410,7 @@ export default class WorldScene extends Phaser.Scene {
       this.unsubscribeEscorts = null
       closeQuestJournal()
       closeReputationPanel()
+      closeCraftingPanel()
       destroyHudPanel()
       destroyHotbar()
       for (const rect of this.dimRects) rect.destroy()
@@ -731,6 +737,7 @@ export default class WorldScene extends Phaser.Scene {
     const held = this.torchCount()
     const paused =
       this.inventoryOpen ||
+      this.craftingOpen ||
       this.tradeOpen ||
       this.smithOpen ||
       this.journalOpen ||
@@ -857,6 +864,7 @@ export default class WorldScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     this.syncInventoryFlag()
+    this.syncCraftingFlag()
     this.syncTradeFlag()
     this.syncSmithFlag()
     this.syncJournalFlag()
@@ -887,6 +895,7 @@ export default class WorldScene extends Phaser.Scene {
     const input = movementInputFromFlags(this.readKeyFlags())
     const panelsOpen =
       this.inventoryOpen ||
+      this.craftingOpen ||
       this.tradeOpen ||
       this.smithOpen ||
       this.journalOpen ||
@@ -917,6 +926,7 @@ export default class WorldScene extends Phaser.Scene {
 
     const interactPressed = Phaser.Input.Keyboard.JustDown(this.interactKey)
     const inventoryPressed = Phaser.Input.Keyboard.JustDown(this.inventoryKey)
+    const craftingPressed = Phaser.Input.Keyboard.JustDown(this.craftingKey)
     const journalPressed = Phaser.Input.Keyboard.JustDown(this.journalKey)
     const reputationPressed = Phaser.Input.Keyboard.JustDown(this.reputationKey)
     const hudPressed = this.hudToggleKey ? Phaser.Input.Keyboard.JustDown(this.hudToggleKey) : false
@@ -927,6 +937,10 @@ export default class WorldScene extends Phaser.Scene {
 
     if (inventoryPressed && (this.inventoryOpen || (!this.popupOpen && !this.introCardOpen))) {
       this.toggleInventory()
+    }
+
+    if (craftingPressed && (this.craftingOpen || (!this.popupOpen && !this.introCardOpen))) {
+      this.toggleCrafting()
     }
 
     if (journalPressed && (this.journalOpen || (!this.popupOpen && !this.introCardOpen))) {
@@ -994,6 +1008,7 @@ export default class WorldScene extends Phaser.Scene {
       this.popupOpen &&
       !this.introCardOpen &&
       !this.inventoryOpen &&
+      !this.craftingOpen &&
       !this.tradeOpen &&
       !this.smithOpen &&
       !this.journalOpen &&
@@ -1138,6 +1153,13 @@ export default class WorldScene extends Phaser.Scene {
     this.popupOpen = false
   }
 
+  /** Hand/workbench panel: the Close button removes the DOM, so reconcile it. */
+  private syncCraftingFlag(): void {
+    if (!this.craftingOpen || isCraftingPanelOpen()) return
+    this.craftingOpen = false
+    this.popupOpen = false
+  }
+
   /** Same DOM-existence reconciliation as the inventory panel, for the trader. */
   private syncTradeFlag(): void {
     if (!this.tradeOpen || isTradePanelOpen()) return
@@ -1207,6 +1229,19 @@ export default class WorldScene extends Phaser.Scene {
 
     showInventoryPanel(getInventory())
     this.inventoryOpen = true
+    this.popupOpen = true
+  }
+
+  private toggleCrafting(): void {
+    closeCraftingPanel()
+    if (this.craftingOpen) {
+      this.craftingOpen = false
+      this.popupOpen = false
+      return
+    }
+
+    showCraftingPanel(['hand'])
+    this.craftingOpen = true
     this.popupOpen = true
   }
 
