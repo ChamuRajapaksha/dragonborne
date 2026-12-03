@@ -5,6 +5,7 @@ import WorldScene from './scenes/WorldScene'
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
+  parent: 'app',
   width: 800,
   height: 600,
   backgroundColor: '#1d1d28',

@@ -3,11 +3,23 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
+  overflow: hidden;
   background: #1d1d28;
 }
 
+/*
+ * Phaser mounts its canvas into #app (config.parent). The wrapper must fill the
+ * viewport and clip stray canvas margins, otherwise the page can grow a scrollbar
+ * and the game boots below the fold.
+ */
 #app {
-  height: 100%;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#app canvas {
+  display: block;
 }
 
 #character-creation {
