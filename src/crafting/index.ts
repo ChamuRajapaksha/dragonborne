@@ -36,3 +36,7 @@ export {
   subscribeCrafting,
 } from './historyStore'
 export { craftXp } from './rewards'
+export { performCraft } from './perform'
+export type { CraftOutcome, CraftOutcomeReason } from './perform'
+export { craftRowView } from './view'
+export type { CraftRowCost, CraftRowView } from './view'
