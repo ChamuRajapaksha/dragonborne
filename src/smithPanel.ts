@@ -40,6 +40,18 @@ import { paintItemIcons } from './itemIcon'
 import { formatStatBonus } from './itemTooltipModel'
 import { showQuestPopup } from './questPopup'
 import { showToast } from './toast'
+import {
+  craftRowView,
+  getCraftCount,
+  getCraftRecipe,
+  getCraftRecipesForStation,
+  heldCounts,
+  maxCraftable,
+  performCraft,
+} from './crafting'
+import { craftRowHtml } from './crafting/panelView'
+
+const FORGE_STATIONS = ['hand', 'workbench', 'forge'] as const
 
 const PANEL_ID = 'smith-popup'
 
@@ -228,6 +240,20 @@ function smelt(recipeId: string): void {
   showToast(`Smelted ${nameFor(recipe.output.itemId)} for ${formatSmeltingCost(recipe, nameFor)}`)
 }
 
+function forgeCraft(recipeId: string, times: number): void {
+  const outcome = performCraft(recipeId, times, FORGE_STATIONS)
+  if (outcome.reason === 'ok') {
+    const recipe = getCraftRecipe(outcome.recipeId)
+    showToast(`Crafted ${outcome.crafted} \u00d7 ${nameFor(recipe?.output.itemId ?? '')}`)
+    return
+  }
+
+  if (outcome.reason === 'full') showToast('Your pack is full')
+  else if (outcome.reason === 'locked') showToast('Use the workbench first')
+  else if (outcome.reason === 'short') showToast('Missing materials for crafting')
+  else showToast('Could not craft that')
+}
+
 /**
  * Buys one ware. The whole payment is pre-validated, then the ware is added
  * first — a full pack toasts and charges nothing — and gold plus materials are
@@ -313,6 +339,20 @@ export function showSmithPanel(
             ${SMELTING_RECIPES.map((recipe) =>
               smeltingRowHtml(recipe, gold, held, state),
             ).join('')}
+            <p class="smith-forge-title">Forge crafting</p>
+            ${getCraftRecipesForStation('forge')
+              .map((recipe) => {
+                const row = craftRowView(
+                  recipe,
+                  heldCounts(state),
+                  state,
+                  FORGE_STATIONS,
+                  getCraftCount(recipe.id),
+                  nameFor,
+                )
+                return craftRowHtml(recipe, row, maxCraftable(state, recipe))
+              })
+              .join('')}
           </div>
           ${
             wares.length === 0
@@ -346,6 +386,24 @@ export function showSmithPanel(
     overlay.querySelectorAll<HTMLButtonElement>('[data-smelt]').forEach((button) => {
       button.addEventListener('click', () => {
         smelt(button.dataset.smelt!)
+        render()
+      })
+    })
+
+    overlay.querySelectorAll<HTMLButtonElement>('[data-craft]').forEach((button) => {
+      button.addEventListener('click', () => {
+        forgeCraft(button.dataset.craft!, 1)
+        render()
+      })
+    })
+
+    overlay.querySelectorAll<HTMLButtonElement>('[data-craft-all]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const recipe = getCraftRecipesForStation('forge').find(
+          (entry) => entry.id === button.dataset.craftAll,
+        )
+        if (!recipe) return
+        forgeCraft(recipe.id, maxCraftable(getInventory(), recipe))
         render()
       })
     })
