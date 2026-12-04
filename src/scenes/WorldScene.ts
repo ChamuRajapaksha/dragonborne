@@ -971,6 +971,9 @@ export default class WorldScene extends Phaser.Scene {
     if (nearest) {
       this.maybeShowOnboarding({ kind: 'npc', npcId: nearest.npcId })
     }
+    if (nearestTree) {
+      this.maybeShowOnboarding({ kind: 'tree', areaId: this.areaId })
+    }
 
     const interactPressed = Phaser.Input.Keyboard.JustDown(this.interactKey)
     const inventoryPressed = Phaser.Input.Keyboard.JustDown(this.inventoryKey)
