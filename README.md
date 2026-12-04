@@ -166,7 +166,7 @@ the Vitest suite.
     `localStorage.removeItem('dragonborne.escort')` reset your gear, gold, torch
     fuel, clock/weather, faction standing, XP/level, quest progress, the pinned quest, and
     any active escort. Creating a new character also resets XP, completed quests, the pin,
-    and escort state automatically.
+    escort state, and seen onboarding tips automatically.
     Clearing
     all of them is a full restart.
 17. **Reputation loop:** press **F** for the Reputation panel: five cards start at Neutral,
@@ -315,6 +315,27 @@ escort, torch, crafted recipes, and core stats.
 - **Persistence:** XP lives in its own versioned `dragonborne.progression` save. Reloads and
   portals keep it; creating a new character resets it along with completed quests and the
   pinned quest so every reward can be earned again.
+
+## First-time onboarding
+
+- **The basics, once:** the first time you enter each area, come within reach of each NPC,
+  or stand beside a choppable tree, a small **Tutorial** card appears in the bottom-left.
+  It explains the progression hooks for that moment �?" quests are the only XP source,
+  levels raise class stats, gear and faction standing unlock more work �?" plus the verb you
+  need (talk with **E**, select the axe, mine with the pickaxe).
+- **Non-blocking:** the card never pauses movement, the clock, or the torch. It dismisses
+  itself after about 11 seconds; the **×** button closes it early. Opening any panel closes
+  it, and a second tip waits until the first is gone, so tips never stack. An area's intro
+  card still shows first; its tutorial note follows once you dismiss the intro.
+- **Once per save:** seen tips live in the versioned `dragonborne.onboarding` key.
+  Reloading, travelling through a portal, or restarting the scene does not repeat them.
+  Creating a new character clears the key along with the other stores.
+- **Data-driven:** every line lives in `src/onboarding/tips.ts`, keyed by an
+  `area`/`npc`/`tree` trigger. Adding a class, NPC, or area means adding a tip there �?"
+  `WorldScene` contains no onboarding copy and no per-tip branches.
+- **Files:** `src/onboarding/` holds the trigger/tip model, pure selection logic, copy,
+  versioned storage, and the subscribing singleton; `src/onboardingHint.ts` renders the
+  card. `claimTip()` spends a tip only when the scene actually shows it.
 
 ## Movement and escort quests
 
@@ -470,7 +491,8 @@ mining / Crystal Cave plan, forge smelting, and the crafting-progression plan �
   (versioned schema), `dragonborne.progression` for XP (versioned schema),
   `dragonborne.quests.completed` for quest state, `dragonborne.quests.tracked` for the
   pinned quest, `dragonborne.escort` for the active follower's area, position, and stop
-  index (versioned schema), and `dragonborne.crafting` for per-recipe craft counts.
+  index (versioned schema), `dragonborne.crafting` for per-recipe craft counts, and
+  `dragonborne.onboarding` for first-time tips already seen.
 - Movement and escort quests are data-driven: `src/movement/profiles.ts` holds the movement
   profiles and `src/escort/definitions.ts` holds the routes; `Quest.escortId` links a quest to
   a route, and all steering, arrival, portal, and completion rules are pure functions in
@@ -531,6 +553,9 @@ authoring approach, art style, and any backend beyond localStorage.
   `caveDarkness.ts` (render-texture darkness with a radial light hole),
   `ambientOverlay.ts` (day/night screen tint), and `weatherLayer.ts` (rain, fog, and
   storm flash)
+- `src/onboarding/` �?" trigger/tip model, pure matching and priority selection, the
+  area/NPC/tree copy table, versioned seen-tip storage, and the subscribing store singleton;
+  `src/onboardingHint.ts` renders the non-blocking first-time card
 - `src/creationScreen.ts`, `src/questPopup.ts`, `src/questJournal.ts`, `src/introCard.ts`,
   `src/tradePanel.ts`, `src/smithPanel.ts` — DOM overlays for character creation, quests,
   the quest journal, area intro text, trading, and the smithy
