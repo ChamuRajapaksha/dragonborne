@@ -34,7 +34,7 @@ import {
 import { showIntroCard } from '../introCard'
 import { claimTip } from '../onboarding'
 import type { OnboardingTrigger } from '../onboarding'
-import { showOnboardingHint } from '../onboardingHint'
+import { closeOnboardingHint, isOnboardingHintOpen, showOnboardingHint } from '../onboardingHint'
 import { showQuestPopup, closeQuestPopup } from '../questPopup'
 import { closeQuestJournal, isQuestJournalOpen, showQuestJournal } from '../questJournal'
 import {
@@ -428,6 +428,7 @@ export default class WorldScene extends Phaser.Scene {
       this.unsubscribeProgression = null
       this.unsubscribeEscorts?.()
       this.unsubscribeEscorts = null
+      closeOnboardingHint()
       closeQuestJournal()
       closeReputationPanel()
       closeCraftingPanel()
@@ -912,6 +913,7 @@ export default class WorldScene extends Phaser.Scene {
     this.syncSmithFlag()
     this.syncJournalFlag()
     this.syncReputationFlag()
+    this.syncOnboardingFlag()
 
     // Time and weather pause behind any modal UI, exactly like movement.
     if (!this.popupOpen) {
@@ -1247,6 +1249,19 @@ export default class WorldScene extends Phaser.Scene {
     if (!this.reputationOpen || isReputationPanelOpen()) return
     this.reputationOpen = false
     this.popupOpen = false
+  }
+
+  /** Closes a visible tip when a menu opens, and notices external removal. */
+  private syncOnboardingFlag(): void {
+    if (!this.onboardingOpen) return
+    if (!isOnboardingHintOpen()) {
+      this.onboardingOpen = false
+      return
+    }
+    if (this.popupOpen) {
+      closeOnboardingHint()
+      this.onboardingOpen = false
+    }
   }
 
   private toggleJournal(): void {
