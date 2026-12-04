@@ -32,6 +32,9 @@ import {
   topStanding,
 } from '../factions'
 import { showIntroCard } from '../introCard'
+import { claimTip } from '../onboarding'
+import type { OnboardingTrigger } from '../onboarding'
+import { showOnboardingHint } from '../onboardingHint'
 import { showQuestPopup, closeQuestPopup } from '../questPopup'
 import { closeQuestJournal, isQuestJournalOpen, showQuestJournal } from '../questJournal'
 import {
@@ -224,6 +227,7 @@ export default class WorldScene extends Phaser.Scene {
   private mineProgress = new Map<string, number>()
   private popupOpen = false
   private introCardOpen = false
+  private onboardingOpen = false
   private inventoryOpen = false
   private craftingOpen = false
   private tradeOpen = false
@@ -285,6 +289,7 @@ export default class WorldScene extends Phaser.Scene {
     this.trackedQuest = null
     this.popupOpen = false
     this.introCardOpen = false
+    this.onboardingOpen = false
     this.inventoryOpen = false
     this.craftingOpen = false
     this.tradeOpen = false
@@ -717,8 +722,11 @@ export default class WorldScene extends Phaser.Scene {
 
   private maybeShowIntroCard(area: AreaDefinition): void {
     const intro = area.intro
-    if (!intro) return
-    if (loadProgress()?.flags[introFlagKey(area.id)]) return
+    const introSeen = !intro || loadProgress()?.flags[introFlagKey(area.id)] === true
+    if (introSeen) {
+      this.maybeShowOnboarding({ kind: 'area', areaId: area.id })
+      return
+    }
 
     this.popupOpen = true
     this.introCardOpen = true
@@ -727,6 +735,20 @@ export default class WorldScene extends Phaser.Scene {
       this.introCardOpen = false
       this.popupOpen = false
       setProgressFlag(introFlagKey(area.id), true)
+      this.maybeShowOnboarding({ kind: 'area', areaId: area.id })
+    })
+  }
+
+  /** Shows at most one first-time tip, and never while another UI is in the way. */
+  private maybeShowOnboarding(trigger: OnboardingTrigger): void {
+    if (this.popupOpen || this.onboardingOpen) return
+
+    const tip = claimTip(trigger)
+    if (!tip) return
+
+    this.onboardingOpen = true
+    showOnboardingHint(tip, () => {
+      this.onboardingOpen = false
     })
   }
 
