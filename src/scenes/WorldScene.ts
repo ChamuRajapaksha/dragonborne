@@ -968,6 +968,10 @@ export default class WorldScene extends Phaser.Scene {
     const nearestNpc = nearest ? getNpcById(nearest.npcId) : undefined
     const doorEntry = this.findDoor()
 
+    if (nearest) {
+      this.maybeShowOnboarding({ kind: 'npc', npcId: nearest.npcId })
+    }
+
     const interactPressed = Phaser.Input.Keyboard.JustDown(this.interactKey)
     const inventoryPressed = Phaser.Input.Keyboard.JustDown(this.inventoryKey)
     const craftingPressed = Phaser.Input.Keyboard.JustDown(this.craftingKey)
