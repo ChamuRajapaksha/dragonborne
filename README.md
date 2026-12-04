@@ -196,6 +196,36 @@ the Vitest suite.
     snags on scenery, walk back around it and let her catch up. Sella at the plains crossroads
     offers *The Plains Waystone* to every class.
 
+19. **Crafting:** press **C** anywhere for **hand crafting** �?" 1 Wood Log makes 4 Oak Planks,
+    2 Oak Planks make 4 Wooden Sticks, and the chain continues into a torch, tools, leather gear and
+    early weapons. Each row lists its cost (green owned, red short), how many of that recipe
+    you have crafted, and its first-craft XP; **Craft** makes one and **All** makes the
+    largest batch that fits. A batch is all-or-nothing: insufficient materials, a locked
+    recipe or a full pack leaves everything untouched and the reason is shown on the row.
+    Walk east along Emberhold's main road to the **workbench** and press **E** to open the
+    same panel with the workbench recipes unlocked. Brennan's smithy adds a **Forge
+    crafting** section for iron and steel gear; it uses the forge he is standing at. The HUD
+    tracks `Crafted: n/15` (or `Crafted: none`), first-craft XP feeds the normal level curve, and craft
+    counts persist in the versioned `dragonborne.crafting` store (a new character clears it).
+
+    | Recipe | Station | Cost | Output | First-craft XP |
+    | --- | --- | --- | --- | --- |
+    | Oak Planks | Hand | 1 Wood Log | 4 Oak Planks | 5 |
+    | Wooden Stick | Hand | 2 Oak Planks | 4 Wooden Sticks | 5 |
+    | Pitch Torch | Hand | 1 Wooden Stick + 1 Oak Kindling | 1 Pitch Torch | 10 |
+    | Woodcutter's Axe | Workbench | 3 Wooden Stick + 2 Oak Planks + 2 Iron Ore | 1 Woodcutter's Axe | 20 |
+    | Miner's Pickaxe | Workbench | 3 Wooden Stick + 2 Oak Planks + 2 Iron Ore | 1 Miner's Pickaxe | 20 |
+    | Short Bow | Workbench | 4 Wooden Stick + 2 Coil of Rope | 1 Short Bow | 20 |
+    | Leather Cap | Workbench | 3 Rough Hides + 1 Wooden Stick | 1 Leather Cap | 15 |
+    | Travel Boots | Workbench | 4 Rough Hides + 2 Wooden Stick | 1 Travel Boots | 15 |
+    | Ranger's Jerkin | Workbench | 4 Rough Hides + 2 Oak Planks + 2 Coil of Rope | 1 Ranger's Jerkin | 30 |
+    | Iron Helm | Forge | 2 Steel Ingot + 1 Rough Hides | 1 Iron Helm | 30 |
+    | Iron Greaves | Forge | 2 Steel Ingot | 1 Iron Greaves | 30 |
+    | Scale Cuirass | Forge | 3 Steel Ingot + 2 Rough Hides | 1 Scale Cuirass | 40 |
+    | Iron Sword | Forge | 2 Steel Ingot + 1 Wooden Stick | 1 Iron Sword | 35 |
+    | Flanged Mace | Forge | 3 Steel Ingot + 2 Wooden Stick | 1 Flanged Mace | 40 |
+    | Ember Staff | Forge | 2 Steel Ingot + 1 Emberglass + 1 Wooden Stick | 1 Ember Staff | 50 |
+
 ## Day/night, weather, and NPC schedules
 
 - **The clock:** one real second is one game minute, so a full day takes 24 real
@@ -230,7 +260,7 @@ the Vitest suite.
 The top-right status HUD is a DOM overlay (`src/hudPanel.ts`) backed by a pure model
 in `src/hud/`. It shows character identity, an XP bar, and configurable rows for level,
 gold, area, waypoint, clock, weather, selected item, standing, tracked quest, compass,
-escort, torch, and core stats.
+escort, torch, crafted recipes, and core stats.
 
 - **H**: collapse/expand the HUD panel
 - **G**: open HUD settings (toggle visible rows, compact mode)
@@ -317,7 +347,7 @@ escort, torch, and core stats.
 
 The forest → village vertical slice, the inventory plan, the chopping/wood/trading
 plan, the forest layout redesign, the forest regeneration loop, Brennan's smithy,
-**and** the mining plan are **complete**:
+**and** the mining plan, forge smelting, **and** hand/workbench/forge crafting are **complete**:
 create character → wake in the forest → find the axe → chop trees for wood → carry it to
 Emberhold → sell it to Hollis the Trader for gold → buy a sapling back and replant the
 stump. You start with a traveller's kit, take supplies from chests, and
@@ -348,13 +378,17 @@ panel and HUD. Completing quests also awards XP: levels raise your class stats, 
 journal track progress, and a new character starts again at level 1. Player movement now eases in and out with
 Shift sprint and per-context profiles, and a fourth area — **The Amber Plains** — is open by
 portal from the forest and village, where class-gated escort quests let you lead Maerwyn or
-Odile across its stops before completing the quest. All placeholder visuals.
+Odile across its stops before completing the quest. Crafting is open too: press **C** for
+hand recipes anywhere, open the Emberhold workbench with **E** for tools and leather gear,
+and find forge recipes in Brennan's smith panel �?" planks feed sticks, sticks feed the
+early gear chain, and first-time crafts grant one-off XP while the HUD counts discovered
+recipes. All placeholder visuals.
 
 Design decisions, locked scope, and the step-by-step build plan are documented in
 [`docs/plan.md`](docs/plan.md). The plans that produced the current game — the 22-commit
 forest/village world (`first_plan.md`), the 41-commit inventory/equipment/pickups plan
 (`second_plan.md`), the forest regeneration & sapling loop, Brennan's smithy, and the
-mining / Crystal Cave plan — live locally (and untracked, like `.agents/` itself) at
+mining / Crystal Cave plan, forge smelting, and the crafting-progression plan — live locally (and untracked, like `.agents/` itself) at
 `.agents/plans/`.
 
 ## Current scope notes
@@ -381,15 +415,15 @@ mining / Crystal Cave plan — live locally (and untracked, like `.agents/` itse
   Quest rewards are placed hotbar-first, and a quest cannot be completed unless every
   reward fits — `src/story/rewardCapacity.ts` and `src/story/rewardStatus.ts` keep the
   shortfall pure and unit-tested. Loose ground pickups are gone; chests are the only source
-  of supplies. **Still out of scope:** other crafting, and combat.
+  of supplies. **Still out of scope:** building/placing blocks, and combat.
 - Tree felling, the gold wallet, and trading wood are in scope by explicit sign-off (the
   `fifth_plan.md` override). The axe must be the selected hotbar item; trees take three
   hits, drop wood, and leave a permanent stump until replanted. The trader buys wood and
   sells saplings, both from data-driven tables (`src/economy/trade.ts`: 4 g per log, 12 g
   per sapling); gold persists in `dragonborne.wallet`. **Buying items** and **tree
   regrowth** are signed off by the regeneration plan — but only via the sapling loop:
-  purchase a sapling, select it at a stump, press **E**. **Still out of scope:** other
-  crafting, durability, and passive regrowth that needs no sapling.
+  purchase a sapling, select it at a stump, press **E**. **Still out of scope:** building,
+  durability, and passive regrowth that needs no sapling.
 - Brennan's smithy is in scope by explicit sign-off: a `smith` NPC service opens a shop
   panel selling eleven wares, each priced in **gold AND materials** from the data table in
   `src/economy/smith.ts` (iron-tier goods cost iron ore, steel-tier goods cost steel
@@ -399,8 +433,8 @@ mining / Crystal Cave plan — live locally (and untracked, like `.agents/` itse
   recipe in `src/economy/smelting.ts` trades **3 Iron Ore + 6 gold → 1 Steel Ingot**;
   `smeltBatch` is all-or-nothing, and its shortfall, capacity and status helpers are pure
   and unit-tested. The ware table is unchanged. Iron comes from village chests and cave
-  iron veins; no forest or cave chest holds iron. **Still out of scope:** other crafting,
-  building, and combat.
+  iron veins; no forest or cave chest holds iron. **Still out of scope:** building/placing
+  blocks and combat.
 - Mining is in scope by explicit sign-off (`.agents/plans/plan.md`): the **Miner's
   Pickaxe** sold by Brennan (25 gold + 3 iron ore), the `o`/`v`/`x` tiles in
   `src/world/tileset.ts`, and a third area — the Crystal Cave — on a portal off the
@@ -410,7 +444,7 @@ mining / Crystal Cave plan — live locally (and untracked, like `.agents/` itse
   pocket on reload, with no regrowth and no refining step. The resized cave carries a
   `caveLayout` version; a save written against an older layout has its `mine:cave:*` flags
   cleared once, and a saved position inside new rock falls back to the entry hall.
-  **Still out of scope:** other crafting, combat, and multiplayer.
+  **Still out of scope:** building/placing blocks, combat, and multiplayer.
 - Cave darkness and torches are in scope by the same sign-off: a render-texture darkness
   overlay with a radial hole around the player (`src/scenes/caveDarkness.ts`), a torch that
   lights automatically while carried in the cave, burns for `TORCH_BURN_MS` (90 s) per
@@ -418,6 +452,15 @@ mining / Crystal Cave plan — live locally (and untracked, like `.agents/` itse
   ambient radius when selected in the hotbar (`src/world/torch.ts`). Fuel is versioned
   localStorage (`src/world/torchFuel.ts`). **Still out of scope:** crafted lamps, fuel
   items, or any other light source.
+- Hand/workbench/forge crafting is in scope by explicit sign-off
+  (`.agents/plans/crafting-progression.md`): 15 data-driven recipes in
+  `src/crafting/recipes.ts` cover planks/sticks, torches, workbench tools, leather gear, and
+  forge iron/steel arms. `src/crafting/logic.ts` holds pure held-count/shortfall/room/batch
+  helpers, `status.ts` decides locked/short/full/ready, and `perform.ts` makes inventory,
+  history and XP changes all-or-nothing. Press **C** anywhere, or **E** at the Emberhold
+  workbench; Brennan's smith panel carries the forge section. Craft counts and first-craft
+  XP live in the versioned `dragonborne.crafting` store. **Still out of scope:** placing
+  blocks, other stations, and any crafting of placeable objects.
 - Persistence is localStorage only: `dragonborne.character` for the character,
   `dragonborne.progress` for area, position, flags (including chop and mine flags), seeds,
   and the cave layout version, `dragonborne.inventory` for the inventory (versioned
@@ -426,8 +469,8 @@ mining / Crystal Cave plan — live locally (and untracked, like `.agents/` itse
   weather schedule (versioned schema), `dragonborne.reputation` for faction standing
   (versioned schema), `dragonborne.progression` for XP (versioned schema),
   `dragonborne.quests.completed` for quest state, `dragonborne.quests.tracked` for the
-  pinned quest, and `dragonborne.escort` for the active follower's area, position, and stop
-  index (versioned schema).
+  pinned quest, `dragonborne.escort` for the active follower's area, position, and stop
+  index (versioned schema), and `dragonborne.crafting` for per-recipe craft counts.
 - Movement and escort quests are data-driven: `src/movement/profiles.ts` holds the movement
   profiles and `src/escort/definitions.ts` holds the routes; `Quest.escortId` links a quest to
   a route, and all steering, arrival, portal, and completion rules are pure functions in
@@ -437,7 +480,7 @@ mining / Crystal Cave plan — live locally (and untracked, like `.agents/` itse
   area placements and finds the next portal on a shortest route, while `src/compass/logic.ts`
   and `src/compass/status.ts` are pure direction/distance/HUD formatting. It reads the pin and
   world data only — no new localStorage key.
-- Explicitly out of scope: multiplayer, combat, other crafting/building, and branching
+- Explicitly out of scope: multiplayer, combat, building/placing blocks, and branching
   narrative content.
 
 ## Still TBD
@@ -460,7 +503,7 @@ authoring approach, art style, and any backend beyond localStorage.
   checks), `ore.ts` (ore node definitions: hits, yield, item id), `forestGen.ts` (seeded
   procedural forest with 2×2 connectivity), `caveGen.ts` (seeded 96 × 64 cave with
   connectivity, ore and density checks), `areas.ts` (area definitions composing the maps),
-  `buildArea.ts` (terrain + markers + portals + chests), `progress.ts` (world
+  `buildArea.ts` (terrain + markers + portals + chests + station markers), `progress.ts` (world
   position/flag/seed/cave-layout save-load), `torch.ts` (burn, radius and HUD clock) +
   `torchFuel.ts` (versioned fuel storage), and `time.ts` / `ambient.ts` / `weather.ts` /
   `weatherSchedule.ts` / `clockStorage.ts` (world clock, day/night palette, weather
@@ -479,9 +522,12 @@ authoring approach, art style, and any backend beyond localStorage.
 - `src/economy/` — gold wallet pure helpers, versioned storage, subscribing store, the
   trader's buy/sell price tables, the smith's ware cost table + shortfall helpers, and
   data-driven smelting recipes with pure transaction and status helpers
+- `src/crafting/` - station + recipe data, pure held-count/shortfall/room/batch logic,
+  status and row view models, first-craft XP, the shared craft action, versioned craft
+  history storage, and the subscribing store singleton
 - `src/scenes/` — `BootScene` (routes into the game, resumes saved progress and runs the
   cave-layout migration), `WorldScene` (movement, NPCs and their schedules, portals,
-  rooms/doors, chests, chopping, replanting, mining, torch fuel, clock/weather, HUD),
+  rooms/doors, chests, chopping, replanting, mining, crafting, torch fuel, clock/weather, HUD),
   `caveDarkness.ts` (render-texture darkness with a radial light hole),
   `ambientOverlay.ts` (day/night screen tint), and `weatherLayer.ts` (rain, fog, and
   storm flash)

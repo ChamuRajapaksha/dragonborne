@@ -15,7 +15,7 @@ Plot summary:
 - **Quests and available storylines differ depending on class** — this is a core pillar, not a nice-to-have
 - Gameplay feel: top-down 2D, real-time movement and exploration, in the spirit of Terraria (tight controls, explorable world, action-driven interaction with the environment) rather than a static menu-driven visual novel
 
-**Assumption flagged:** "similar to Terraria" is being interpreted as *real-time top-down movement, exploration, and interacting with a live world*, not necessarily mining/building/crafting systems. If crafting/building is actually wanted, that's a separate system to scope later — flag this back if that assumption is wrong. (Mining has since been signed off separately — see §5.5.)
+**Assumption flagged:** "similar to Terraria" is being interpreted as *real-time top-down movement, exploration, and interacting with a live world*, not necessarily mining/building/crafting systems. If crafting/building is actually wanted, that's a separate system to scope later — flag this back if that assumption is wrong. (Mining, smelting and crafting have since been signed off separately — see §5.5.)
 
 ---
 
@@ -89,7 +89,7 @@ This is the only loop to build in this phase. No inventory/crafting, no combat, 
 ### 5.5 Explicitly not in scope this phase
 - Multiplayer (no networking code at all)
 - Combat system
-- Crafting, building — no sign-off, and none planned (mining was signed off later; see the sign-off paragraphs below)
+- Building/placing blocks — no sign-off and none planned (inventory, mining, smelting and crafting were signed off later; see the sign-off paragraphs below)
 - Full branching narrative content — one or two placeholder quests per class is enough
 
 **Signed off after v0.2:** inventory and equipment are **in scope** — a 9-slot hotbar, a
@@ -170,8 +170,8 @@ walkable mined-out pocket on reload (no regrowth, no clear function).
 `src/world/mapRules.ts` now requires every mineable tile to have a reachable walkable
 neighbour, so no vein can be sealed inside rock. This sign-off **supersedes every
 "mining" out-of-scope entry above**; steel veins still drop `steel-ingot` directly with no
-refining step, and forge smelting is signed off separately below. Other crafting,
-building, combat and multiplayer remain banned.
+refining step, and forge smelting is signed off separately below. Building/placing
+blocks, combat and multiplayer remain banned.
 
 **Signed off in `.agents/plans/crafting-smelting.md` (forge smelting — ore → ingot refining):**
 Brennan's smith panel has a **Forge work** section driven by `SMELTING_RECIPES` in
@@ -179,8 +179,18 @@ Brennan's smith panel has a **Forge work** section driven by `SMELTING_RECIPES` 
 shortfall, output capacity and the `smeltBatch` transaction are pure helpers with unit
 tests, and the panel's status view model disables **Smelt** until ore, gold and pack room
 are all available. A failed batch consumes nothing, no new localStorage key is added, and
-ware prices, quest rewards and ore nodes are unchanged. This sign-off covers **smelting
-only** — other crafting, building, combat and multiplayer remain out of scope.
+ware prices, quest rewards and ore nodes are unchanged. This sign-off covered **smelting
+only** at the time (hand/workbench/forge crafting was signed off later, below) — building/placing blocks, combat and multiplayer remain out of scope.
+
+**Signed off in `.agents/plans/crafting-progression.md` (hand/workbench/forge crafting):**
+data-driven `CRAFT_RECIPES` in `src/crafting/recipes.ts` add the planks/sticks/torch chain,
+workbench tools and leather gear, and forge weapons/armour up to steel. Hand crafting opens
+with **C** anywhere; a fixed Emberhold workbench opens with **E** and adds workbench recipes;
+forge recipes live in Brennan's smith panel beside the untouched **Forge work** block. The
+pure helpers (`recipeShortfall`, `maxCraftable`, `craftBatch`, `craftStatus`, `craftRowView`)
+are unit-tested, batches are all-or-nothing, and first-time crafts grant one-off XP recorded
+in the versioned `dragonborne.crafting` store, reset on new-character creation. Building/
+placing blocks, combat and multiplayer remain banned.
 
 ---
 
@@ -272,14 +282,15 @@ type Quest = {
 
 - Keep class/quest data structured (not hardcoded if/else chains) so adding classes and quests later is just data changes.
 - Use placeholder art (rectangles, circles, basic shapes) — do not spend time on final visuals.
-- Flag back if "Terraria-like" is expected to include crafting/building — current scope assumes it does not. Mining **is** in scope (see §5.5).
+- Building/placing blocks stays out of scope; mining and hand/workbench/forge crafting **are** in scope (see §5.5).
 - Do not add multiplayer or combat systems in this phase without explicit sign-off.
-- Inventory/equipment/world pickups **have** explicit sign-off and are implemented (see §5.5); other crafting and building do not.
-- Tree felling and trading (sell wood for gold) **have** explicit sign-off and are implemented (see §5.5); other crafting does not.
+- Inventory/equipment/world pickups **have** explicit sign-off and are implemented (see §5.5).
+- Tree felling and trading (sell wood for gold) **have** explicit sign-off and are implemented (see §5.5).
 - The forest layout redesign **has** explicit sign-off (see §5.5): a trail network with ~35–45 choppable trunks, map data pure in `src/world/maps.ts`, rules in `src/world/mapRules.ts`.
 - The forest regeneration & sapling loop **has** explicit sign-off (see §5.5): seeded procedural forest with full 2×2 walkable connectivity, a 12-gold sapling sold by the trader, and replanting felled stumps with **E** — which signs off *buying items* and *tree regrowth via saplings*, superseding those two out-of-scope entries above. Passive natural regrowth, combat and multiplayer remain out of scope.
 - Brennan's smithy **has** explicit sign-off (see §5.5): a `smith` NPC service selling eleven wares for gold AND iron-ore/steel-ingot from the data table in `src/economy/smith.ts`, steel fed by one-time pickups, quest rewards and mined steel veins, with an **Ask about work** button layering his class-filtered quests on top. Forge smelting has since been signed off (below); building, combat and multiplayer remain out of scope.
-- Mining **has** explicit sign-off (see §5.5): a pickaxe sold by Brennan (25 g + 3 iron-ore), ore definitions in `src/world/ore.ts`, `mine:` depletion flags in `src/world/progress.ts`, and the Crystal Cave as a third area off the Thornwood main path — which supersedes the "mining" out-of-scope entries above. Forge smelting is separately signed off (below); other crafting, building, combat and multiplayer remain banned.
-- Forge smelting **has** explicit sign-off (see §5.5): one data-driven ore-to-ingot recipe in `src/economy/smelting.ts`, pure affordability/transaction/status helpers, and a **Forge work** section in the smith panel. Other crafting and building remain out of scope.
+- Mining **has** explicit sign-off (see §5.5): a pickaxe sold by Brennan (25 g + 3 iron-ore), ore definitions in `src/world/ore.ts`, `mine:` depletion flags in `src/world/progress.ts`, and the Crystal Cave as a third area off the Thornwood main path — which supersedes the "mining" out-of-scope entries above. Forge smelting is separately signed off (below); building, combat and multiplayer remain banned.
+- Forge smelting **has** explicit sign-off (see §5.5): one data-driven ore-to-ingot recipe in `src/economy/smelting.ts`, pure affordability/transaction/status helpers, and a **Forge work** section in the smith panel.
+- Hand/workbench/forge crafting **has** explicit sign-off (see §5.5 and `.agents/plans/crafting-progression.md`): data-driven recipes, planks/sticks, first-craft XP, the `dragonborne.crafting` history store, the **C** crafting panel, the Emberhold workbench, and forge crafting in the smith panel. Building/placing blocks, combat and multiplayer remain banned.
 - **Phaser version:** this project uses Phaser 4, not Phaser 3.
  Phaser 4 has a rebuilt WebGL renderer and a cleaner logic/rendering separation compared to Phaser 3 — use the project's Phaser 4 skill for engine-specific conventions rather than defaulting to older Phaser 3 patterns you may know from training data. If a Phaser 3 vs 4 API difference matters for a given step, flag it rather than guessing.
