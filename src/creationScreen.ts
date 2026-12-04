@@ -5,6 +5,7 @@ import { resetGold } from './economy'
 import { resetEscorts } from './escort'
 import { resetReputation } from './factions'
 import { grantStartingKit, resetInventory, updateInventory } from './inventory'
+import { resetOnboarding } from './onboarding'
 import { resetProgression } from './progression'
 import { clearCompletedQuests, clearTrackedQuest } from './story'
 import { clearClockSave } from './world/clockStorage'
@@ -54,6 +55,7 @@ export function showCreationScreen(onCreated: (character: Character) => void): v
     resetGold()
     resetReputation()
     resetProgression()
+    resetOnboarding()
     resetEscorts()
     resetCrafting()
     clearCompletedQuests()

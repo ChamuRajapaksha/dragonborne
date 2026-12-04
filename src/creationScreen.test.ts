@@ -92,4 +92,24 @@ describe('new character creation', () => {
     expect(escorts.getActiveEscort()).toBeNull()
     expect(memory.has(STORAGE_KEY)).toBe(false)
   })
+
+  it('clears seen onboarding tips', async () => {
+    vi.resetModules()
+    const onboarding = await import('./onboarding/store')
+    const creation = await import('./creationScreen')
+
+    onboarding.hydrateOnboarding()
+    onboarding.claimTip({ kind: 'area', areaId: 'forest' })
+    expect(onboarding.hasSeenTip('area:forest')).toBe(true)
+
+    let created = false
+    creation.showCreationScreen(() => {
+      created = true
+    })
+    onSubmit!({ preventDefault: () => undefined })
+
+    expect(created).toBe(true)
+    expect(onboarding.getSeenTipIds()).toEqual([])
+    expect(memory.has('dragonborne.onboarding')).toBe(false)
+  })
 })
