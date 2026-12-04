@@ -1176,3 +1176,70 @@ body {
   background: #8fe3a1;
   box-shadow: 0 0 8px rgba(143, 227, 161, 0.7);
 }
+
+#onboarding-hint {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.onboarding-card {
+  position: relative;
+  width: 300px;
+  padding: 12px 14px;
+  border: 1px solid #4a4a58;
+  border-left: 3px solid #aa3bff;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(32, 32, 43, 0.96), rgba(20, 20, 28, 0.94));
+  color: #e5e5ea;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.onboarding-label {
+  margin-bottom: 4px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c89bff;
+}
+
+.onboarding-card h3 {
+  margin: 0 20px 6px 0;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+}
+
+.onboarding-body p {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #b8b8c4;
+}
+
+.onboarding-body p:last-child {
+  margin-bottom: 0;
+}
+
+.onboarding-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #b8b8c4;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.onboarding-close:hover {
+  background: #4a4a58;
+  color: #ffffff;
+}
