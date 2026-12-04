@@ -41,7 +41,12 @@ import {
 } from '../reputationPanel'
 import { closeInventoryPanel, isInventoryPanelOpen, showInventoryPanel } from '../inventoryPanel'
 import { closeCraftingPanel, isCraftingPanelOpen, showCraftingPanel } from '../craftingPanel'
-import { CRAFT_RECIPES, discoveredRecipeCount, getCraftingState } from '../crafting'
+import {
+  CRAFT_RECIPES,
+  discoveredRecipeCount,
+  getCraftingState,
+  subscribeCrafting,
+} from '../crafting'
 import { closeTradePanel, isTradePanelOpen, showTradePanel } from '../tradePanel'
 import { showSmithPanel, closeSmithPanel, isSmithPanelOpen } from '../smithPanel'
 import {
@@ -229,6 +234,7 @@ export default class WorldScene extends Phaser.Scene {
   private hudCompassVisible = false
   private unsubscribeInventory: (() => void) | null = null
   private unsubscribeGold: (() => void) | null = null
+  private unsubscribeCrafting: (() => void) | null = null
   private unsubscribeReputation: (() => void) | null = null
   private unsubscribeProgression: (() => void) | null = null
   private unsubscribeEscorts: (() => void) | null = null
@@ -287,6 +293,7 @@ export default class WorldScene extends Phaser.Scene {
     this.reputationOpen = false
     this.unsubscribeInventory = null
     this.unsubscribeGold = null
+    this.unsubscribeCrafting = null
     this.unsubscribeReputation = null
     this.unsubscribeProgression = null
     this.unsubscribeEscorts = null
@@ -390,6 +397,7 @@ export default class WorldScene extends Phaser.Scene {
       this.syncHud()
     })
     this.unsubscribeGold = subscribeGold(() => this.syncHud())
+    this.unsubscribeCrafting = subscribeCrafting(() => this.syncHud())
     this.unsubscribeReputation = subscribeReputation(() => this.syncHud())
     this.unsubscribeProgression = subscribeProgression(() => {
       this.syncHud()
@@ -407,6 +415,8 @@ export default class WorldScene extends Phaser.Scene {
       this.unsubscribeInventory = null
       this.unsubscribeGold?.()
       this.unsubscribeGold = null
+      this.unsubscribeCrafting?.()
+      this.unsubscribeCrafting = null
       this.unsubscribeReputation?.()
       this.unsubscribeReputation = null
       this.unsubscribeProgression?.()
@@ -612,9 +622,11 @@ export default class WorldScene extends Phaser.Scene {
         : this.torchCount() === 0
           ? 'Torch: none'
           : `Torch: ${formatTorchTime(this.torchFuelMs)}`
-    const craftedText = `Crafted: ${discoveredRecipeCount(
-      getCraftingState(),
-    )}/${CRAFT_RECIPES.length} recipes`
+    const discovered = discoveredRecipeCount(getCraftingState())
+    const craftedText =
+      discovered === 0
+        ? 'Crafted: none'
+        : `Crafted: ${discovered}/${CRAFT_RECIPES.length}`
     const stats = character
       ? characterStats(character, getInventory(), getLevel())
       : {}

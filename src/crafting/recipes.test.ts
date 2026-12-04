@@ -61,8 +61,13 @@ describe('crafting recipes', () => {
   it('resolves recipes by id and station', () => {
     expect(getCraftRecipe('pitch-torch')?.output.itemId).toBe('torch')
     expect(getCraftRecipe('missing')).toBeUndefined()
-    expect(getCraftRecipesForStation('hand').every((recipe) => recipe.station === 'hand')).toBe(
-      true,
-    )
+    for (const station of CRAFT_STATIONS) {
+      expect(
+        getCraftRecipesForStation(station.id).every(
+          (recipe) => recipe.station === station.id,
+        ),
+        station.id,
+      ).toBe(true)
+    }
   })
 })

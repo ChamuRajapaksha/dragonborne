@@ -33,7 +33,7 @@ function costHtml(row: CraftRowView): string {
 function metaLine(row: CraftRowView): string {
   const parts: string[] = []
   if (row.crafted > 0) parts.push(`Crafted ×${row.crafted}`)
-  if (row.xp > 0) parts.push(`+${row.xp} XP first`)
+  if (row.crafted === 0 && row.xp > 0) parts.push(`+${row.xp} XP first`)
   return parts.join(' · ')
 }
 
