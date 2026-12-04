@@ -7,6 +7,7 @@ import { hydrateGold } from '../economy'
 import { hydrateEscorts } from '../escort'
 import { hydrateReputation } from '../factions'
 import { hydrateInventory } from '../inventory'
+import { hydrateOnboarding } from '../onboarding'
 import { hydrateProgression } from '../progression'
 import { AREAS } from '../world/areas'
 import { loadProgress, migrateCaveLayout } from '../world/progress'
@@ -22,6 +23,7 @@ export default class BootScene extends Phaser.Scene {
     hydrateGold()
     hydrateReputation()
     hydrateProgression()
+    hydrateOnboarding()
     hydrateEscorts()
     hydrateCrafting()
     const saved = loadCharacter()
