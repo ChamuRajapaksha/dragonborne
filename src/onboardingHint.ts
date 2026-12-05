@@ -24,6 +24,8 @@ export function showOnboardingHint(tip: OnboardingTip, onClose?: () => void): vo
 
   const layer = document.createElement('div')
   layer.id = HINT_ID
+  layer.setAttribute('role', 'status')
+  layer.setAttribute('aria-live', 'polite')
 
   const card = document.createElement('div')
   card.className = 'onboarding-card'
