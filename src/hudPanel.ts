@@ -166,3 +166,11 @@ export function toggleHudSettings(): void {
   settingsOpen = !settingsOpen
   renderHudPanel()
 }
+
+/** Escape closes the HUD settings tray without collapsing the whole panel. */
+export function closeHudSettings(): boolean {
+  if (!settingsOpen) return false
+  settingsOpen = false
+  renderHudPanel()
+  return true
+}
