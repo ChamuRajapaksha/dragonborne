@@ -38,6 +38,9 @@ export function showCreationScreen(onCreated: (character: Character) => void): v
   const form = overlay.querySelector<HTMLFormElement>('#creation-form')
   if (!form) return
 
+  const nameInput = overlay.querySelector<HTMLInputElement>('#name-input')
+  if (nameInput && typeof nameInput.focus === 'function') nameInput.focus()
+
   form.addEventListener('submit', (event) => {
     event.preventDefault()
 
