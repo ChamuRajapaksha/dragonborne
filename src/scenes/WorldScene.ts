@@ -35,7 +35,7 @@ import { showIntroCard } from '../introCard'
 import { claimTip } from '../onboarding'
 import type { OnboardingTrigger } from '../onboarding'
 import { closeOnboardingHint, isOnboardingHintOpen, showOnboardingHint } from '../onboardingHint'
-import { showQuestPopup, closeQuestPopup } from '../questPopup'
+import { showQuestPopup, closeQuestPopup, isQuestPopupOpen } from '../questPopup'
 import { closeQuestJournal, isQuestJournalOpen, showQuestJournal } from '../questJournal'
 import {
   closeReputationPanel,
@@ -72,7 +72,7 @@ import {
   subscribeProgression,
 } from '../progression'
 import { destroyHotbar, mountHotbar, renderHotbar } from '../hotbar'
-import { destroyHudPanel, mountHudPanel, toggleHudPanelOpen, toggleHudSettings, updateHudSnapshot } from '../hudPanel'
+import { destroyHudPanel, mountHudPanel, closeHudSettings, toggleHudPanelOpen, toggleHudSettings, updateHudSnapshot } from '../hudPanel'
 import type { HudSnapshot } from '../hud'
 import { showToast } from '../toast'
 import { getNpcById, isNpcActive } from '../story'
@@ -209,6 +209,7 @@ export default class WorldScene extends Phaser.Scene {
   private interactHint!: Phaser.GameObjects.Text
   private hudToggleKey: Phaser.Input.Keyboard.Key | null = null
   private hudSettingsKey: Phaser.Input.Keyboard.Key | null = null
+  private escapeKey: Phaser.Input.Keyboard.Key | null = null
   private trackedQuest: QuestLogEntry | null = null
   private waypoint: Waypoint | null = null
   private npcMarkers: AreaNpcMarker[] = []
@@ -312,6 +313,7 @@ export default class WorldScene extends Phaser.Scene {
     this.weatherLayerKind = null
     this.hudToggleKey = null
     this.hudSettingsKey = null
+    this.escapeKey = null
     this.hudCompassLine = ''
     this.hudCompassVisible = false
     this.torchFuelMs = 0
@@ -349,6 +351,7 @@ export default class WorldScene extends Phaser.Scene {
     this.reputationKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.F)
     this.hudToggleKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.H)
     this.hudSettingsKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.G)
+    this.escapeKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC)
 
     this.hotbarKeys = [
       Phaser.Input.Keyboard.KeyCodes.ONE,
@@ -361,6 +364,10 @@ export default class WorldScene extends Phaser.Scene {
       Phaser.Input.Keyboard.KeyCodes.EIGHT,
       Phaser.Input.Keyboard.KeyCodes.NINE,
     ].map((code) => this.input.keyboard!.addKey(code))
+
+    // Space is a cursor key, but nothing in the world uses it. Leaving it
+    // uncaptured lets it activate focused DOM buttons/checkboxes on its own.
+    this.input.keyboard!.removeCapture(Phaser.Input.Keyboard.KeyCodes.SPACE)
 
     this.activeEscort = getActiveEscort()
     const escortOverride =
@@ -914,6 +921,7 @@ export default class WorldScene extends Phaser.Scene {
     this.syncJournalFlag()
     this.syncReputationFlag()
     this.syncOnboardingFlag()
+    this.syncPopupOpen()
 
     // Time and weather pause behind any modal UI, exactly like movement.
     if (!this.popupOpen) {
@@ -984,9 +992,17 @@ export default class WorldScene extends Phaser.Scene {
     const reputationPressed = Phaser.Input.Keyboard.JustDown(this.reputationKey)
     const hudPressed = this.hudToggleKey ? Phaser.Input.Keyboard.JustDown(this.hudToggleKey) : false
     const hudSettingsPressed = this.hudSettingsKey ? Phaser.Input.Keyboard.JustDown(this.hudSettingsKey) : false
+    const escapePressed = this.escapeKey ? Phaser.Input.Keyboard.JustDown(this.escapeKey) : false
 
     if (hudPressed) toggleHudPanelOpen()
     if (hudSettingsPressed) toggleHudSettings()
+
+    // Blocking overlays handle Escape themselves (the shared modal helper stops
+    // the event before Phaser sees it). This covers the non-modal UI instead.
+    if (escapePressed) {
+      if (this.onboardingOpen) closeOnboardingHint()
+      else closeHudSettings()
+    }
 
     if (inventoryPressed && (this.inventoryOpen || (!this.popupOpen && !this.introCardOpen))) {
       this.toggleInventory()
@@ -1249,6 +1265,23 @@ export default class WorldScene extends Phaser.Scene {
     if (!this.reputationOpen || isReputationPanelOpen()) return
     this.reputationOpen = false
     this.popupOpen = false
+  }
+
+  /**
+   * Derives the aggregate "a menu is open" flag from DOM presence each frame.
+   * Escape can close an overlay without the scene initiating it, so trusting the
+   * individual flags alone could leave movement and the clock paused forever.
+   */
+  private syncPopupOpen(): void {
+    this.popupOpen =
+      this.inventoryOpen ||
+      this.craftingOpen ||
+      this.tradeOpen ||
+      this.smithOpen ||
+      this.journalOpen ||
+      this.reputationOpen ||
+      this.introCardOpen ||
+      isQuestPopupOpen()
   }
 
   /** Closes a visible tip when a menu opens, and notices external removal. */
