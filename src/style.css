@@ -22,6 +22,20 @@ body {
   display: block;
 }
 
+/*
+ * Keyboard focus is visible on every control that can be reached with Tab,
+ * including the inventory slots, which are divs rather than native buttons.
+ */
+:where(button, input, select, textarea, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid #ffd27f;
+  outline-offset: 2px;
+}
+
+[role='dialog']:focus {
+  outline: none;
+}
+
+
 #character-creation {
   position: fixed;
   inset: 0;
@@ -646,6 +660,7 @@ body {
   border: 1px solid #4a4a58;
   border-radius: 6px;
   background: #1d1d28;
+  cursor: pointer;
 }
 
 .inv-equip-label {
@@ -672,6 +687,13 @@ body {
   border: 1px solid #4a4a58;
   border-radius: 4px;
   background: #1d1d28;
+  cursor: pointer;
+}
+
+.inv-slot:focus-visible,
+.inv-equip-slot:focus-visible {
+  border-color: #ffd27f;
+  box-shadow: 0 0 0 2px rgba(255, 210, 127, 0.35) inset;
 }
 
 .inv-slot-empty {
