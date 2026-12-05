@@ -20,6 +20,7 @@ import { paintItemIcons } from './itemIcon'
 import { buildTooltipModel } from './itemTooltipModel'
 import { hideItemTooltip, moveItemTooltip, showItemTooltip } from './itemTooltip'
 import { showToast } from './toast'
+import { pushModal, restoreFocus, snapshotFocus } from './ui/modal'
 
 const PANEL_ID = 'inventory-panel'
 
@@ -34,6 +35,7 @@ let dragSource: DragSource | null = null
 let lastPointer: { x: number; y: number } | null = null
 
 let unsubscribe: (() => void) | null = null
+let releaseModal: (() => void) | null = null
 
 export function isInventoryPanelOpen(): boolean {
   return document.getElementById(PANEL_ID) !== null
@@ -43,6 +45,8 @@ export function closeInventoryPanel(): void {
   const wasOpen = isInventoryPanelOpen()
 
   document.getElementById(PANEL_ID)?.remove()
+  releaseModal?.()
+  releaseModal = null
   unsubscribe?.()
   unsubscribe = null
   dragSource = null
@@ -61,13 +65,16 @@ function slotMarkup(
 ): string {
   const stack = container === 'hotbar' ? state.hotbar[index] : state.slots[index]
   const label = `${container} ${index}`
+  const accessible = stack
+    ? `${label}: ${getItemById(stack.itemId)?.name ?? stack.itemId} x${stack.quantity}`
+    : `${label}: empty`
 
   if (!stack) {
-    return `<div class="inv-slot inv-slot-empty" data-container="${container}" data-index="${index}" aria-label="${label}"></div>`
+    return `<div class="inv-slot inv-slot-empty" role="button" tabindex="0" data-container="${container}" data-index="${index}" aria-label="${accessible}"></div>`
   }
 
   return `
-    <div class="inv-slot" draggable="true" data-container="${container}" data-index="${index}" aria-label="${label}">
+    <div class="inv-slot" role="button" tabindex="0" draggable="true" data-container="${container}" data-index="${index}" aria-label="${accessible}">
       <span class="inv-slot-glyph" data-item-id="${stack.itemId}"></span>
       <span class="inv-slot-count">${stack.quantity}</span>
     </div>`
@@ -79,16 +86,19 @@ function equipSlotMarkup(
 ): string {
   const stack = state.equipment[slot]
   const label = EQUIP_SLOT_LABELS[slot]
+  const accessible = stack
+    ? `${label}: ${getItemById(stack.itemId)?.name ?? stack.itemId} x${stack.quantity}`
+    : `${label}: empty`
 
   if (!stack) {
     return `
-      <div class="inv-equip-slot inv-slot-empty" data-equip="${slot}" aria-label="${label}">
+      <div class="inv-equip-slot inv-slot-empty" role="button" tabindex="0" data-equip="${slot}" aria-label="${accessible}">
         <span class="inv-equip-label">${label}</span>
       </div>`
   }
 
   return `
-    <div class="inv-equip-slot" draggable="true" data-equip="${slot}" aria-label="${label}">
+    <div class="inv-equip-slot" role="button" tabindex="0" draggable="true" data-equip="${slot}" aria-label="${accessible}">
       <span class="inv-slot-glyph" data-item-id="${stack.itemId}"></span>
       <span class="inv-equip-label">${label}</span>
     </div>`
@@ -199,6 +209,41 @@ function resolveHoveredSlot(
 
   const stack = state[ref.container][ref.index]
   return stack ? { itemId: stack.itemId, quantity: stack.quantity } : null
+}
+
+/**
+ * Arrow keys walk the focused slot group, so the pack is usable without a mouse.
+ * Space/Enter activation of the slots comes from the shared modal helper.
+ */
+function bindKeyboard(overlay: HTMLElement): void {
+  overlay.addEventListener('keydown', (event) => {
+    const key = event.key
+    if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'ArrowUp' && key !== 'ArrowDown') {
+      return
+    }
+
+    const target = (event.target as Element).closest('[data-container], [data-equip]')
+    if (!(target instanceof HTMLElement)) return
+
+    const equip = target.getAttribute('data-equip') !== null
+    const container = target.getAttribute('data-container')
+    const selector = equip ? '[data-equip]' : `[data-container="${container}"]`
+    const group = Array.from(overlay.querySelectorAll<HTMLElement>(selector))
+    const index = group.indexOf(target)
+    if (index < 0) return
+
+    const columns = equip ? 4 : 9
+    let next = index
+    if (key === 'ArrowLeft') next = index - 1
+    else if (key === 'ArrowRight') next = index + 1
+    else if (key === 'ArrowUp') next = index - columns
+    else next = index + columns
+
+    // Claim the arrow at the edges too, so Phaser never treats it as movement.
+    event.preventDefault()
+    if (next < 0 || next >= group.length) return
+    group[next].focus()
+  })
 }
 
 /**
@@ -446,6 +491,7 @@ export function showInventoryPanel(state: InventoryState): void {
 
   bindDragAndDrop(overlay)
   bindTooltips(overlay)
+  bindKeyboard(overlay)
 
   unsubscribe = subscribeInventory((next) => {
     renderInventoryPanel(next)
@@ -453,6 +499,11 @@ export function showInventoryPanel(state: InventoryState): void {
 
   overlay.querySelector('#inventory-close')?.addEventListener('click', () => {
     closeInventoryPanel()
+  })
+
+  releaseModal = pushModal(overlay, {
+    onClose: closeInventoryPanel,
+    ariaLabel: 'Pack',
   })
 }
 
@@ -468,10 +519,12 @@ export function renderInventoryPanel(state: InventoryState): void {
   // The innerHTML rewrite destroys the hovered slot's DOM node; a tooltip still
   // pointing at it would linger with stale content until the pointer moves.
   hideItemTooltip()
+  const focus = snapshotFocus(overlay)
   overlay.innerHTML = panelContent(state)
   paintItemIcons(overlay)
   positionCursor(overlay)
   overlay.querySelector('#inventory-close')?.addEventListener('click', () => {
     closeInventoryPanel()
   })
+  restoreFocus(overlay, focus)
 }
