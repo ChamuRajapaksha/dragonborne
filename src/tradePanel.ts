@@ -31,6 +31,7 @@ import type { StatKey } from './inventory'
 import { paintItemIcons } from './itemIcon'
 import { formatStatBonus } from './itemTooltipModel'
 import { showToast } from './toast'
+import { pushModal, restoreFocus, snapshotFocus } from './ui/modal'
 
 const PANEL_ID = 'trade-popup'
 
@@ -38,8 +39,12 @@ export function isTradePanelOpen(): boolean {
   return document.getElementById(PANEL_ID) !== null
 }
 
+let releaseModal: (() => void) | null = null
+
 export function closeTradePanel(): void {
   document.getElementById(PANEL_ID)?.remove()
+  releaseModal?.()
+  releaseModal = null
 }
 
 /** An item the player carries across the pack and the hotbar. */
@@ -220,6 +225,7 @@ export function showTradePanel(npc: NpcDefinition): void {
     const gold = getGold()
     const tier = tierFor(getReputation('traders'))
 
+    const focus = snapshotFocus(overlay)
     overlay.innerHTML = `
       <div class="trade-panel">
         <div class="trade-header">
@@ -273,9 +279,15 @@ export function showTradePanel(npc: NpcDefinition): void {
     })
 
     overlay.querySelector('.trade-close')!.addEventListener('click', () => {
-      overlay.remove()
+      closeTradePanel()
     })
+
+    restoreFocus(overlay, focus)
   }
 
   render()
+  releaseModal = pushModal(overlay, {
+    onClose: closeTradePanel,
+    ariaLabel: `Trade with ${npc.name}`,
+  })
 }
