@@ -50,6 +50,7 @@ import {
   performCraft,
 } from './crafting'
 import { craftRowHtml } from './crafting/panelView'
+import { pushModal, restoreFocus, snapshotFocus } from './ui/modal'
 
 const FORGE_STATIONS = ['hand', 'workbench', 'forge'] as const
 
@@ -59,8 +60,12 @@ export function isSmithPanelOpen(): boolean {
   return document.getElementById(PANEL_ID) !== null
 }
 
+let releaseModal: (() => void) | null = null
+
 export function closeSmithPanel(): void {
   document.getElementById(PANEL_ID)?.remove()
+  releaseModal?.()
+  releaseModal = null
 }
 
 function nameFor(itemId: string): string {
@@ -316,6 +321,7 @@ export function showSmithPanel(
       (offer) => chip === 'all' || (getItemById(offer.itemId)?.kind ?? 'resource') === chip,
     ).map((offer) => discountedSmithOffer(offer, tier))
 
+    const focus = snapshotFocus(overlay)
     overlay.innerHTML = `
       <div class="trade-panel">
         <div class="trade-header">
@@ -413,9 +419,15 @@ export function showSmithPanel(
     })
 
     overlay.querySelector('.trade-close')!.addEventListener('click', () => {
-      overlay.remove()
+      closeSmithPanel()
     })
+
+    restoreFocus(overlay, focus)
   }
 
   render()
+  releaseModal = pushModal(overlay, {
+    onClose: closeSmithPanel,
+    ariaLabel: `Smith with ${npc.name}`,
+  })
 }
