@@ -36,6 +36,7 @@ import type { ReputationReward } from './factions'
 import { getItemById, getInventory, setInventory } from './inventory'
 import { getLevel, grantXp } from './progression'
 import { showToast } from './toast'
+import { pushModal, restoreFocus, snapshotFocus } from './ui/modal'
 
 function rewardStatusFor(quest: Quest) {
   return questRewardStatus(
@@ -68,8 +69,16 @@ function grantQuestReputation(rewards: readonly ReputationReward[]): void {
   }
 }
 
+let releaseModal: (() => void) | null = null
+
 export function closeQuestPopup(): void {
   document.getElementById('quest-popup')?.remove()
+  releaseModal?.()
+  releaseModal = null
+}
+
+export function isQuestPopupOpen(): boolean {
+  return document.getElementById('quest-popup') !== null
 }
 
 function renderRequirements(
@@ -136,6 +145,7 @@ export function showQuestPopup(
     const quests = getQuestsForNpc(npc.id, classId)
     const reputation = getAllReputation()
 
+    const focus = snapshotFocus(overlay)
     overlay.innerHTML = `
       <div class="quest-panel">
         <p class="quest-npc-role">${npc.role}</p>
@@ -244,9 +254,15 @@ export function showQuestPopup(
     })
 
     overlay.querySelector('#quest-close')!.addEventListener('click', () => {
-      overlay.remove()
+      closeQuestPopup()
     })
+
+    restoreFocus(overlay, focus)
   }
 
   render()
+  releaseModal = pushModal(overlay, {
+    onClose: closeQuestPopup,
+    ariaLabel: `Quests with ${npc.name}`,
+  })
 }
