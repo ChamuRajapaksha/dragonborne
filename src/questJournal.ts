@@ -15,8 +15,11 @@ import {
   toggleTrackedQuest,
 } from './story'
 import type { QuestLogEntry } from './story'
+import { pushModal, restoreFocus, snapshotFocus } from './ui/modal'
 
 const PANEL_ID = 'quest-journal'
+
+let releaseModal: (() => void) | null = null
 
 export function isQuestJournalOpen(): boolean {
   return document.getElementById(PANEL_ID) !== null
@@ -24,6 +27,8 @@ export function isQuestJournalOpen(): boolean {
 
 export function closeQuestJournal(): void {
   document.getElementById(PANEL_ID)?.remove()
+  releaseModal?.()
+  releaseModal = null
 }
 
 function statusLabel(entry: QuestLogEntry): string {
@@ -117,6 +122,7 @@ export function showQuestJournal(
     const summary = questLogSummary(entries)
     const trackedId = resolveTrackedQuest(entries, getTrackedQuestId())?.quest.id ?? null
 
+    const focus = snapshotFocus(overlay)
     overlay.innerHTML = `
       <div class="quest-journal-panel">
         <p class="quest-journal-kicker">${className} journal</p>
@@ -141,10 +147,16 @@ export function showQuestJournal(
       })
 
     overlay.querySelector('#quest-journal-close')!.addEventListener('click', () => {
-      overlay.remove()
+      closeQuestJournal()
     })
+
+    restoreFocus(overlay, focus)
   }
 
   render()
   document.body.appendChild(overlay)
+  releaseModal = pushModal(overlay, {
+    onClose: closeQuestJournal,
+    ariaLabel: 'Quest Journal',
+  })
 }
