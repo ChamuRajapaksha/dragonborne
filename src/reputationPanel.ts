@@ -4,19 +4,23 @@ import {
   formatReputationSummary,
 } from './reputation/reputationPanelModel'
 import type { FactionStandingRow } from './reputation/reputationPanelModel'
+import { pushModal, restoreFocus, snapshotFocus } from './ui/modal'
 
 const PANEL_ID = 'reputation-panel'
 
 let unsubscribe: (() => void) | null = null
+let releaseModal: (() => void) | null = null
 
 export function isReputationPanelOpen(): boolean {
   return document.getElementById(PANEL_ID) !== null
 }
 
 export function closeReputationPanel(): void {
+  document.getElementById(PANEL_ID)?.remove()
+  releaseModal?.()
+  releaseModal = null
   unsubscribe?.()
   unsubscribe = null
-  document.getElementById(PANEL_ID)?.remove()
 }
 
 function rowHtml(row: FactionStandingRow): string {
@@ -45,6 +49,7 @@ export function showReputationPanel(): void {
 
   const render = (): void => {
     const rows = buildReputationRows(getAllReputation())
+    const focus = snapshotFocus(overlay)
     overlay.innerHTML = `
       <div class="reputation-panel">
         <h2>Reputation</h2>
@@ -56,8 +61,13 @@ export function showReputationPanel(): void {
     overlay.querySelector('.reputation-close')!.addEventListener('click', () => {
       closeReputationPanel()
     })
+    restoreFocus(overlay, focus)
   }
 
   render()
+  releaseModal = pushModal(overlay, {
+    onClose: closeReputationPanel,
+    ariaLabel: 'Reputation',
+  })
   unsubscribe = subscribeReputation(() => render())
 }
