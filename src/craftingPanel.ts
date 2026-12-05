@@ -16,6 +16,7 @@ import { getLevel } from './progression'
 import { paintItemIcons } from './itemIcon'
 import { craftRowHtml } from './crafting/panelView'
 import { showToast } from './toast'
+import { pushModal, restoreFocus, snapshotFocus } from './ui/modal'
 
 const PANEL_ID = 'crafting-popup'
 
@@ -34,8 +35,12 @@ export function isCraftingPanelOpen(): boolean {
   return document.getElementById(PANEL_ID) !== null
 }
 
+let releaseModal: (() => void) | null = null
+
 export function closeCraftingPanel(): void {
   document.getElementById(PANEL_ID)?.remove()
+  releaseModal?.()
+  releaseModal = null
 }
 
 function firstCategory(stations: readonly CraftStationId[]): CraftCategory {
@@ -106,6 +111,7 @@ export function showCraftingPanel(
       })
       .join('')
 
+    const focus = snapshotFocus(overlay)
     overlay.innerHTML = `
       <div class="trade-panel">
         <div class="trade-header">
@@ -169,9 +175,15 @@ export function showCraftingPanel(
     })
 
     overlay.querySelector('.trade-close')?.addEventListener('click', () => {
-      overlay.remove()
+      closeCraftingPanel()
     })
+
+    restoreFocus(overlay, focus)
   }
 
   render()
+  releaseModal = pushModal(overlay, {
+    onClose: closeCraftingPanel,
+    ariaLabel: title ?? (stations.includes('workbench') ? 'Workbench' : 'Crafting'),
+  })
 }
