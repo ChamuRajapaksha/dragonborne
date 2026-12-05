@@ -13,7 +13,7 @@ export const ONBOARDING_TIPS: readonly OnboardingTip[] = [
     body: [
       'Move with WASD or the arrow keys, and press E to talk to anyone you meet.',
       'Quests are the only source of XP. Finishing one raises your level, and each level grants class stats that unlock harder work.',
-      'Press J for the quest journal, I for your pack, and C for hand crafting.',
+      'Press J for the quest journal, I for your pack, and C for hand crafting. Press Esc to close any open menu.',
     ],
   },
   {
