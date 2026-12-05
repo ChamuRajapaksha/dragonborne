@@ -8,6 +8,8 @@ function toastLayer(): HTMLElement {
 
   const layer = document.createElement('div')
   layer.id = TOAST_ID
+  layer.setAttribute('role', 'status')
+  layer.setAttribute('aria-live', 'polite')
   document.body.appendChild(layer)
   return layer
 }
