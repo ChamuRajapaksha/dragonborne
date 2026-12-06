@@ -1,0 +1,341 @@
+/*
+ * DragonBorne — codex shell.
+ *
+ * The unified field journal: a full-screen scrim behind a centered parchment
+ * book with a tab rail, a swappable tab panel, and a footer of key hints. At
+ * wide widths the tab rail becomes a left spine; on a small 800x600 viewport
+ * the book fills the screen without forcing horizontal scrolling.
+ */
+
+.db-codex-overlay {
+  z-index: var(--db-z-overlay);
+}
+
+.db-codex-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(42, 32, 22, 0.22), transparent 62%),
+    rgba(20, 15, 9, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.db-codex-book {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    'header'
+    'tabs'
+    'body'
+    'footer';
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  width: min(1080px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: hidden;
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-lg);
+  background:
+    linear-gradient(150deg, var(--db-parchment-50), var(--db-parchment-100) 58%, var(--db-parchment-200));
+  box-shadow: 0 24px 60px rgba(20, 15, 9, 0.5), inset 0 1px 0 rgba(255, 251, 240, 0.6);
+  color: var(--db-ink);
+  font-family: var(--db-font-sans);
+}
+
+/* A faint binding line down the left edge sells the "book" without an image. */
+.db-codex-book::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 22px;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--db-border-soft) 8%,
+    var(--db-border-soft) 92%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* --- Header --------------------------------------------------------------- */
+
+.db-codex-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--db-space-4);
+  grid-area: header;
+  padding: var(--db-space-4) var(--db-space-5) var(--db-space-3);
+  border-bottom: 1px solid var(--db-border-soft);
+}
+
+.db-codex-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.db-codex-title {
+  margin: 0;
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-2xl);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--db-ink);
+}
+
+.db-codex-meta {
+  margin: 2px 0 0;
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-sm);
+}
+
+.db-codex-close {
+  flex: 0 0 auto;
+}
+
+/* --- Tab rail ------------------------------------------------------------- */
+
+.db-codex-tabs {
+  grid-area: tabs;
+}
+
+/* --- Body / tab panel ----------------------------------------------------- */
+
+.db-codex-body {
+  display: flex;
+  min-height: 0;
+  grid-area: body;
+  padding: var(--db-space-4) var(--db-space-5);
+  overflow: hidden;
+}
+
+.db-codex-tabpanel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.db-codex-tabpanel[hidden] {
+  display: none;
+}
+
+.db-codex-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--db-space-3);
+  min-height: 0;
+}
+
+.db-codex-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--db-space-3);
+}
+
+.db-codex-panel-title {
+  margin: 0;
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xl);
+  color: var(--db-ink);
+}
+
+.db-codex-panel-sub {
+  margin: 0;
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-sm);
+}
+
+/* --- Two-column content --------------------------------------------------- */
+
+.db-codex-columns {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) 264px;
+  gap: var(--db-space-4);
+  min-height: 0;
+}
+
+.db-codex-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-3);
+  min-width: 0;
+  min-height: 0;
+}
+
+.db-codex-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-2);
+  min-width: 0;
+}
+
+/* --- Inspector ------------------------------------------------------------ */
+
+.db-codex-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-2);
+  padding: var(--db-space-3);
+  border: 1px solid var(--db-border-soft);
+  border-radius: var(--db-radius-md);
+  background: rgba(255, 251, 240, 0.6);
+  box-shadow: var(--db-shadow-card);
+}
+
+.db-codex-inspector-head {
+  display: flex;
+  align-items: center;
+  gap: var(--db-space-2);
+}
+
+.db-codex-inspector-name {
+  margin: 0;
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-md);
+  color: var(--db-ink);
+}
+
+.db-codex-inspector-type {
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--db-ink-muted);
+}
+
+.db-codex-inspector-desc {
+  margin: 0;
+  color: var(--db-ink-soft);
+  font-size: var(--db-text-sm);
+  line-height: 1.5;
+}
+
+.db-codex-inspector-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding-top: var(--db-space-2);
+  border-top: 1px solid var(--db-border-soft);
+}
+
+.db-codex-inspector-stat {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--db-space-2);
+  color: var(--db-gold-strong);
+  font-size: var(--db-text-xs);
+}
+
+/* --- Footer --------------------------------------------------------------- */
+
+.db-codex-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--db-space-3);
+  grid-area: footer;
+  padding: var(--db-space-2) var(--db-space-5);
+  border-top: 1px solid var(--db-border-soft);
+  background: rgba(217, 195, 153, 0.24);
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-xs);
+}
+
+.db-codex-hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--db-space-3);
+}
+
+.db-codex-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--db-space-1);
+}
+
+.db-codex-summary {
+  color: var(--db-ink-faint);
+  white-space: nowrap;
+}
+
+/* --- Wide spine layout ---------------------------------------------------- */
+
+@media (min-width: 1000px) {
+  .db-codex-book {
+    grid-template-areas:
+      'header header'
+      'tabs body'
+      'footer footer';
+    grid-template-columns: 158px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .db-codex-tabs {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: var(--db-space-3) 0;
+    border-right: 1px solid var(--db-border-soft);
+    border-bottom: 0;
+  }
+
+  .db-codex-tabs .db-tab {
+    justify-content: flex-start;
+    padding: var(--db-space-2) var(--db-space-4);
+    border-bottom: 0;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+  }
+
+  .db-codex-tabs .db-tab.is-active,
+  .db-codex-tabs .db-tab[aria-selected='true'] {
+    border-left-color: var(--db-gold);
+    border-bottom-color: transparent;
+    background: linear-gradient(90deg, var(--db-gold-wash), transparent);
+  }
+}
+
+/* --- Small screens -------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .db-codex-columns {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+
+  .db-codex-side {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .db-codex-book {
+    width: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .db-codex-header {
+    padding: var(--db-space-3);
+  }
+
+  .db-codex-title {
+    font-size: var(--db-text-xl);
+  }
+
+  .db-codex-body {
+    padding: var(--db-space-3);
+  }
+
+  .db-codex-footer {
+    flex-wrap: wrap;
+    padding: var(--db-space-2) var(--db-space-3);
+  }
+}
