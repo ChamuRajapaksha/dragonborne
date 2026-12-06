@@ -1,0 +1,15 @@
+/*
+ * DragonBorne — field journal style barrel.
+ *
+ * Imported once from src/main.ts. Cascade order: reset/base, tokens, shared
+ * chrome, then the individual surfaces. Vite resolves these imports at build.
+ */
+
+@import './base.css';
+@import './tokens.css';
+@import './chrome.css';
+@import './hud.css';
+@import './codex.css';
+@import './dialogue.css';
+@import './shops.css';
+@import './creation.css';
