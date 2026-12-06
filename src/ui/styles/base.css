@@ -1,0 +1,107 @@
+/*
+ * DragonBorne — field journal base layer.
+ *
+ * Page/canvas reset, the stacking context every overlay shares, the visible
+ * keyboard focus ring, and the reduced-motion baseline. Loaded before the rest
+ * of the style layer, so the custom properties from tokens.css resolve here.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--db-void, #1d1d28);
+  color: var(--db-ink, #2a2016);
+  font-family: var(--db-font-sans, system-ui, -apple-system, 'Segoe UI', sans-serif);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/*
+ * Phaser mounts its canvas into #app (config.parent). The wrapper fills the
+ * viewport and clips stray canvas margins, otherwise the page grows a scrollbar
+ * and the game boots below the fold.
+ */
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#app canvas {
+  display: block;
+}
+
+/* Overlay scaffolding shared by the codex, shops, and dialogue surfaces. */
+.db-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--db-space-4, 16px);
+  z-index: var(--db-z-overlay, 60);
+}
+
+.db-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(42, 32, 22, 0.24), transparent 60%),
+    rgba(20, 15, 9, 0.58);
+  backdrop-filter: blur(2px);
+}
+
+.db-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/*
+ * A visible focus ring on every control reachable with Tab, including the
+ * inventory slots, which are divs rather than native buttons. Never remove it.
+ */
+:where(button, input, select, textarea, a[href], [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid var(--db-focus, #b8841f);
+  outline-offset: 2px;
+}
+
+[role='dialog']:focus {
+  outline: none;
+}
+
+/*
+ * Short fades/slides only. Respect reduced-motion by removing the movement,
+ * not the state change.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
