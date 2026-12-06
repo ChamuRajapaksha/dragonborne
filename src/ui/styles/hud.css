@@ -1,0 +1,395 @@
+/*
+ * DragonBorne — field journal HUD.
+ *
+ * A compact status card that replaces the old text column: identity crest and
+ * XP, a world strip, one tracked-objective card, contextual status chips, and
+ * a quick-action row. Positioning targets #hud-panel so the existing mount
+ * point and saved preferences keep working.
+ */
+
+#hud-panel {
+  position: fixed;
+  top: var(--db-space-3);
+  right: var(--db-space-3);
+  z-index: var(--db-z-hud);
+  width: min(300px, calc(100vw - 24px));
+  color: var(--db-ink);
+  font-family: var(--db-font-sans);
+  user-select: none;
+}
+
+#hud-panel[hidden] {
+  display: none;
+}
+
+.db-hud {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--db-space-2);
+}
+
+.db-hud-card {
+  position: relative;
+  padding: var(--db-space-3);
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-lg);
+  background:
+    linear-gradient(160deg, var(--db-parchment-50), var(--db-parchment-200));
+  box-shadow: var(--db-shadow-panel);
+}
+
+/* --- Header: crest, name, level, gold ------------------------------------ */
+
+.db-hud-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--db-space-2) var(--db-space-3);
+}
+
+.db-hud-crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  grid-row: span 2;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--db-gold-strong);
+  border-radius: var(--db-radius-md);
+  background: var(--db-chip-ink);
+  color: var(--db-gold-bright);
+}
+
+.db-hud-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.db-hud-name {
+  overflow: hidden;
+  color: var(--db-ink);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-lg);
+  font-weight: 700;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-hud-class {
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--db-teal-strong);
+}
+
+.db-hud-level {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-sm);
+  color: var(--db-ink-soft);
+}
+
+.db-hud-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: var(--db-space-1);
+  grid-column: 2 / 4;
+  grid-row: 2;
+  font-size: var(--db-text-sm);
+  color: var(--db-gold-strong);
+}
+
+/* --- XP bar --------------------------------------------------------------- */
+
+.db-hud-xp {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--db-space-2);
+}
+
+.db-hud-xp-bar {
+  height: 6px;
+  border: 1px solid var(--db-border-soft);
+  border-radius: var(--db-radius-pill);
+  background: var(--db-parchment-300);
+  overflow: hidden;
+}
+
+.db-hud-xp-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--db-teal), var(--db-teal-bright));
+  transition: width var(--db-duration-base) var(--db-ease);
+}
+
+.db-hud-xp-detail {
+  font-size: var(--db-text-xs);
+  color: var(--db-ink-muted);
+}
+
+/* --- World strip ---------------------------------------------------------- */
+
+.db-hud-world {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--db-space-1) var(--db-space-3);
+  margin-top: var(--db-space-2);
+  padding: var(--db-space-2) 0;
+  border-top: 1px solid var(--db-border-soft);
+  border-bottom: 1px solid var(--db-border-soft);
+  font-size: var(--db-text-xs);
+  color: var(--db-ink-soft);
+}
+
+.db-hud-world-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--db-space-1);
+  min-width: 0;
+}
+
+.db-hud-world-item--area {
+  overflow: hidden;
+  color: var(--db-ink);
+  font-family: var(--db-font-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Objective card ------------------------------------------------------- */
+
+.db-hud-objective {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--db-space-2);
+  padding: var(--db-space-2) var(--db-space-3);
+  border: 1px solid var(--db-border-soft);
+  border-left: 3px solid var(--db-gold);
+  border-radius: var(--db-radius-md);
+  background: rgba(255, 251, 240, 0.55);
+  box-shadow: var(--db-shadow-card);
+}
+
+.db-hud-objective[hidden] {
+  display: none;
+}
+
+.db-hud-objective-kicker {
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--db-ink-muted);
+}
+
+.db-hud-objective-title {
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-md);
+  color: var(--db-ink);
+}
+
+.db-hud-objective-detail {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--db-space-2);
+  font-size: var(--db-text-xs);
+  color: var(--db-ink-soft);
+}
+
+.db-hud-objective-compass {
+  color: var(--db-teal-strong);
+  white-space: nowrap;
+}
+
+.db-hud-objective-empty {
+  margin: 0;
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-xs);
+  font-style: italic;
+}
+
+/* --- Status chips --------------------------------------------------------- */
+
+.db-hud-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--db-space-1);
+  margin-top: var(--db-space-2);
+}
+
+.db-hud-status:empty {
+  display: none;
+}
+
+/* --- Quick actions -------------------------------------------------------- */
+
+.db-hud-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--db-space-1);
+  margin-top: var(--db-space-3);
+  padding-top: var(--db-space-2);
+  border-top: 1px solid var(--db-border-soft);
+}
+
+.db-hud-quick-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--db-space-1);
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: var(--db-radius-md);
+  background: transparent;
+  color: var(--db-ink-soft);
+  font-family: var(--db-font-sans);
+  font-size: var(--db-text-xs);
+  cursor: pointer;
+}
+
+.db-hud-quick-action:hover {
+  border-color: var(--db-border-soft);
+  background: var(--db-parchment-50);
+  color: var(--db-ink);
+}
+
+.db-hud-quick-action .db-icon {
+  color: var(--db-teal-strong);
+}
+
+.db-hud-quick-key {
+  font-family: var(--db-font-mono);
+  font-size: 0.625rem;
+  color: var(--db-ink-faint);
+}
+
+/* --- Settings tray -------------------------------------------------------- */
+
+.db-hud-settings {
+  display: none;
+  max-height: 240px;
+  padding: var(--db-space-3);
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-md);
+  background: var(--db-parchment-100);
+  box-shadow: var(--db-shadow-card);
+  overflow-y: auto;
+}
+
+.db-hud-settings.open {
+  display: block;
+}
+
+.db-hud-settings-head {
+  margin: 0 0 var(--db-space-2);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--db-ink-muted);
+}
+
+.db-hud-settings-group + .db-hud-settings-group {
+  margin-top: var(--db-space-3);
+  padding-top: var(--db-space-2);
+  border-top: 1px solid var(--db-border-soft);
+}
+
+.db-hud-settings-label {
+  display: flex;
+  align-items: center;
+  gap: var(--db-space-2);
+  padding: 2px 0;
+  color: var(--db-ink-soft);
+  font-size: var(--db-text-sm);
+  cursor: pointer;
+}
+
+.db-hud-settings-label input {
+  accent-color: var(--db-teal);
+}
+
+/* --- Collapsed state ------------------------------------------------------ */
+
+#hud-panel.collapsed {
+  width: auto;
+}
+
+.db-hud-collapsed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--db-space-2);
+  padding: 8px 12px;
+  border: 1px solid var(--db-gold-strong);
+  border-radius: var(--db-radius-pill);
+  background: var(--db-chip-ink);
+  color: var(--db-gold-bright);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: var(--db-shadow-card);
+}
+
+.db-hud-collapsed-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--db-ok-bright);
+  box-shadow: 0 0 8px var(--db-ok-bright);
+}
+
+/* --- Compact / narrow ----------------------------------------------------- */
+
+#hud-panel.compact .db-hud-card {
+  padding: var(--db-space-2);
+}
+
+#hud-panel.compact .db-hud-world,
+#hud-panel.compact .db-hud-xp-detail,
+#hud-panel.compact .db-hud-objective-empty {
+  display: none;
+}
+
+#hud-panel.compact .db-hud-objective-detail {
+  display: none;
+}
+
+#hud-panel.compact .db-hud-quick-action span:not(.db-hud-quick-key) {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  #hud-panel {
+    top: var(--db-space-2);
+    right: var(--db-space-2);
+    left: var(--db-space-2);
+    width: auto;
+  }
+
+  .db-hud-card {
+    padding: var(--db-space-2) var(--db-space-3);
+  }
+
+  .db-hud-world {
+    margin-top: var(--db-space-1);
+    padding: var(--db-space-1) 0;
+  }
+
+  .db-hud-objective {
+    margin-top: var(--db-space-1);
+  }
+
+  .db-hud-quick {
+    margin-top: var(--db-space-2);
+  }
+}
