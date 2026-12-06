@@ -1,0 +1,450 @@
+/*
+ * DragonBorne — dialogue, hints, banners, prompts, and tooltips.
+ *
+ * Quest popups and intro cards read as journal pages; the onboarding hint is a
+ * field note; the area banner and interaction prompt are transient; the item
+ * tooltip is the same parchment chrome as the rest of the UI. Every surface
+ * here is presentation only and keeps the old class names working until their
+ * panels are replaced.
+ */
+
+/* --- Quest popup ---------------------------------------------------------- */
+
+.db-quest-popup {
+  z-index: var(--db-z-dialogue);
+}
+
+.db-quest-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  max-height: calc(100vh - 32px);
+  padding: var(--db-space-5);
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-lg);
+  background: linear-gradient(160deg, var(--db-parchment-50), var(--db-parchment-200));
+  box-shadow: var(--db-shadow-panel);
+  color: var(--db-ink);
+  overflow: hidden;
+}
+
+.db-quest-giver {
+  margin-bottom: var(--db-space-3);
+  padding-bottom: var(--db-space-3);
+  border-bottom: 1px solid var(--db-border-soft);
+}
+
+.db-quest-giver-role {
+  margin: 0 0 2px;
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--db-gold-strong);
+}
+
+.db-quest-greeting {
+  margin: 0;
+  color: var(--db-ink-soft);
+  font-size: var(--db-text-sm);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.db-quest-heading {
+  margin: 0 0 var(--db-space-3);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xl);
+  color: var(--db-ink);
+}
+
+.db-quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-3);
+  overflow-y: auto;
+  padding-right: var(--db-space-2);
+}
+
+.db-quest-card {
+  padding: var(--db-space-3);
+  border: 1px solid var(--db-border-soft);
+  border-radius: var(--db-radius-md);
+  background: rgba(255, 251, 240, 0.6);
+}
+
+.db-quest-card.completed,
+.db-quest-card.locked {
+  opacity: 0.62;
+}
+
+.db-quest-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--db-space-3);
+}
+
+.db-quest-title {
+  margin: 0 0 var(--db-space-1);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-md);
+  color: var(--db-ink);
+}
+
+.db-quest-desc {
+  margin: 0 0 var(--db-space-2);
+  color: var(--db-ink-soft);
+  font-size: var(--db-text-sm);
+  line-height: 1.5;
+}
+
+.db-quest-status {
+  color: var(--db-teal-strong);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.db-quest-status.locked {
+  color: var(--db-ink-faint);
+}
+
+.db-quest-status.ready {
+  color: var(--db-gold-strong);
+}
+
+.db-quest-reqs,
+.db-quest-rewards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--db-space-1);
+  margin: 0 0 var(--db-space-2);
+}
+
+.db-quest-reason {
+  margin: 0 0 var(--db-space-2);
+  color: var(--db-rust);
+  font-size: var(--db-text-xs);
+}
+
+.db-quest-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--db-space-2);
+}
+
+.db-quest-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--db-space-2);
+  margin-top: var(--db-space-4);
+  padding-top: var(--db-space-3);
+  border-top: 1px solid var(--db-border-soft);
+}
+
+/* --- Intro card ----------------------------------------------------------- */
+
+.db-intro-card {
+  z-index: var(--db-z-dialogue);
+}
+
+.db-intro-panel {
+  width: min(460px, 100%);
+  padding: var(--db-space-6);
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-lg);
+  background: linear-gradient(160deg, var(--db-parchment-50), var(--db-parchment-200));
+  box-shadow: var(--db-shadow-panel);
+  color: var(--db-ink);
+}
+
+.db-intro-kicker {
+  margin: 0 0 var(--db-space-1);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--db-gold-strong);
+}
+
+.db-intro-title {
+  margin: 0 0 var(--db-space-3);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-2xl);
+  line-height: 1.1;
+  color: var(--db-ink);
+}
+
+.db-intro-body {
+  margin-bottom: var(--db-space-4);
+  padding-bottom: var(--db-space-4);
+  border-bottom: 1px solid var(--db-border-soft);
+}
+
+.db-intro-body p {
+  margin: 0 0 var(--db-space-2);
+  color: var(--db-ink-soft);
+  font-size: var(--db-text-sm);
+  line-height: 1.6;
+}
+
+.db-intro-body p:last-child {
+  margin-bottom: 0;
+}
+
+.db-intro-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* --- Onboarding hint ------------------------------------------------------ */
+
+#onboarding-hint {
+  position: fixed;
+  left: var(--db-space-4);
+  bottom: var(--db-space-4);
+  z-index: var(--db-z-onboarding);
+  pointer-events: none;
+}
+
+/*
+ * The hint module builds its DOM with a minimal fake-DOM-safe subset. These
+ * rules match both the current `.onboarding-*` class names and the future
+ * `.db-hint-*` names so either renderer is styled.
+ */
+:is(.db-hint-card, .onboarding-card) {
+  position: relative;
+  width: 300px;
+  padding: var(--db-space-3);
+  border: 1px solid var(--db-ink-soft);
+  border-left: 3px solid var(--db-gold);
+  border-radius: var(--db-radius-sm) var(--db-radius-md) var(--db-radius-md)
+    var(--db-radius-sm);
+  background: linear-gradient(160deg, var(--db-parchment-50), var(--db-parchment-200));
+  box-shadow: var(--db-shadow-card);
+  color: var(--db-ink);
+  pointer-events: auto;
+}
+
+:is(.db-hint-label, .onboarding-label) {
+  margin-bottom: var(--db-space-1);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--db-teal-strong);
+}
+
+:is(.db-hint-title, .onboarding-card h3) {
+  margin: 0 22px var(--db-space-1) 0;
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-md);
+  color: var(--db-ink);
+}
+
+:is(.db-hint-body, .onboarding-body) p {
+  margin: 0 0 var(--db-space-1);
+  color: var(--db-ink-soft);
+  font-size: var(--db-text-sm);
+  line-height: 1.5;
+}
+
+:is(.db-hint-body, .onboarding-body) p:last-child {
+  margin-bottom: 0;
+}
+
+:is(.db-hint-close, .onboarding-close) {
+  position: absolute;
+  top: var(--db-space-1);
+  right: var(--db-space-1);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--db-radius-sm);
+  background: transparent;
+  color: var(--db-ink-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+:is(.db-hint-close, .onboarding-close):hover {
+  background: var(--db-parchment-300);
+  color: var(--db-ink);
+}
+
+/* --- Area banner ---------------------------------------------------------- */
+
+.db-area-banner {
+  position: fixed;
+  top: var(--db-space-5);
+  left: 50%;
+  z-index: var(--db-z-banner);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--db-space-2) var(--db-space-6);
+  border: 1px solid var(--db-gold-strong);
+  border-radius: var(--db-radius-md);
+  background: linear-gradient(160deg, var(--db-parchment-50), var(--db-parchment-200));
+  box-shadow: var(--db-shadow-panel);
+  color: var(--db-ink);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: db-banner-in var(--db-duration-base) var(--db-ease) both;
+}
+
+.db-area-banner-kicker {
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--db-gold-strong);
+}
+
+.db-area-banner-title {
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xl);
+  color: var(--db-ink);
+}
+
+@keyframes db-banner-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* --- Action prompt -------------------------------------------------------- */
+
+.db-action-prompt {
+  position: fixed;
+  bottom: 92px;
+  left: 50%;
+  z-index: var(--db-z-prompt);
+  display: flex;
+  align-items: center;
+  gap: var(--db-space-2);
+  padding: 6px 12px 6px 8px;
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-pill);
+  background: rgba(42, 32, 22, 0.92);
+  box-shadow: var(--db-shadow-card);
+  color: var(--db-ink-inverse);
+  font-size: var(--db-text-sm);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.db-action-prompt[hidden] {
+  display: none;
+}
+
+.db-action-prompt-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--db-radius-sm);
+  background: var(--db-gold-bright);
+  color: var(--db-ink);
+  font-family: var(--db-font-mono);
+  font-size: var(--db-text-xs);
+  font-weight: 700;
+}
+
+.db-action-prompt-label {
+  color: var(--db-ink-inverse);
+}
+
+.db-action-prompt-req {
+  color: var(--db-gold-bright);
+  font-size: var(--db-text-xs);
+}
+
+.db-action-prompt--warn .db-action-prompt-key {
+  background: var(--db-rust-bright);
+}
+
+.db-action-prompt--warn .db-action-prompt-req {
+  color: var(--db-rust-bright);
+}
+
+/* --- Item tooltip --------------------------------------------------------- */
+
+:is(.db-item-tooltip, .item-tooltip) {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-1);
+  width: max-content;
+  max-width: 250px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: var(--db-space-3);
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-md);
+  background: var(--db-parchment-50);
+  box-shadow: 0 8px 24px rgba(20, 15, 9, 0.45);
+  color: var(--db-ink);
+  pointer-events: none;
+}
+
+:is(.db-tooltip-header, .item-tooltip-header) {
+  display: flex;
+  align-items: center;
+  gap: var(--db-space-2);
+}
+
+:is(.db-tooltip-titles, .item-tooltip-titles) {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+:is(.db-tooltip-name, .item-tooltip-name) {
+  color: var(--db-ink);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-md);
+  font-weight: 700;
+}
+
+:is(.db-tooltip-subtitle, .item-tooltip-subtitle) {
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:is(.db-tooltip-desc, .item-tooltip-description) {
+  color: var(--db-ink-soft);
+  font-size: var(--db-text-sm);
+  line-height: 1.5;
+}
+
+:is(.db-tooltip-stats, .item-tooltip-stats) {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-top: var(--db-space-2);
+  border-top: 1px solid var(--db-border-soft);
+}
+
+:is(.db-tooltip-stat, .item-tooltip-stat) {
+  color: var(--db-gold-strong);
+  font-size: var(--db-text-xs);
+}
+
+:is(.db-tooltip-quantity, .item-tooltip-quantity) {
+  color: var(--db-ink-faint);
+  font-size: var(--db-text-xs);
+}
