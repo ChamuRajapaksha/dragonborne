@@ -1,0 +1,277 @@
+/*
+ * DragonBorne — shop ledgers.
+ *
+ * The trader and smith stay contextual overlays opened on an NPC. These rules
+ * give both the same journal chrome: a fixed header with a crest and gold, a
+ * scrolling ledger of rows, cost/held chips, and a footer. The forge section
+ * lives inside the smith ledger and must be able to scroll on its own.
+ */
+
+.db-shop-overlay {
+  z-index: var(--db-z-shop);
+}
+
+.db-shop-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(600px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: hidden;
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-lg);
+  background: linear-gradient(160deg, var(--db-parchment-50), var(--db-parchment-100) 58%, var(--db-parchment-200));
+  box-shadow: var(--db-shadow-panel);
+  color: var(--db-ink);
+}
+
+/* --- Header --------------------------------------------------------------- */
+
+.db-shop-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--db-space-3);
+  flex: 0 0 auto;
+  padding: var(--db-space-4) var(--db-space-5) var(--db-space-3);
+  border-bottom: 1px solid var(--db-border-soft);
+}
+
+.db-shop-crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--db-gold-strong);
+  border-radius: var(--db-radius-md);
+  background: var(--db-chip-ink);
+  color: var(--db-gold-bright);
+}
+
+.db-shop-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.db-shop-giver-role {
+  margin: 0 0 2px;
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--db-gold-strong);
+}
+
+.db-shop-title {
+  margin: 0 0 var(--db-space-1);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xl);
+  color: var(--db-ink);
+}
+
+.db-shop-greeting {
+  margin: 0;
+  color: var(--db-ink-soft);
+  font-size: var(--db-text-sm);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.db-shop-wallet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--db-space-1);
+  flex: 0 0 auto;
+}
+
+.db-shop-standing {
+  font-size: var(--db-text-xs);
+  color: var(--db-teal-strong);
+}
+
+.db-shop-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--db-space-1);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-md);
+  color: var(--db-gold-strong);
+}
+
+/* --- Tabs / forge --------------------------------------------------------- */
+
+.db-shop-tabs {
+  display: flex;
+  gap: var(--db-space-1);
+  flex: 0 0 auto;
+  padding: var(--db-space-2) var(--db-space-5);
+  border-bottom: 1px solid var(--db-border-soft);
+}
+
+.db-shop-tab {
+  padding: 5px 14px;
+  border: 1px solid var(--db-border-soft);
+  border-radius: var(--db-radius-pill);
+  background: var(--db-parchment-50);
+  color: var(--db-ink-muted);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.db-shop-tab:hover {
+  color: var(--db-ink);
+}
+
+.db-shop-tab.is-active,
+.db-shop-tab[aria-selected='true'] {
+  border-color: var(--db-teal-strong);
+  background: var(--db-teal);
+  color: var(--db-ink-inverse);
+}
+
+.db-shop-forge {
+  flex: 0 0 auto;
+  max-height: 32vh;
+  overflow-y: auto;
+  padding: var(--db-space-3) var(--db-space-5);
+  border-bottom: 1px solid var(--db-border-soft);
+  background: rgba(217, 195, 153, 0.22);
+}
+
+.db-shop-forge-title {
+  margin: 0 0 var(--db-space-2);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--db-gold-strong);
+}
+
+/* --- Body / footer -------------------------------------------------------- */
+
+.db-shop-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--db-space-3) var(--db-space-5);
+  scrollbar-color: var(--db-parchment-deep) transparent;
+  scrollbar-width: thin;
+}
+
+.db-shop-footer {
+  display: flex;
+  gap: var(--db-space-2);
+  flex: 0 0 auto;
+  padding: var(--db-space-3) var(--db-space-5);
+  border-top: 1px solid var(--db-border-soft);
+  background: rgba(217, 195, 153, 0.24);
+}
+
+/* --- Ledger rows ---------------------------------------------------------- */
+
+.db-shop-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  gap: var(--db-space-1) var(--db-space-3);
+  align-items: center;
+  padding: var(--db-space-2) var(--db-space-1);
+  border-bottom: 1px solid var(--db-border-soft);
+}
+
+.db-shop-row:last-child {
+  border-bottom: 0;
+}
+
+.db-shop-row.is-disabled {
+  background: var(--db-rust-wash);
+}
+
+.db-shop-row-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--db-border-soft);
+  border-radius: var(--db-radius-md);
+  background: var(--db-parchment-50);
+}
+
+.db-shop-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.db-shop-row-name {
+  color: var(--db-ink);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-sm);
+  font-weight: 700;
+}
+
+.db-shop-row-effect {
+  overflow: hidden;
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-shop-row-deal {
+  color: var(--db-gold-strong);
+  font-size: var(--db-text-xs);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.db-shop-row-have {
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-xs);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.db-shop-row-actions {
+  display: flex;
+  gap: var(--db-space-1);
+}
+
+.db-shop-row-actions .db-button {
+  padding: 4px 8px;
+  font-size: var(--db-text-xs);
+}
+
+.db-shop-row-reason {
+  grid-column: 1 / -1;
+  color: var(--db-rust);
+  font-size: var(--db-text-xs);
+}
+
+/* --- Cost / held chips ---------------------------------------------------- */
+
+.db-shop-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--db-space-1);
+}
+
+.cost-met {
+  color: var(--db-ok);
+}
+
+.cost-short {
+  color: var(--db-rust);
+}
+
+.db-shop-empty {
+  margin: var(--db-space-5) 0;
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-sm);
+  text-align: center;
+}
