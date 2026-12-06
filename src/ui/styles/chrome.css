@@ -1,0 +1,458 @@
+/*
+ * DragonBorne — shared field journal chrome.
+ *
+ * The reusable `.db-*` primitives every surface builds from: parchment panels,
+ * headers, tabs, buttons, chips, fields, empty states, progress bars, keycaps,
+ * and the scroll areas inside a book. Pure presentation; no layout assumptions
+ * about the codex or the shops.
+ */
+
+/* --- Panels --------------------------------------------------------------- */
+
+.db-panel {
+  position: relative;
+  color: var(--db-ink);
+  background:
+    linear-gradient(160deg, var(--db-parchment-50), var(--db-parchment-100) 55%, var(--db-parchment-200));
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-lg);
+  box-shadow: var(--db-shadow-panel);
+  font-family: var(--db-font-sans);
+}
+
+/* Deckled-edge hint without an image: a soft second shadow under the paper. */
+.db-panel::after {
+  content: '';
+  position: absolute;
+  inset: 4px -3px -5px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--db-parchment-300);
+  opacity: 0.45;
+  filter: blur(1px);
+}
+
+.db-panel--flush {
+  border-radius: var(--db-radius-md);
+  box-shadow: var(--db-shadow-card);
+}
+
+.db-panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--db-space-3);
+  padding: var(--db-space-4) var(--db-space-5);
+  border-bottom: 1px solid var(--db-border-soft);
+}
+
+.db-panel-head-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.db-kicker {
+  margin: 0;
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--db-ink-muted);
+}
+
+.db-title {
+  margin: 0;
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-2xl);
+  line-height: 1.1;
+  color: var(--db-ink);
+}
+
+.db-title--sm {
+  font-size: var(--db-text-lg);
+}
+
+.db-subtitle {
+  margin: 2px 0 0;
+  font-size: var(--db-text-sm);
+  color: var(--db-text-soft);
+}
+
+.db-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--db-space-2);
+}
+
+.db-rule {
+  height: 1px;
+  margin: var(--db-space-3) 0;
+  border: 0;
+  background: var(--db-border-soft);
+}
+
+/* --- Tabs ----------------------------------------------------------------- */
+
+.db-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: var(--db-space-1);
+  padding: 0 var(--db-space-4);
+  border-bottom: 1px solid var(--db-border-soft);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.db-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.db-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--db-space-2);
+  padding: var(--db-space-3) var(--db-space-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--db-ink-muted);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-sm);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--db-duration-fast) var(--db-ease),
+    border-color var(--db-duration-fast) var(--db-ease);
+}
+
+.db-tab:hover {
+  color: var(--db-ink);
+}
+
+.db-tab.is-active,
+.db-tab[aria-selected='true'] {
+  color: var(--db-ink);
+  border-bottom-color: var(--db-gold);
+  background: linear-gradient(180deg, transparent, var(--db-gold-wash));
+}
+
+.db-tab-icon {
+  display: inline-flex;
+  color: var(--db-ink-muted);
+}
+
+.db-tab.is-active .db-tab-icon,
+.db-tab[aria-selected='true'] .db-tab-icon {
+  color: var(--db-gold);
+}
+
+.db-tab-shortcut {
+  font-family: var(--db-font-mono);
+  font-size: var(--db-text-xs);
+  color: var(--db-ink-faint);
+}
+
+/* --- Buttons -------------------------------------------------------------- */
+
+.db-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--db-space-2);
+  padding: 7px 14px;
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-md);
+  background: var(--db-parchment-50);
+  color: var(--db-ink);
+  font-family: var(--db-font-sans);
+  font-size: var(--db-text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background var(--db-duration-fast) var(--db-ease),
+    transform var(--db-duration-fast) var(--db-ease);
+}
+
+.db-button:hover {
+  background: var(--db-parchment-200);
+}
+
+.db-button:active {
+  transform: translateY(1px);
+}
+
+.db-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.db-button--primary {
+  border-color: var(--db-teal-strong);
+  background: var(--db-teal);
+  color: var(--db-ink-inverse);
+}
+
+.db-button--primary:hover {
+  background: var(--db-teal-strong);
+}
+
+.db-button--gold {
+  border-color: var(--db-gold-strong);
+  background: var(--db-gold);
+  color: var(--db-ink-inverse);
+}
+
+.db-button--gold:hover {
+  background: var(--db-gold-strong);
+}
+
+.db-button--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--db-ink-muted);
+}
+
+.db-button--quiet:hover {
+  background: var(--db-parchment-200);
+  color: var(--db-ink);
+}
+
+.db-button--danger {
+  border-color: var(--db-rust-strong);
+  background: var(--db-rust);
+  color: var(--db-ink-inverse);
+}
+
+.db-button--icon {
+  padding: 6px;
+  width: 32px;
+  height: 32px;
+}
+
+.db-button--sm {
+  padding: 4px 9px;
+  font-size: var(--db-text-xs);
+}
+
+/* --- Chips ---------------------------------------------------------------- */
+
+.db-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--db-space-1);
+  padding: 2px 8px;
+  border: 1px solid var(--db-border-soft);
+  border-radius: var(--db-radius-pill);
+  background: var(--db-parchment-50);
+  color: var(--db-ink-soft);
+  font-size: var(--db-text-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.db-chip .db-icon {
+  flex: 0 0 auto;
+}
+
+.db-chip--gold {
+  border-color: transparent;
+  background: var(--db-gold-strong);
+  color: var(--db-gold-bright);
+}
+
+.db-chip--teal {
+  border-color: transparent;
+  background: var(--db-teal-strong);
+  color: #d8f2ec;
+}
+
+.db-chip--rust {
+  border-color: transparent;
+  background: var(--db-rust-strong);
+  color: #ffd9cf;
+}
+
+.db-chip--ink {
+  border-color: transparent;
+  background: var(--db-chip-ink);
+  color: var(--db-chip-ink-text);
+}
+
+.db-chip--muted {
+  background: var(--db-parchment-200);
+  color: var(--db-ink-muted);
+}
+
+.db-chip--ok {
+  border-color: transparent;
+  background: var(--db-ok);
+  color: #eafff0;
+}
+
+/* --- Fields --------------------------------------------------------------- */
+
+.db-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-1);
+}
+
+.db-label {
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--db-ink-muted);
+}
+
+.db-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-md);
+  background: var(--db-parchment-50);
+  color: var(--db-ink);
+  font-family: var(--db-font-sans);
+  font-size: var(--db-text-md);
+  box-shadow: var(--db-shadow-inset);
+}
+
+.db-input::placeholder {
+  color: var(--db-ink-faint);
+}
+
+/* --- Layout helpers ------------------------------------------------------- */
+
+.db-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-2);
+}
+
+.db-section + .db-section {
+  margin-top: var(--db-space-4);
+}
+
+.db-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--db-space-2);
+  margin: 0;
+}
+
+.db-section-title {
+  margin: 0;
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--db-ink-muted);
+}
+
+.db-count {
+  font-size: var(--db-text-xs);
+  color: var(--db-ink-faint);
+}
+
+.db-row {
+  display: flex;
+  align-items: center;
+  gap: var(--db-space-2);
+}
+
+.db-row--between {
+  justify-content: space-between;
+}
+
+.db-meta {
+  margin: 0;
+  font-size: var(--db-text-xs);
+  color: var(--db-ink-faint);
+}
+
+.db-card {
+  padding: var(--db-space-3);
+  border: 1px solid var(--db-border-soft);
+  border-radius: var(--db-radius-md);
+  background: var(--db-parchment-50);
+}
+
+.db-card + .db-card {
+  margin-top: var(--db-space-2);
+}
+
+/* --- Empty / scroll ------------------------------------------------------- */
+
+.db-empty {
+  margin: var(--db-space-4) 0;
+  padding: var(--db-space-4);
+  border: 1px dashed var(--db-border-soft);
+  border-radius: var(--db-radius-md);
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-sm);
+  text-align: center;
+}
+
+.db-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--db-space-2);
+  scrollbar-color: var(--db-parchment-deep) transparent;
+  scrollbar-width: thin;
+}
+
+.db-scroll::-webkit-scrollbar {
+  width: 9px;
+}
+
+.db-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--db-radius-pill);
+  background: var(--db-parchment-deep);
+  background-clip: padding-box;
+}
+
+/* --- Progress / keycap ---------------------------------------------------- */
+
+.db-progress {
+  position: relative;
+  height: 8px;
+  border: 1px solid var(--db-border-soft);
+  border-radius: var(--db-radius-pill);
+  background: var(--db-parchment-200);
+  overflow: hidden;
+}
+
+.db-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--db-teal), var(--db-teal-bright));
+}
+
+.db-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--db-ink-soft);
+  border-bottom-width: 2px;
+  border-radius: var(--db-radius-sm);
+  background: var(--db-parchment-50);
+  color: var(--db-ink-soft);
+  font-family: var(--db-font-mono);
+  font-size: var(--db-text-xs);
+  line-height: 1;
+}
+
+/* --- Icons ---------------------------------------------------------------- */
+
+.db-icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
