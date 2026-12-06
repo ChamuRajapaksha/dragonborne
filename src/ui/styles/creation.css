@@ -1,0 +1,273 @@
+/*
+ * DragonBorne — character creation folio.
+ *
+ * A full-screen page on which the creation form reads as a journal folio:
+ * serif title, a name field, class cards with stat pips, and a clear selected
+ * state. Keeps the existing #creation-form / #name-input / radio contract, and
+ * adds the future `.db-folio` markup the creation view will render. Selected
+ * class styling uses :has(input:checked) so no extra state is needed.
+ */
+
+#character-creation {
+  position: fixed;
+  inset: 0;
+  z-index: var(--db-z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--db-space-4);
+  background:
+    radial-gradient(circle at 50% 40%, rgba(70, 52, 30, 0.3), transparent 62%),
+    #1b1510;
+  overflow-y: auto;
+}
+
+:is(.db-folio, #creation-form) {
+  position: relative;
+  width: min(620px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: var(--db-space-6);
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-lg);
+  background: linear-gradient(160deg, var(--db-parchment-50), var(--db-parchment-100) 58%, var(--db-parchment-200));
+  box-shadow: 0 24px 60px rgba(10, 7, 3, 0.6), inset 0 1px 0 rgba(255, 251, 240, 0.6);
+  color: var(--db-ink);
+  font-family: var(--db-font-sans);
+}
+
+:is(.db-folio, #creation-form)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 26px;
+  width: 1px;
+  background: var(--db-border-soft);
+  pointer-events: none;
+}
+
+:is(.db-folio-title, #creation-form h1) {
+  margin: 0 0 var(--db-space-1);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-2xl);
+  line-height: 1.1;
+  color: var(--db-ink);
+}
+
+.db-folio-kicker {
+  margin: 0 0 var(--db-space-4);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--db-gold-strong);
+}
+
+.db-folio-sub {
+  margin: 0 0 var(--db-space-4);
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-sm);
+}
+
+/* --- Fields --------------------------------------------------------------- */
+
+:is(.db-folio, #creation-form) label {
+  display: block;
+  margin-bottom: var(--db-space-3);
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+:is(.db-folio, #creation-form) input[type='text'] {
+  display: block;
+  width: 100%;
+  margin-top: var(--db-space-1);
+  padding: 9px 11px;
+  border: 1px solid var(--db-ink-soft);
+  border-radius: var(--db-radius-md);
+  background: var(--db-parchment-50);
+  color: var(--db-ink);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-lg);
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: var(--db-shadow-inset);
+}
+
+:is(.db-folio, #creation-form) input[type='text']::placeholder {
+  color: var(--db-ink-faint);
+  font-style: italic;
+}
+
+:is(.db-folio, #creation-form) input[type='text'].is-invalid,
+:is(.db-folio, #creation-form) input[type='text'][aria-invalid='true'] {
+  border-color: var(--db-rust);
+  box-shadow: 0 0 0 2px var(--db-rust-wash);
+}
+
+/* --- Class cards ---------------------------------------------------------- */
+
+:is(.db-folio, #creation-form) fieldset {
+  margin: 0 0 var(--db-space-4);
+  padding: 0;
+  border: 0;
+}
+
+:is(.db-folio, #creation-form) legend {
+  margin-bottom: var(--db-space-2);
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.db-class-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--db-space-2);
+}
+
+:is(.db-class-card, .class-option) {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--db-space-2);
+  margin: 0;
+  padding: var(--db-space-3);
+  border: 1px solid var(--db-border-soft);
+  border-radius: var(--db-radius-md);
+  background: var(--db-parchment-50);
+  color: var(--db-ink-soft);
+  font-size: var(--db-text-sm);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  transition: border-color var(--db-duration-fast) var(--db-ease),
+    background var(--db-duration-fast) var(--db-ease);
+}
+
+:is(.db-class-card, .class-option):hover {
+  border-color: var(--db-ink-soft);
+  background: var(--db-parchment-100);
+}
+
+:is(.db-class-card, .class-option):has(input:checked),
+:is(.db-class-card, .class-option).is-selected {
+  border-color: var(--db-teal-strong);
+  background: var(--db-teal-wash);
+  box-shadow: inset 0 0 0 1px var(--db-teal);
+}
+
+:is(.db-class-card, .class-option) input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:is(.db-class-card, .class-option):has(input:focus-visible) {
+  outline: 2px solid var(--db-focus);
+  outline-offset: 2px;
+}
+
+.db-class-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--db-border-soft);
+  border-radius: var(--db-radius-md);
+  background: var(--db-parchment-100);
+  color: var(--db-teal-strong);
+}
+
+.db-class-name {
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-md);
+  font-weight: 700;
+  color: var(--db-ink);
+}
+
+.db-class-blurb {
+  margin: 2px 0 0;
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-xs);
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* --- Stat pips ------------------------------------------------------------ */
+
+.db-stat-pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--db-space-2);
+  margin-top: var(--db-space-2);
+}
+
+.db-stat-pip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--db-ink-muted);
+  font-size: var(--db-text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.db-pip {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--db-parchment-deep);
+}
+
+.db-pip.is-filled {
+  background: var(--db-gold);
+}
+
+/* --- Validation / submit -------------------------------------------------- */
+
+.db-folio-error {
+  margin: 0 0 var(--db-space-3);
+  color: var(--db-rust);
+  font-size: var(--db-text-sm);
+}
+
+:is(.db-folio, #creation-form) button[type='submit'] {
+  display: block;
+  margin-left: auto;
+  padding: 10px 22px;
+  border: 1px solid var(--db-teal-strong);
+  border-radius: var(--db-radius-md);
+  background: var(--db-teal);
+  color: var(--db-ink-inverse);
+  font-family: var(--db-font-serif);
+  font-size: var(--db-text-md);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+:is(.db-folio, #creation-form) button[type='submit']:hover {
+  background: var(--db-teal-strong);
+}
+
+:is(.db-folio, #creation-form) button[type='submit']:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .db-class-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :is(.db-folio, #creation-form) {
+    padding: var(--db-space-4);
+  }
+}
