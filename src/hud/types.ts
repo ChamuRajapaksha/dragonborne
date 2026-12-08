@@ -34,6 +34,8 @@ export interface HudPreferences {
   visible: Record<HudWidgetId, boolean>
 }
 
+import type { HudDetail } from './detail'
+
 export interface HudSnapshot {
   name: string
   className: string
@@ -55,4 +57,6 @@ export interface HudSnapshot {
   torchVisible: boolean
   craftedText: string
   stats: Readonly<Record<string, number>>
+  /** Optional structured payload for the redesigned HUD. */
+  detail?: HudDetail
 }
