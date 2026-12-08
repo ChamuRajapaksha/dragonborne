@@ -1,4 +1,4 @@
-import { button, escapeHtml, progressBar } from '../ui/chrome'
+ï»¿import { button, escapeHtml, progressBar } from '../ui/chrome'
 import { icon } from '../ui/icons'
 import type { HudViewModel } from './viewModel'
 import { HUD_QUICK_ACTIONS } from './quickActions'
@@ -43,8 +43,8 @@ export function renderHudMarkup(view: HudViewModel, options: HudRenderOptions): 
           <div class="hud-class">${escapeHtml(view.className)}</div>
         </div>
         <div class="hud-actions">
-          <button class="hud-icon-btn" type="button" data-hud-action="settings" aria-label="HUD settings" title="Customize HUD">?</button>
-          <button class="hud-icon-btn" type="button" data-hud-action="collapse" aria-label="Collapse HUD" title="Collapse HUD">–</button>
+          <button class="hud-icon-btn" type="button" data-hud-action="settings" aria-label="HUD settings" title="Customize HUD">*</button>
+          <button class="hud-icon-btn" type="button" data-hud-action="collapse" aria-label="Collapse HUD" title="Collapse HUD">_</button>
         </div>
       </div>
       ${view.visible.level ? `<div class="hud-xp">${progressBar({ ratio: view.xpRatio, label: 'XP progress' })}<div class="hud-xp-detail">${escapeHtml(view.xpDetail)}</div></div>` : ''}
