@@ -9,11 +9,13 @@ import { toCssColor } from './world/tileset'
 export function createItemIcon(itemId: string): HTMLElement {
   const item = getItemById(itemId)
   const icon = document.createElement('span')
-  icon.className = 'inv-slot-glyph'
+  icon.className = 'inv-slot-glyph db-item-icon'
   icon.dataset.itemId = itemId
+  icon.setAttribute('role', 'img')
 
   if (!item) {
     icon.textContent = '?'
+    icon.setAttribute('aria-label', 'Unknown item')
     return icon
   }
 
@@ -21,6 +23,8 @@ export function createItemIcon(itemId: string): HTMLElement {
   icon.textContent = item.icon.glyph
   icon.style.color = color
   icon.style.textShadow = `0 0 6px ${color}`
+  icon.setAttribute('aria-label', item.name)
+  icon.title = item.name
   return icon
 }
 
