@@ -43,16 +43,31 @@ export function formatStatBonus(key: StatKey, value: number): string {
   return `${value > 0 ? '+' : ''}${value} ${label}`
 }
 
+/** The item's stat bonuses in canonical stat order, already formatted. */
+function orderedStatLines(item: ItemDefinition): string[] {
+  const bonuses = item.statBonuses ?? {}
+  return STAT_ORDER.flatMap((key) => {
+    const value = bonuses[key]
+    return value === undefined ? [] : [formatStatBonus(key, value)]
+  })
+}
+
+/**
+ * One short "effect line" for an item's stat bonuses, e.g.
+ * `+2 Strength \u00b7 +1 Guard`, or `null` when it grants none. Shared by cards
+ * and tooltips so the wording stays identical everywhere.
+ */
+export function itemEffectLine(item: ItemDefinition): string | null {
+  const lines = orderedStatLines(item)
+  return lines.length > 0 ? lines.join(' \u00b7 ') : null
+}
+
 /** Turns the item's data into the text a hover tooltip will display. */
 export function buildTooltipModel(
   item: ItemDefinition,
   options: { quantity?: number } = {},
 ): ItemTooltipModel {
-  const bonuses = item.statBonuses ?? {}
-  const statLines = STAT_ORDER.flatMap((key) => {
-    const value = bonuses[key]
-    return value === undefined ? [] : [formatStatBonus(key, value)]
-  })
+  const statLines = orderedStatLines(item)
 
   const subtitleParts = [KIND_LABELS[item.kind] ?? item.kind]
   if (item.equipSlot) subtitleParts.push(equipSlotLabel(item.equipSlot))
