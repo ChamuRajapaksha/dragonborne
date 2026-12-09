@@ -1,7 +1,10 @@
-import { getInventory, getItemById, HOTBAR_SLOT_COUNT, type InventoryState } from './inventory'
+import { getInventory, getItemById, type InventoryState } from './inventory'
+import { buildHotbarViewModel } from './hotbarModel'
+import type { HotbarSlotView } from './hotbarModel'
 import { paintItemIcons } from './itemIcon'
 import { buildTooltipModel } from './itemTooltipModel'
 import { hideItemTooltip, moveItemTooltip, showItemTooltip } from './itemTooltip'
+import { escapeHtml } from './ui/chrome'
 
 const HOTBAR_ID = 'hotbar'
 
@@ -14,21 +17,24 @@ export function destroyHotbar(): void {
   document.getElementById(HOTBAR_ID)?.remove()
 }
 
-function slotMarkup(state: InventoryState, index: number): string {
-  const stack = state.hotbar[index]
-  const selected = state.selectedHotbarSlot === index ? ' inv-slot-selected' : ''
-  const key = index + 1
+function slotMarkup(slot: HotbarSlotView): string {
+  const selected = slot.selected ? ' inv-slot-selected' : ''
+  const classes = `hotbar-slot db-hotbar-slot${selected}`
 
-  if (!stack) {
-    return `<div class="hotbar-slot inv-slot-empty${selected}" data-hotbar-index="${index}" aria-label="Slot ${key}"><span class="hotbar-key">${key}</span></div>`
+  if (slot.empty) {
+    return `<div class="${classes} inv-slot-empty" data-hotbar-index="${slot.index}" aria-label="${escapeHtml(slot.ariaLabel)}"><span class="hotbar-key">${slot.key}</span></div>`
   }
 
   return `
-    <div class="hotbar-slot${selected}" data-hotbar-index="${index}" aria-label="Slot ${key}">
-      <span class="hotbar-key">${key}</span>
-      <span class="inv-slot-glyph" data-item-id="${stack.itemId}"></span>
-      ${stack.quantity > 1 ? `<span class="inv-slot-count">${stack.quantity}</span>` : ''}
+    <div class="${classes}" data-hotbar-index="${slot.index}" aria-label="${escapeHtml(slot.ariaLabel)}">
+      <span class="hotbar-key">${slot.key}</span>
+      <span class="inv-slot-glyph db-hotbar-glyph" data-item-id="${escapeHtml(slot.itemId ?? '')}"></span>
+      ${slot.quantity > 1 ? `<span class="inv-slot-count">${slot.quantity}</span>` : ''}
     </div>`
+}
+
+function slotsMarkup(state: InventoryState): string {
+  return buildHotbarViewModel(state).slots.map(slotMarkup).join('')
 }
 
 /**
@@ -82,9 +88,8 @@ export function mountHotbar(state: InventoryState): void {
 
   const element = document.createElement('div')
   element.id = HOTBAR_ID
-  element.innerHTML = Array.from({ length: HOTBAR_SLOT_COUNT }, (_, index) =>
-    slotMarkup(state, index),
-  ).join('')
+  element.className = 'db-hotbar'
+  element.innerHTML = slotsMarkup(state)
   paintItemIcons(element)
 
   document.body.appendChild(element)
@@ -98,8 +103,6 @@ export function renderHotbar(state: InventoryState): void {
 
   // Same stale-tooltip issue as the pack panel: the rewrite destroys the hovered slot.
   hideItemTooltip()
-  element.innerHTML = Array.from({ length: HOTBAR_SLOT_COUNT }, (_, index) =>
-    slotMarkup(state, index),
-  ).join('')
+  element.innerHTML = slotsMarkup(state)
   paintItemIcons(element)
 }
