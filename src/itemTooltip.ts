@@ -33,22 +33,22 @@ export function showItemTooltip(model: ItemTooltipModel, itemId: string): void {
 
   const tooltip = document.createElement('div')
   tooltip.id = TOOLTIP_ID
-  tooltip.className = 'item-tooltip'
+  tooltip.className = 'item-tooltip db-item-tooltip'
 
   const header = document.createElement('div')
-  header.className = 'item-tooltip-header'
+  header.className = 'item-tooltip-header db-item-tooltip-head'
   header.appendChild(createItemIcon(itemId))
 
   const titles = document.createElement('div')
-  titles.className = 'item-tooltip-titles'
+  titles.className = 'item-tooltip-titles db-item-tooltip-titles'
 
   const name = document.createElement('div')
-  name.className = 'item-tooltip-name'
+  name.className = 'item-tooltip-name db-item-tooltip-name'
   name.textContent = model.name
   titles.appendChild(name)
 
   const subtitle = document.createElement('div')
-  subtitle.className = 'item-tooltip-subtitle'
+  subtitle.className = 'item-tooltip-subtitle db-item-tooltip-subtitle'
   subtitle.textContent = model.subtitle
   titles.appendChild(subtitle)
 
@@ -56,16 +56,16 @@ export function showItemTooltip(model: ItemTooltipModel, itemId: string): void {
   tooltip.appendChild(header)
 
   const description = document.createElement('div')
-  description.className = 'item-tooltip-description'
+  description.className = 'item-tooltip-description db-item-tooltip-desc'
   description.textContent = model.description
   tooltip.appendChild(description)
 
   if (model.statLines.length > 0) {
     const stats = document.createElement('div')
-    stats.className = 'item-tooltip-stats'
+    stats.className = 'item-tooltip-stats db-item-tooltip-effects'
     for (const line of model.statLines) {
       const stat = document.createElement('div')
-      stat.className = 'item-tooltip-stat'
+      stat.className = 'item-tooltip-stat db-item-tooltip-effect'
       stat.textContent = line
       stats.appendChild(stat)
     }
@@ -74,7 +74,7 @@ export function showItemTooltip(model: ItemTooltipModel, itemId: string): void {
 
   if (model.quantityLine) {
     const quantity = document.createElement('div')
-    quantity.className = 'item-tooltip-quantity'
+    quantity.className = 'item-tooltip-quantity db-item-tooltip-stack'
     quantity.textContent = model.quantityLine
     tooltip.appendChild(quantity)
   }
