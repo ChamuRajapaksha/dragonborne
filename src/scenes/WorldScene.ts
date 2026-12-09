@@ -73,6 +73,7 @@ import {
 } from '../progression'
 import { destroyHotbar, mountHotbar, renderHotbar } from '../hotbar'
 import { destroyHudPanel, mountHudPanel, closeHudSettings, toggleHudPanelOpen, toggleHudSettings, updateHudSnapshot } from '../hudPanel'
+import { standingToneFromText } from '../hud'
 import type { HudSnapshot } from '../hud'
 import { showToast } from '../toast'
 import { getNpcById, isNpcActive } from '../story'
@@ -646,23 +647,27 @@ export default class WorldScene extends Phaser.Scene {
     const waypointText = this.waypoint
       ? formatCompassReading(this.waypoint, this.playerPoint)
       : ''
+    const gold = getGold()
+    const room = this.currentRoom()
+    const clock = formatClock(this.clock)
+    const phase = phaseAt(this.clock.totalMinutes)
+    const underground = this.areaId === 'cave'
+    const weather = underground ? 'underground' : this.weather.kind
+    const trackedQuestText = this.trackedQuest ? trackedQuestHudLine(this.trackedQuest) : ''
     return {
       name,
       className,
       levelText,
       xpRatio: progress.ratio,
       xpDetail,
-      goldText: formatGold(getGold()),
-      areaText: this.currentRoom()
-        ? `${this.areaDef.name} — ${this.currentRoom()!.name}`
-        : this.areaDef.name,
+      goldText: formatGold(gold),
+      areaText: room ? `${this.areaDef.name} — ${room.name}` : this.areaDef.name,
       waypointText,
-      clockText: `${formatClock(this.clock)} · ${phaseAt(this.clock.totalMinutes)}`,
-      weatherText:
-        this.areaId === 'cave' ? 'Weather: underground' : `Weather: ${this.weather.kind}`,
+      clockText: `${clock} · ${phase}`,
+      weatherText: `Weather: ${weather}`,
       selectedText,
       standingText,
-      trackedQuestText: this.trackedQuest ? trackedQuestHudLine(this.trackedQuest) : '',
+      trackedQuestText,
       compassText: this.hudCompassLine,
       compassVisible: this.hudCompassVisible,
       escortText,
@@ -670,6 +675,45 @@ export default class WorldScene extends Phaser.Scene {
       torchVisible: this.areaId === 'cave' || this.torchCount() > 0,
       craftedText,
       stats,
+      detail: {
+        level: {
+          value: progress.level,
+          max: MAX_LEVEL,
+          currentXp: progress.current,
+          neededXp: progress.needed,
+          remainingXp: progress.remaining,
+          maxLevel: progress.level >= MAX_LEVEL,
+        },
+        wallet: { gold, text: formatGold(gold) },
+        world: {
+          area: this.areaDef.name,
+          room: room ? room.name : null,
+          clock,
+          phase,
+          weather,
+          underground,
+        },
+        objective: {
+          title: this.trackedQuest ? this.trackedQuest.quest.title : '',
+          detail: trackedQuestText,
+          compass: this.hudCompassLine,
+          compassVisible: this.hudCompassVisible,
+          waypoint: waypointText,
+        },
+        status: {
+          standing: standingText,
+          standingTone: standingToneFromText(standingText),
+          escort: escortText,
+          torch: torchText,
+          crafted: craftedText,
+          stats,
+        },
+        hotbar: {
+          slot: getInventory().selectedHotbarSlot,
+          itemName: selectedItem ? selectedItem.name : null,
+          quantity: selectedStack ? selectedStack.quantity : 0,
+        },
+      },
     }
   }
 
