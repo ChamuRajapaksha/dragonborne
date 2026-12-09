@@ -5,6 +5,7 @@ import {
   buildTooltipModel,
   equipSlotLabel,
   formatStatBonus,
+  itemEffectLine,
 } from './itemTooltipModel'
 
 function item(id: string): ItemDefinition {
@@ -33,6 +34,21 @@ describe('equipSlotLabel', () => {
     expect(equipSlotLabel('head')).toBe('Head')
     expect(equipSlotLabel('chest')).toBe('Chest')
     expect(equipSlotLabel('legs')).toBe('Legs')
+  })
+})
+
+describe('itemEffectLine', () => {
+  it('joins stat bonuses in canonical order', () => {
+    expect(itemEffectLine(item('flanged-mace'))).toBe('+1 Strength \u00b7 +1 Guard')
+  })
+
+  it('orders agility before guard', () => {
+    expect(itemEffectLine(item('leather-cap'))).toBe('+1 Agility \u00b7 +1 Guard')
+  })
+
+  it('returns null when an item grants no stats', () => {
+    expect(itemEffectLine(item('torch'))).toBeNull()
+    expect(itemEffectLine(item('heath-herb'))).toBeNull()
   })
 })
 
