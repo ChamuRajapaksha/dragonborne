@@ -1,12 +1,18 @@
 import {
   heldCounts,
+  maxCraftable,
   performCraft,
   getCraftRecipe,
+  subscribeCrafting,
   type CraftCategory,
   type CraftOutcome,
   type CraftStationId,
 } from '../../../crafting'
-import { getInventory, getItemById } from '../../../inventory'
+import {
+  getInventory,
+  getItemById,
+  subscribeInventory,
+} from '../../../inventory'
 import { getLevel } from '../../../progression'
 import { paintItemIcons } from '../../../itemIcon'
 import { showToast } from '../../../toast'
@@ -99,13 +105,39 @@ function rowMarkup(row: CraftingRowView, held: Readonly<Record<string, number>>)
 export function mountCraftingTab(root: HTMLElement, context: CodexContext): CodexTabHandle {
   const stations: readonly CraftStationId[] = context.availableStations
   let activeCategory: CraftCategory = 'materials'
+  let lastKey = ''
 
-  const render = (): void => {
+  const render = (force = false): void => {
     const state = getInventory()
     const held = heldCounts(state)
     const model = buildCraftingViewModel(state, stations)
     const category =
       model.categories.find((entry) => entry.id === activeCategory) ?? model.categories[0]
+
+    const missingStations = Array.from(
+      new Set(
+        model.categories
+          .flatMap((entry) => entry.rows)
+          .filter((row) => row.kind === 'locked')
+          .map((row) => row.stationName),
+      ),
+    )
+
+    const key = JSON.stringify({
+      category: category?.id,
+      stations: model.stationNames,
+      missing: missingStations,
+      rows: category?.rows.map((row) => [
+        row.recipeId,
+        row.kind,
+        row.canCraft,
+        row.crafted,
+        row.maxCraftable,
+        row.cost.map((cost) => cost.met),
+      ]),
+    })
+    if (!force && key === lastKey) return
+    lastKey = key
 
     const tabs = CATEGORIES.map((entry) =>
       button({
@@ -115,6 +147,12 @@ export function mountCraftingTab(root: HTMLElement, context: CodexContext): Code
         attrs: { 'data-craft-category': entry.id },
       }),
     ).join('')
+
+    const lockNote = missingStations.length
+      ? `<p class="db-craft-lock">Locked: ${escapeHtml(
+          missingStations.join(', '),
+        )} \u2014 get in reach to unlock these recipes.</p>`
+      : ''
 
     const rows = category?.rows.length
       ? category.rows.map((row) => rowMarkup(row, held)).join('')
@@ -126,6 +164,7 @@ export function mountCraftingTab(root: HTMLElement, context: CodexContext): Code
           model.stationNames.length > 0 ? model.stationNames.join(' + ') : 'Hand',
         )}</div>
         <div class="db-craft-tabs">${tabs}</div>
+        ${lockNote}
         ${sectionHead({ title: category?.label ?? 'Crafting', count: category?.rows.length ?? 0 })}
         <div class="db-craft-list">${rows}</div>
       </div>
@@ -140,7 +179,7 @@ export function mountCraftingTab(root: HTMLElement, context: CodexContext): Code
       const next = categoryButton.getAttribute('data-craft-category') as CraftCategory | null
       if (next) {
         activeCategory = next
-        render()
+        render(true)
       }
       return
     }
@@ -150,12 +189,10 @@ export function mountCraftingTab(root: HTMLElement, context: CodexContext): Code
       const recipeId = all.getAttribute('data-craft-all')
       const recipe = recipeId ? getCraftRecipe(recipeId) : undefined
       if (!recipe) return
-      const max = buildCraftingViewModel(getInventory(), stations)
-        .categories.flatMap((entry) => entry.rows)
-        .find((row) => row.recipeId === recipe.id)?.maxCraftable ?? 0
+      const max = maxCraftable(getInventory(), recipe)
       if (max < 1) return
       announce(performCraft(recipe.id, max, stations))
-      render()
+      render(true)
       return
     }
 
@@ -164,15 +201,19 @@ export function mountCraftingTab(root: HTMLElement, context: CodexContext): Code
       const recipeId = craft.getAttribute('data-craft')
       if (!recipeId) return
       announce(performCraft(recipeId, 1, stations))
-      render()
+      render(true)
     }
   }
 
   root.addEventListener('click', onClick)
-  render()
+  render(true)
+  const unsubscribeInventory = subscribeInventory(() => render())
+  const unsubscribeCrafting = subscribeCrafting(() => render())
 
   return {
     destroy() {
+      unsubscribeInventory()
+      unsubscribeCrafting()
       root.removeEventListener('click', onClick)
       root.innerHTML = ''
     },
