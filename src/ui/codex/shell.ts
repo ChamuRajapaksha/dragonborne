@@ -49,12 +49,18 @@ function syncTabState(tabId: CodexTabId): void {
     button.setAttribute('aria-selected', selected ? 'true' : 'false')
     button.setAttribute('tabindex', selected ? '0' : '-1')
   })
+  overlay?.querySelector<HTMLElement>('.db-codex-book')?.setAttribute('data-active-tab', tabId)
 }
 
 function updateSummary(tabId: CodexTabId): void {
   const index = CODEX_TABS.findIndex((tab) => tab.id === tabId)
+  const tab = CODEX_TABS[index]
   const summary = overlay?.querySelector<HTMLElement>('[data-codex-summary]')
-  if (summary && index >= 0) summary.textContent = `Page ${index + 1} of ${CODEX_TABS.length}`
+  if (summary && tab) {
+    summary.textContent = `${tab.label} \u2014 ${tab.hint} \u00b7 Page ${index + 1} of ${
+      CODEX_TABS.length
+    }`
+  }
 }
 
 /** The rail button currently marked selected, so focus can follow the tab. */
