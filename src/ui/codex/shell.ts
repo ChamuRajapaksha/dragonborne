@@ -57,12 +57,18 @@ function updateSummary(tabId: CodexTabId): void {
   if (summary && index >= 0) summary.textContent = `Page ${index + 1} of ${CODEX_TABS.length}`
 }
 
+/** The rail button currently marked selected, so focus can follow the tab. */
+function activeTabElement(): HTMLElement | null {
+  return tabRail?.querySelector<HTMLElement>('[data-tab][aria-selected="true"]') ?? null
+}
+
 /** Destroys the mounted tab, mounts `tabId`, and refreshes the rail/footer. */
 function switchTab(tabId: CodexTabId): void {
   if (!overlay || tabId === activeTabId) return
   mountTab(tabId)
   syncTabState(tabId)
   updateSummary(tabId)
+  activeTabElement()?.focus()
 }
 
 function onTabClick(event: Event): void {
@@ -102,6 +108,7 @@ export function openCodex(tab: CodexTabId, next: CodexContext): void {
   releaseModal = pushModal(element, {
     onClose: closeCodex,
     ariaLabel: 'Field Journal',
+    initialFocus: activeTabElement(),
   })
 }
 
