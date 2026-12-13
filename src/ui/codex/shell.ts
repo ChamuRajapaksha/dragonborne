@@ -10,14 +10,17 @@
 
 import { getClassById } from '../../character'
 import { pushModal } from '../modal'
+import { findCodexTabById } from './nav'
 import { codexTabDefinition } from './registry'
 import { shellMarkup } from './shellMarkup'
+import { CODEX_TABS } from './types'
 import type { CodexContext, CodexTabHandle, CodexTabId } from './types'
 
 const OVERLAY_ID = 'codex-overlay'
 
 let overlay: HTMLElement | null = null
 let panelRoot: HTMLElement | null = null
+let tabRail: HTMLElement | null = null
 let context: CodexContext | null = null
 let handle: CodexTabHandle | null = null
 let activeTabId: CodexTabId | null = null
@@ -38,9 +41,43 @@ function mountTab(tabId: CodexTabId): void {
   activeTabId = tabId
 }
 
-/** Opens the codex on `tab`, or re-opens it if one is already showing. */
+/** Mirrors the active tab onto the rail without rebuilding the whole shell. */
+function syncTabState(tabId: CodexTabId): void {
+  tabRail?.querySelectorAll<HTMLElement>('[data-tab]').forEach((button) => {
+    const selected = button.getAttribute('data-tab') === tabId
+    button.classList.toggle('is-active', selected)
+    button.setAttribute('aria-selected', selected ? 'true' : 'false')
+    button.setAttribute('tabindex', selected ? '0' : '-1')
+  })
+}
+
+function updateSummary(tabId: CodexTabId): void {
+  const index = CODEX_TABS.findIndex((tab) => tab.id === tabId)
+  const summary = overlay?.querySelector<HTMLElement>('[data-codex-summary]')
+  if (summary && index >= 0) summary.textContent = `Page ${index + 1} of ${CODEX_TABS.length}`
+}
+
+/** Destroys the mounted tab, mounts `tabId`, and refreshes the rail/footer. */
+function switchTab(tabId: CodexTabId): void {
+  if (!overlay || tabId === activeTabId) return
+  mountTab(tabId)
+  syncTabState(tabId)
+  updateSummary(tabId)
+}
+
+function onTabClick(event: Event): void {
+  const target = (event.target as Element | null)?.closest('[data-tab]')
+  const id = target?.getAttribute('data-tab')
+  const meta = id ? findCodexTabById(id) : undefined
+  if (meta) switchTab(meta.id)
+}
+
+/** Opens the codex on `tab`, switching tabs if one is already showing. */
 export function openCodex(tab: CodexTabId, next: CodexContext): void {
-  if (overlay) closeCodex()
+  if (overlay) {
+    switchTab(tab)
+    return
+  }
 
   context = next
   const element = document.createElement('div')
@@ -55,9 +92,13 @@ export function openCodex(tab: CodexTabId, next: CodexContext): void {
 
   overlay = element
   panelRoot = element.querySelector<HTMLElement>('[data-codex-panel]')
+  tabRail = element.querySelector<HTMLElement>('.db-codex-tabs')
   element.querySelector('[data-codex-close]')?.addEventListener('click', closeCodex)
+  tabRail?.addEventListener('click', onTabClick)
 
   mountTab(tab)
+  syncTabState(tab)
+  updateSummary(tab)
   releaseModal = pushModal(element, {
     onClose: closeCodex,
     ariaLabel: 'Field Journal',
@@ -73,6 +114,7 @@ export function closeCodex(): void {
   document.getElementById(OVERLAY_ID)?.remove()
   overlay = null
   panelRoot = null
+  tabRail = null
   context = null
   activeTabId = null
 }
