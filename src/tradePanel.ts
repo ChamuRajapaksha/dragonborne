@@ -31,6 +31,7 @@ import type { StatKey } from './inventory'
 import { paintItemIcons } from './itemIcon'
 import { formatStatBonus } from './itemTooltipModel'
 import { showToast } from './toast'
+import { chip } from './ui/chrome'
 import { itemCard } from './ui/itemCard'
 import { shopEmpty, shopHeader, shopTabs } from './ui/shopView'
 import { pushModal, restoreFocus, snapshotFocus } from './ui/modal'
@@ -228,6 +229,7 @@ export function showTradePanel(npc: NpcDefinition): void {
   const render = () => {
     const gold = getGold()
     const tier = tierFor(getReputation('traders'))
+    const sellCount = TRADE_OFFERS.filter((offer) => countOffer(offer.itemId) >= 1).length
 
     const focus = snapshotFocus(overlay)
     overlay.innerHTML = `
@@ -242,14 +244,22 @@ export function showTradePanel(npc: NpcDefinition): void {
         ${shopTabs({
           attr: 'data-tab',
           tabs: [
-            { id: 'buy', label: 'Buy', active: tab === 'buy' },
-            { id: 'sell', label: 'Sell', active: tab === 'sell' },
+            { id: 'buy', label: `Buy \u00b7 ${SHOP_OFFERS.length}`, active: tab === 'buy' },
+            { id: 'sell', label: `Sell \u00b7 ${sellCount}`, active: tab === 'sell' },
           ],
         })}
         <div class="db-shop-body">
           ${tab === 'buy' ? buyRows(gold, tier) : sellRows(tier)}
         </div>
-        <div class="db-shop-footer">
+        <div class="db-shop-footer db-row--between">
+          <div class="db-row">
+            ${chip({ label: `${SHOP_OFFERS.length} wares`, tone: 'muted', icon: 'bag' })}
+            ${chip({
+              label: `${sellCount} to sell`,
+              tone: sellCount > 0 ? 'gold' : 'muted',
+              icon: 'coin',
+            })}
+          </div>
           <button type="button" class="db-button trade-close">Close</button>
         </div>
       </div>
