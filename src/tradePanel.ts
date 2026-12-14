@@ -31,6 +31,7 @@ import type { StatKey } from './inventory'
 import { paintItemIcons } from './itemIcon'
 import { formatStatBonus } from './itemTooltipModel'
 import { showToast } from './toast'
+import { itemCard } from './ui/itemCard'
 import { shopEmpty, shopHeader, shopTabs } from './ui/shopView'
 import { pushModal, restoreFocus, snapshotFocus } from './ui/modal'
 
@@ -142,17 +143,19 @@ interface TradeRowView {
 
 /** One compact shop row: icon · name + effect · what you pay → what you get · have · buttons. */
 function tradeRowHtml(view: TradeRowView): string {
+  const item = itemCard({
+    itemId: view.itemId,
+    name: view.name,
+    meta: effectLine(view.itemId),
+    disabled: view.reason !== null,
+  })
   return `
-        <div class="trade-row${view.reason ? ' is-disabled' : ''}">
-          <span class="trade-row-icon"><span data-item-id="${view.itemId}"></span></span>
-          <span class="trade-row-main">
-            <span class="trade-row-name">${view.name}</span>
-            <span class="trade-row-effect">${effectLine(view.itemId)}</span>
-          </span>
-          <span class="trade-row-deal">${view.deal}</span>
-          <span class="trade-row-have">Have ${view.held}</span>
-          <span class="trade-row-actions">${view.actions}</span>
-          ${view.reason ? `<span class="trade-row-reason">${view.reason}</span>` : ''}
+        <div class="db-shop-row${view.reason ? ' is-disabled' : ''}">
+          <div class="db-shop-row-item" style="display: flex; align-items: center; gap: var(--db-space-2); grid-column: span 2; min-width: 0;">${item}</div>
+          <span class="db-shop-row-deal">${view.deal}</span>
+          <span class="db-shop-row-have">Have ${view.held}</span>
+          <span class="db-shop-row-actions">${view.actions}</span>
+          ${view.reason ? `<span class="db-shop-row-reason">${view.reason}</span>` : ''}
         </div>`
 }
 
