@@ -31,6 +31,7 @@ import type { StatKey } from './inventory'
 import { paintItemIcons } from './itemIcon'
 import { formatStatBonus } from './itemTooltipModel'
 import { showToast } from './toast'
+import { shopEmpty, shopHeader, shopTabs } from './ui/shopView'
 import { pushModal, restoreFocus, snapshotFocus } from './ui/modal'
 
 const PANEL_ID = 'trade-popup'
@@ -182,7 +183,7 @@ function buyRows(gold: number, tier: ReputationTier): string {
 function sellRows(tier: ReputationTier): string {
   const carried = TRADE_OFFERS.filter((offer) => countOffer(offer.itemId) >= 1)
   if (carried.length === 0) {
-    return '<p class="trade-empty">Nothing to sell yet</p>'
+    return shopEmpty('Nothing to sell yet')
   }
 
   return carried
@@ -227,27 +228,26 @@ export function showTradePanel(npc: NpcDefinition): void {
 
     const focus = snapshotFocus(overlay)
     overlay.innerHTML = `
-      <div class="trade-panel">
-        <div class="trade-header">
-          <p class="trade-npc-role">${npc.role}</p>
-          <h2>${npc.name}</h2>
-          <p class="trade-npc-greeting">${npcGreeting(npc, getAllReputation())}</p>
-          <p class="trade-standing">${formatShopStanding('traders', getReputation('traders'))}</p>
-          <p class="trade-gold">${formatGold(gold)}</p>
-        </div>
-        <div class="trade-tabs">
-          <button type="button" class="trade-tab${
-            tab === 'buy' ? ' active' : ''
-          }" data-tab="buy">Buy</button>
-          <button type="button" class="trade-tab${
-            tab === 'sell' ? ' active' : ''
-          }" data-tab="sell">Sell</button>
-        </div>
-        <div class="trade-body">
+      <div class="db-shop-panel">
+        ${shopHeader({
+          role: npc.role,
+          name: npc.name,
+          greeting: npcGreeting(npc, getAllReputation()),
+          standing: formatShopStanding('traders', getReputation('traders')),
+          gold: formatGold(gold),
+        })}
+        ${shopTabs({
+          attr: 'data-tab',
+          tabs: [
+            { id: 'buy', label: 'Buy', active: tab === 'buy' },
+            { id: 'sell', label: 'Sell', active: tab === 'sell' },
+          ],
+        })}
+        <div class="db-shop-body">
           ${tab === 'buy' ? buyRows(gold, tier) : sellRows(tier)}
         </div>
-        <div class="trade-footer">
-          <button type="button" class="trade-close">Close</button>
+        <div class="db-shop-footer">
+          <button type="button" class="db-button trade-close">Close</button>
         </div>
       </div>
     `
