@@ -50,6 +50,7 @@ import {
   performCraft,
 } from './crafting'
 import { craftRowHtml } from './crafting/panelView'
+import { shopEmpty, shopHeader, shopTabs } from './ui/shopView'
 import { pushModal, restoreFocus, snapshotFocus } from './ui/modal'
 
 const FORGE_STATIONS = ['hand', 'workbench', 'forge'] as const
@@ -323,29 +324,30 @@ export function showSmithPanel(
 
     const focus = snapshotFocus(overlay)
     overlay.innerHTML = `
-      <div class="trade-panel">
-        <div class="trade-header">
-          <p class="trade-npc-role">${npc.role}</p>
-          <h2>${npc.name}</h2>
-          <p class="trade-npc-greeting">${npcGreeting(npc, getAllReputation())}</p>
-          <p class="trade-standing">${formatShopStanding('forge', getReputation('forge'))}</p>
-          <p class="trade-gold">${formatGold(gold)}</p>
-        </div>
-        <div class="trade-tabs">
-          ${CHIPS.map(
-            (entry) => `
-          <button type="button" class="trade-tab${
-            chip === entry.id ? ' active' : ''
-          }" data-chip="${entry.id}">${entry.label}</button>`,
-          ).join('')}
-        </div>
-        <div class="trade-body">
-          <div class="smith-forge">
-            <p class="smith-forge-title">Forge work</p>
+      <div class="db-shop-panel">
+        ${shopHeader({
+          role: npc.role,
+          name: npc.name,
+          greeting: npcGreeting(npc, getAllReputation()),
+          standing: formatShopStanding('forge', getReputation('forge')),
+          gold: formatGold(gold),
+          crest: 'anvil',
+        })}
+        ${shopTabs({
+          attr: 'data-chip',
+          tabs: CHIPS.map((entry) => ({
+            id: entry.id,
+            label: entry.label,
+            active: chip === entry.id,
+          })),
+        })}
+        <div class="db-shop-body">
+          <div class="db-shop-forge">
+            <p class="db-shop-forge-title">Forge work</p>
             ${SMELTING_RECIPES.map((recipe) =>
               smeltingRowHtml(recipe, gold, held, state),
             ).join('')}
-            <p class="smith-forge-title">Forge crafting</p>
+            <p class="db-shop-forge-title">Forge crafting</p>
             ${getCraftRecipesForStation('forge')
               .map((recipe) => {
                 const row = craftRowView(
@@ -362,13 +364,13 @@ export function showSmithPanel(
           </div>
           ${
             wares.length === 0
-              ? '<p class="trade-empty">Nothing in this category yet</p>'
+              ? shopEmpty('Nothing in this category yet')
               : wares.map((offer) => smithRowHtml(offer, gold, held)).join('')
           }
         </div>
-        <div class="trade-footer">
-          <button type="button" class="smith-jobs">Ask about work</button>
-          <button type="button" class="trade-close">Close</button>
+        <div class="db-shop-footer db-row--between">
+          <button type="button" class="db-button db-button--primary smith-jobs">Ask about work</button>
+          <button type="button" class="db-button trade-close">Close</button>
         </div>
       </div>
     `
