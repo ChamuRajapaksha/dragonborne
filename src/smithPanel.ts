@@ -316,6 +316,7 @@ export function showSmithPanel(
 
   const overlay = document.createElement('div')
   overlay.id = PANEL_ID
+  overlay.className = 'db-shop-overlay'
   document.body.appendChild(overlay)
 
   let chip: SmithChip = 'all'
