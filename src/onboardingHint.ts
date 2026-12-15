@@ -24,21 +24,23 @@ export function showOnboardingHint(tip: OnboardingTip, onClose?: () => void): vo
 
   const layer = document.createElement('div')
   layer.id = HINT_ID
+  layer.className = 'db-hint-layer'
   layer.setAttribute('role', 'status')
   layer.setAttribute('aria-live', 'polite')
 
   const card = document.createElement('div')
-  card.className = 'onboarding-card'
+  card.className = 'db-hint-card'
 
   const label = document.createElement('div')
-  label.className = 'onboarding-label'
-  label.textContent = 'Tutorial'
+  label.className = 'db-hint-label'
+  label.textContent = 'Field note'
 
   const title = document.createElement('h3')
+  title.className = 'db-hint-title'
   title.textContent = tip.title
 
   const body = document.createElement('div')
-  body.className = 'onboarding-body'
+  body.className = 'db-hint-body'
   for (const line of tip.body) {
     const paragraph = document.createElement('p')
     paragraph.textContent = line
@@ -47,7 +49,7 @@ export function showOnboardingHint(tip: OnboardingTip, onClose?: () => void): vo
 
   const close = document.createElement('button')
   close.id = 'onboarding-dismiss'
-  close.className = 'onboarding-close'
+  close.className = 'db-hint-close'
   close.type = 'button'
   close.textContent = '\u00d7'
   close.setAttribute('aria-label', 'Dismiss tutorial')
