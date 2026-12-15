@@ -37,6 +37,8 @@ import { getItemById, getInventory, setInventory } from './inventory'
 import { getLevel, grantXp } from './progression'
 import { showToast } from './toast'
 import { pushModal, restoreFocus, snapshotFocus } from './ui/modal'
+import { escapeHtml } from './ui/chrome'
+import { icon } from './ui/icons'
 
 function rewardStatusFor(quest: Quest) {
   return questRewardStatus(
@@ -139,6 +141,7 @@ export function showQuestPopup(
 
   const overlay = document.createElement('div')
   overlay.id = 'quest-popup'
+  overlay.className = 'db-quest-popup'
   document.body.appendChild(overlay)
 
   const render = () => {
@@ -147,13 +150,22 @@ export function showQuestPopup(
 
     const focus = snapshotFocus(overlay)
     overlay.innerHTML = `
-      <div class="quest-panel">
-        <p class="quest-npc-role">${npc.role}</p>
-        <h2>${npc.name}</h2>
-        <p class="quest-npc-greeting">${npcGreeting(npc, reputation)}</p>
+      <div class="db-quest-panel db-panel">
+        <header class="db-quest-giver">
+          <span class="db-shop-crest">${icon('crest', { size: 22 })}</span>
+          <div class="db-shop-heading">
+            <p class="db-quest-giver-role">${escapeHtml(npc.role)}</p>
+            <h2 class="db-title db-title--sm">${escapeHtml(npc.name)}</h2>
+            <p class="db-quest-greeting">${escapeHtml(npcGreeting(npc, reputation))}</p>
+          </div>
+        </header>
+        <div class="db-quest-heading">
+          <p class="db-section-title">Quests</p>
+          <p class="db-meta">Choose work that fits your standing and strengths.</p>
+        </div>
         ${quests.length === 0
-          ? '<p>Nothing here for someone of your class.</p>'
-          : quests
+          ? '<p class="db-empty">Nothing here for someone of your class.</p>'
+          : `<div class="db-quest-list">${quests
               .map((q) => {
                 const unlocked =
                   meetsQuestRequirements(q, stats) &&
@@ -190,8 +202,10 @@ export function showQuestPopup(
             }
           </div>`
               })
-              .join('')}
-        <button id="quest-close">Close</button>
+              .join('')}</div>`}
+        <div class="db-quest-footer">
+          <button id="quest-close" type="button" class="db-button">Close</button>
+        </div>
       </div>
     `
 
