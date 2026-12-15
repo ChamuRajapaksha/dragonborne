@@ -1,3 +1,6 @@
+import { icon } from './ui/icons'
+import { toastView, type ToastTone } from './ui/toastModel'
+
 const TOAST_ID = 'toast-layer'
 const TOAST_LIFETIME_MS = 2200
 const MAX_TOASTS = 4
@@ -15,17 +18,26 @@ function toastLayer(): HTMLElement {
 }
 
 /**
- * Shows a short-lived message above the hotbar. The layer is a singleton and each
- * toast removes its own node when its timer fires, so repeated calls can never
- * accumulate elements — and an old toast expiring mid-repaint can't delete a newer
- * one, because the removal is bound to the node it created.
+ * Shows a short-lived message above the hotbar. Optional tone controls icon and
+ * style; an unknown tone falls back to neutral. Each toast removes its own node
+ * when its timer fires.
  */
-export function showToast(text: string): void {
+export function showToast(text: string, tone?: ToastTone): void {
   const layer = toastLayer()
+  const view = toastView(text, tone)
 
   const toast = document.createElement('div')
-  toast.className = 'toast'
-  toast.textContent = text
+  toast.className = view.className
+
+  const iconEl = document.createElement('span')
+  iconEl.className = 'toast-icon'
+  iconEl.innerHTML = icon(view.icon)
+
+  const textEl = document.createElement('span')
+  textEl.className = 'toast-text'
+  textEl.textContent = view.text
+
+  toast.append(iconEl, textEl)
   layer.appendChild(toast)
 
   while (layer.childElementCount > MAX_TOASTS) {
