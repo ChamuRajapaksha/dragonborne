@@ -96,7 +96,7 @@ function renderRequirements(
   )
   const unmet = [...unmetStats, ...unmetStanding]
   if (unmet.length === 0) return ''
-  return `<span class="quest-requirements">Requires: ${unmet.join(', ')}</span>`
+  return `<span class="db-chip db-chip--rust">Requires: ${escapeHtml(unmet.join(', '))}</span>`
 }
 
 function renderEscortStatus(q: Quest): string {
@@ -105,7 +105,7 @@ function renderEscortStatus(q: Quest): string {
   const active = getActiveEscort()
   if (!definition || active?.escortId !== definition.id) return ''
   const status = escortStatusLine(active, definition)
-  return status ? `<span class="escort-status">${status}</span>` : ''
+  return status ? `<p class="db-meta">${escapeHtml(status)}</p>` : ''
 }
 
 function renderFollowButton(
@@ -118,17 +118,17 @@ function renderFollowButton(
   if (!canAskEscortToFollow(q.id, q.escortId, getActiveEscort(), getCompletedQuestIds(), unlocked)) {
     return ''
   }
-  return `<button data-follow="${q.id}">Ask to follow</button>`
+  return `<button type="button" class="db-button db-button--quiet db-button--sm" data-follow="${q.id}">Ask to follow</button>`
 }
 
 function renderXpReward(q: Quest): string {
   if (!q.xp) return ''
-  return `<span class="quest-rewards">XP: ${q.xp}</span>`
+  return `<span class="db-chip db-chip--gold">XP ${q.xp}</span>`
 }
 
 function renderReputationRewards(q: Quest): string {
   if (!q.reputation?.length) return ''
-  return `<span class="quest-rewards">Standing: ${formatReputationRewards(q.reputation)}</span>`
+  return `<span class="db-chip db-chip--teal">Standing ${escapeHtml(formatReputationRewards(q.reputation))}</span>`
 }
 
 export function showQuestPopup(
@@ -180,27 +180,40 @@ export function showQuestPopup(
                 )
                 const payout = rewardStatusFor(q)
                 return `
-          <div class="quest-card ${completed ? 'completed' : ''} ${lockedClass}">
-            <h3>${q.title}</h3>
-            <p>${q.description}</p>
+          <article class="db-quest-card ${completed ? 'completed' : ''} ${lockedClass}">
+            <div class="db-quest-card-head">
+              <h3 class="db-quest-title">${escapeHtml(q.title)}</h3>
+              ${
+                completed
+                  ? '<span class="db-quest-status db-chip db-chip--ok">Completed</span>'
+                  : unlocked
+                    ? '<span class="db-quest-status db-chip db-chip--teal">Ready</span>'
+                    : '<span class="db-quest-status locked db-chip db-chip--muted">Locked</span>'
+              }
+            </div>
+            <p class="db-quest-desc">${escapeHtml(q.description)}</p>
             ${renderEscortStatus(q)}
-            ${renderFollowButton(q, unlocked, completed, Boolean(location))}
-            ${renderRequirements(q, stats, reputation)}
-            ${renderXpReward(q)}
-            ${renderReputationRewards(q)}
+            <div class="db-quest-reqs">
+              ${renderRequirements(q, stats, reputation)}
+              ${renderXpReward(q)}
+              ${renderReputationRewards(q)}
+            </div>
             ${
               !completed && unlocked && payout.kind === 'full'
-                ? `<span class="quest-requirements">${payout.reason}</span>`
+                ? `<p class="db-quest-reason">${escapeHtml(payout.reason)}</p>`
                 : ''
             }
-            ${
-              completed
-                ? '<span class="quest-status">Completed</span>'
-                : unlocked
-                  ? `<button data-complete="${q.id}" ${canComplete && payout.kind === 'ready' ? '' : 'disabled'}>Complete (stub)</button>`
-                  : '<span class="quest-status locked">Locked</span>'
-            }
-          </div>`
+            <div class="db-quest-actions">
+              ${renderFollowButton(q, unlocked, completed, Boolean(location))}
+              ${
+                completed
+                  ? ''
+                  : unlocked
+                    ? `<button type="button" class="db-button db-button--primary db-button--sm" data-complete="${q.id}" ${canComplete && payout.kind === 'ready' ? '' : 'disabled'}>Complete</button>`
+                    : ''
+              }
+            </div>
+          </article>`
               })
               .join('')}</div>`}
         <div class="db-quest-footer">
