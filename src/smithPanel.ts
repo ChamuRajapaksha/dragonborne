@@ -40,6 +40,7 @@ import { paintItemIcons } from './itemIcon'
 import { formatStatBonus } from './itemTooltipModel'
 import { showQuestPopup } from './questPopup'
 import { showToast } from './toast'
+import { itemCard } from './ui/itemCard'
 import {
   craftRowView,
   getCraftCount,
@@ -167,22 +168,25 @@ function smithRowHtml(
 ): string {
   const itemId = offer.itemId
   const missing = smithShortfall(gold, held, offer)
+  const item = itemCard({
+    itemId,
+    name: nameFor(itemId),
+    meta: effectLine(itemId),
+    disabled: missing !== null,
+  })
   return `
-        <div class="trade-row${missing ? ' is-disabled' : ''}">
-          <span class="trade-row-icon"><span data-item-id="${itemId}"></span></span>
-          <span class="trade-row-main">
-            <span class="trade-row-name">${nameFor(itemId)}</span>
-            <span class="trade-row-effect">${effectLine(itemId)}</span>
-          </span>
-          <span class="trade-row-deal">${costHtml(offer.cost.gold, offer.cost.items, missing)}</span>
-          <span class="trade-row-actions">
-            <button type="button" data-smith-buy="${itemId}" ${
+        <div class="db-shop-row${missing ? ' is-disabled' : ''}">
+          <div class="db-shop-row-item" style="display: flex; align-items: center; gap: var(--db-space-2); grid-column: span 2; min-width: 0;">${item}</div>
+          <span class="db-shop-row-deal db-shop-cost">${costHtml(offer.cost.gold, offer.cost.items, missing)}</span>
+          <span class="db-shop-row-have"></span>
+          <span class="db-shop-row-actions">
+            <button type="button" class="db-button db-button--sm" data-smith-buy="${itemId}" ${
               missing ? 'disabled' : ''
             }>Buy</button>
           </span>
           ${
             missing
-              ? `<span class="trade-row-reason">${shortfallReason(missing, gold, held)}</span>`
+              ? `<span class="db-shop-row-reason">${shortfallReason(missing, gold, held)}</span>`
               : ''
           }
         </div>`
@@ -196,18 +200,21 @@ function smeltingRowHtml(
 ): string {
   const status = smeltingStatus(gold, held, state, recipe, nameFor)
   const ready = status.kind === 'ready'
+  const item = itemCard({
+    itemId: recipe.output.itemId,
+    name: `Smelt ${nameFor(recipe.output.itemId)}`,
+    meta: formatSmeltingCost(recipe, nameFor),
+    disabled: !ready,
+  })
   return `
-        <div class="trade-row${ready ? '' : ' is-disabled'}">
-          <span class="trade-row-icon"><span data-item-id="${recipe.output.itemId}"></span></span>
-          <span class="trade-row-main">
-            <span class="trade-row-name">Smelt ${nameFor(recipe.output.itemId)}</span>
-            <span class="trade-row-effect">${formatSmeltingCost(recipe, nameFor)}</span>
+        <div class="db-shop-row${ready ? '' : ' is-disabled'}">
+          <div class="db-shop-row-item" style="display: flex; align-items: center; gap: var(--db-space-2); grid-column: span 2; min-width: 0;">${item}</div>
+          <span class="db-shop-row-deal db-shop-cost">${costHtml(recipe.gold, recipe.inputs, status.missing)}</span>
+          <span class="db-shop-row-have"></span>
+          <span class="db-shop-row-actions">
+            <button type="button" class="db-button db-button--sm db-button--gold" data-smelt="${recipe.id}" ${ready ? '' : 'disabled'}>Smelt</button>
           </span>
-          <span class="trade-row-deal">${costHtml(recipe.gold, recipe.inputs, status.missing)}</span>
-          <span class="trade-row-actions">
-            <button type="button" data-smelt="${recipe.id}" ${ready ? '' : 'disabled'}>Smelt</button>
-          </span>
-          ${ready ? '' : `<span class="trade-row-reason">${status.reason}</span>`}
+          ${ready ? '' : `<span class="db-shop-row-reason">${status.reason}</span>`}
         </div>`
 }
 
