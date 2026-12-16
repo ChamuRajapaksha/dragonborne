@@ -1,4 +1,4 @@
-import { CLASSES, createCharacter, saveCharacter } from './character'
+import { createCharacter, saveCharacter } from './character'
 import type { Character } from './character'
 import { resetCrafting } from './crafting'
 import { resetGold } from './economy'
@@ -8,31 +8,13 @@ import { grantStartingKit, resetInventory, updateInventory } from './inventory'
 import { resetOnboarding } from './onboarding'
 import { resetProgression } from './progression'
 import { clearCompletedQuests, clearTrackedQuest } from './story'
+import { creationMarkup } from './ui/creationView'
 import { clearClockSave } from './world/clockStorage'
 
 export function showCreationScreen(onCreated: (character: Character) => void): void {
   const overlay = document.createElement('div')
   overlay.id = 'character-creation'
-  overlay.innerHTML = `
-    <form id="creation-form">
-      <h1>Create your character</h1>
-      <label>
-        Name
-        <input id="name-input" type="text" maxlength="20" autocomplete="off" />
-      </label>
-      <fieldset>
-        <legend>Class</legend>
-        ${CLASSES.map(
-          (c) => `
-          <label class="class-option">
-            <input type="radio" name="class" value="${c.id}" />
-            <span>${c.name}</span>
-          </label>`,
-        ).join('')}
-      </fieldset>
-      <button type="submit">Start adventuring</button>
-    </form>
-  `
+  overlay.innerHTML = creationMarkup()
   document.body.appendChild(overlay)
 
   const form = overlay.querySelector<HTMLFormElement>('#creation-form')
@@ -46,12 +28,18 @@ export function showCreationScreen(onCreated: (character: Character) => void): v
 
     const nameInput = overlay.querySelector<HTMLInputElement>('#name-input')!
     const checked = overlay.querySelector<HTMLInputElement>('input[name="class"]:checked')
+    const errorEl = overlay.querySelector<HTMLElement>('#creation-error')
     if (!nameInput.value.trim() || !checked) {
+      if (errorEl) errorEl.textContent = 'Enter a name and choose a class.'
       return
     }
+    if (errorEl) errorEl.textContent = ''
 
     const character = createCharacter(nameInput.value, checked.value)
-    if (!character) return
+    if (!character) {
+      if (errorEl) errorEl.textContent = 'Enter a name and choose a class.'
+      return
+    }
 
     saveCharacter(character)
     resetInventory()
