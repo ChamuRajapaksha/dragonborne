@@ -21,7 +21,17 @@ export function showCreationScreen(onCreated: (character: Character) => void): v
   if (!form) return
 
   const nameInput = overlay.querySelector<HTMLInputElement>('#name-input')
+  const submitBtn = overlay.querySelector<HTMLButtonElement>('button[type="submit"]')
   if (nameInput && typeof nameInput.focus === 'function') nameInput.focus()
+
+  const clearError = () => {
+    const errorEl = overlay.querySelector<HTMLElement>('#creation-error')
+    if (errorEl) errorEl.textContent = ''
+    nameInput?.removeAttribute('aria-invalid')
+    nameInput?.classList.remove('is-invalid')
+  }
+
+  nameInput?.addEventListener('input', clearError)
 
   form.addEventListener('submit', (event) => {
     event.preventDefault()
@@ -29,15 +39,28 @@ export function showCreationScreen(onCreated: (character: Character) => void): v
     const nameInput = overlay.querySelector<HTMLInputElement>('#name-input')!
     const checked = overlay.querySelector<HTMLInputElement>('input[name="class"]:checked')
     const errorEl = overlay.querySelector<HTMLElement>('#creation-error')
-    if (!nameInput.value.trim() || !checked) {
+    const missingName = !nameInput.value.trim()
+    const missingClass = !checked
+    if (missingName || missingClass) {
       if (errorEl) errorEl.textContent = 'Enter a name and choose a class.'
+      if (missingName) {
+        nameInput.setAttribute('aria-invalid', 'true')
+        nameInput.classList.add('is-invalid')
+      } else {
+        nameInput.removeAttribute('aria-invalid')
+        nameInput.classList.remove('is-invalid')
+      }
       return
     }
     if (errorEl) errorEl.textContent = ''
+    nameInput.removeAttribute('aria-invalid')
+    nameInput.classList.remove('is-invalid')
+    if (submitBtn) submitBtn.disabled = true
 
     const character = createCharacter(nameInput.value, checked.value)
     if (!character) {
       if (errorEl) errorEl.textContent = 'Enter a name and choose a class.'
+      if (submitBtn) submitBtn.disabled = false
       return
     }
 
