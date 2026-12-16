@@ -42,6 +42,7 @@ import {
   isReputationPanelOpen,
   showReputationPanel,
 } from '../reputationPanel'
+import { openCodex, closeCodex, isCodexOpen, activeCodexTab } from '../ui/codex'
 import { closeInventoryPanel, isInventoryPanelOpen, showInventoryPanel } from '../inventoryPanel'
 import { closeCraftingPanel, isCraftingPanelOpen, showCraftingPanel } from '../craftingPanel'
 import {
@@ -76,6 +77,7 @@ import { destroyHudPanel, mountHudPanel, closeHudSettings, toggleHudPanelOpen, t
 import { standingToneFromText } from '../hud'
 import type { HudSnapshot } from '../hud'
 import { showToast } from '../toast'
+import { subscribeUiActions } from '../ui/actions'
 import { getNpcById, isNpcActive } from '../story'
 import type { QuestLogEntry } from '../story'
 import {
@@ -244,6 +246,7 @@ export default class WorldScene extends Phaser.Scene {
   private unsubscribeReputation: (() => void) | null = null
   private unsubscribeProgression: (() => void) | null = null
   private unsubscribeEscorts: (() => void) | null = null
+  private unsubscribeUiActions: (() => void) | null = null
   private character: Character | undefined = undefined
   private areaId = NEW_CHARACTER_AREA_ID
   private spawnPx: { x: number; y: number } | null = null
@@ -304,6 +307,7 @@ export default class WorldScene extends Phaser.Scene {
     this.unsubscribeReputation = null
     this.unsubscribeProgression = null
     this.unsubscribeEscorts = null
+    this.unsubscribeUiActions = null
     this.idleSeconds = 0
     this.savedPoint = { x: UNSAVED_POINT, y: UNSAVED_POINT }
     this.dimRects = []
@@ -420,6 +424,20 @@ export default class WorldScene extends Phaser.Scene {
       this.syncHud()
     })
 
+    this.unsubscribeUiActions = subscribeUiActions((action) => {
+      if (action.type === 'toggle-hud') {
+        toggleHudPanelOpen()
+        return
+      }
+      if (action.type === 'hud-settings') {
+        toggleHudSettings()
+        return
+      }
+      if (action.type === 'codex') {
+        this.handleCodexUiAction(action.tab)
+      }
+    })
+
     this.maybeShowIntroCard(area)
 
     this.events.once('shutdown', () => {
@@ -436,10 +454,13 @@ export default class WorldScene extends Phaser.Scene {
       this.unsubscribeProgression = null
       this.unsubscribeEscorts?.()
       this.unsubscribeEscorts = null
+      this.unsubscribeUiActions?.()
+      this.unsubscribeUiActions = null
       closeOnboardingHint()
       closeQuestJournal()
       closeReputationPanel()
       closeCraftingPanel()
+      closeCodex()
       destroyHudPanel()
       destroyHotbar()
       for (const rect of this.dimRects) rect.destroy()
@@ -1318,6 +1339,7 @@ export default class WorldScene extends Phaser.Scene {
    */
   private syncPopupOpen(): void {
     this.popupOpen =
+      isCodexOpen() ||
       this.inventoryOpen ||
       this.craftingOpen ||
       this.tradeOpen ||
@@ -1326,6 +1348,22 @@ export default class WorldScene extends Phaser.Scene {
       this.reputationOpen ||
       this.introCardOpen ||
       isQuestPopupOpen()
+  }
+
+  private codexContext(): { character: import('../character').Character; availableStations: readonly import('../crafting/types').CraftStationId[] } | null {
+    if (!this.character) return null
+    return { character: this.character, availableStations: ['hand'] }
+  }
+
+  private handleCodexUiAction(tab: import('../ui/codex/types').CodexTabId): void {
+    if (this.introCardOpen) return
+    const ctx = this.codexContext()
+    if (!ctx) return
+    if (isCodexOpen() && activeCodexTab() === tab) {
+      closeCodex()
+      return
+    }
+    openCodex(tab, ctx)
   }
 
   /** Closes a visible tip when a menu opens, and notices external removal. */
