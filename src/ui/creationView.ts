@@ -1,24 +1,26 @@
 import { CLASSES } from '../character'
-import type { ClassDefinition } from '../character'
+import type { CharacterClass } from '../character'
+import { summarizeClass } from '../character/classSummary'
 
 export interface CreationViewOptions {
-  classes: readonly ClassDefinition[]
+  classes: readonly CharacterClass[]
 }
 
 /** Returns the full character-creation folio markup for the overlay innerHTML. */
 export function creationMarkup(options: CreationViewOptions = { classes: CLASSES }): string {
   const classes = options.classes
   const classCards = classes
-    .map(
-      (c) => `
+    .map((c) => {
+      const summary = summarizeClass(c)
+      return `
           <label class="db-class-card class-option">
             <input type="radio" name="class" value="${escapeHtml(c.id)}" />
             <span class="db-class-body">
               <span class="db-class-name">${escapeHtml(c.name)}</span>
-              <span class="db-class-blurb">${escapeHtml(c.description)}</span>
+              <span class="db-class-blurb">${escapeHtml(summary.focus)} start</span>
             </span>
-          </label>`,
-    )
+          </label>`
+    })
     .join('')
 
   return `

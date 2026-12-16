@@ -27,11 +27,13 @@ export function showCreationScreen(onCreated: (character: Character) => void): v
   const clearError = () => {
     const errorEl = overlay.querySelector<HTMLElement>('#creation-error')
     if (errorEl) errorEl.textContent = ''
-    nameInput?.removeAttribute('aria-invalid')
-    nameInput?.classList.remove('is-invalid')
+    if (nameInput && typeof nameInput.removeAttribute === 'function') nameInput.removeAttribute('aria-invalid')
+    if (nameInput && typeof nameInput.classList?.remove === 'function') nameInput.classList.remove('is-invalid')
   }
 
-  nameInput?.addEventListener('input', clearError)
+  if (nameInput && typeof nameInput.addEventListener === 'function') {
+    nameInput.addEventListener('input', clearError)
+  }
 
   form.addEventListener('submit', (event) => {
     event.preventDefault()
@@ -53,8 +55,8 @@ export function showCreationScreen(onCreated: (character: Character) => void): v
       return
     }
     if (errorEl) errorEl.textContent = ''
-    nameInput.removeAttribute('aria-invalid')
-    nameInput.classList.remove('is-invalid')
+    if (typeof nameInput.removeAttribute === 'function') nameInput.removeAttribute('aria-invalid')
+    if (typeof nameInput.classList?.remove === 'function') nameInput.classList.remove('is-invalid')
     if (submitBtn) submitBtn.disabled = true
 
     const character = createCharacter(nameInput.value, checked.value)
