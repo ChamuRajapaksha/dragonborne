@@ -36,9 +36,18 @@ type SubmitListener = (event: { preventDefault(): void }) => void
 
 let memory: MemoryStorage
 let onSubmit: SubmitListener | null = null
+let overlayHtml = ''
 
 function stubDocument(): void {
-  const nameInput = { value: 'Tester' }
+  overlayHtml = ''
+  const nameInput: Record<string, unknown> = {
+    value: 'Tester',
+    addEventListener: () => undefined,
+    removeAttribute: () => undefined,
+    classList: { remove: () => undefined },
+    setAttribute: () => undefined,
+    focus: () => undefined,
+  }
   const classInput = { value: 'warrior' }
   const form = {
     addEventListener(type: string, listener: SubmitListener): void {
@@ -47,10 +56,17 @@ function stubDocument(): void {
   }
   const overlay = {
     id: '',
-    innerHTML: '',
+    get innerHTML() {
+      return overlayHtml
+    },
+    set innerHTML(v: string) {
+      overlayHtml = v
+    },
     querySelector(selector: string): unknown {
       if (selector === '#creation-form') return form
       if (selector === '#name-input') return nameInput
+      if (selector === 'button[type="submit"]') return { disabled: false }
+      if (selector === '#creation-error') return { textContent: '' }
       return classInput
     },
     remove(): void {},
@@ -111,5 +127,14 @@ describe('new character creation', () => {
     expect(created).toBe(true)
     expect(onboarding.getSeenTipIds()).toEqual([])
     expect(memory.has('dragonborne.onboarding')).toBe(false)
+  })
+
+  it('renders the folio selectors', async () => {
+    vi.resetModules()
+    const creation = await import('./creationScreen')
+    creation.showCreationScreen(() => undefined)
+    expect(overlayHtml).toContain('id="creation-form"')
+    expect(overlayHtml).toContain('id="name-input"')
+    expect(overlayHtml).toContain('name="class"')
   })
 })
