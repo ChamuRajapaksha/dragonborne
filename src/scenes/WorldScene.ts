@@ -36,14 +36,13 @@ import { claimTip } from '../onboarding'
 import type { OnboardingTrigger } from '../onboarding'
 import { closeOnboardingHint, isOnboardingHintOpen, showOnboardingHint } from '../onboardingHint'
 import { showQuestPopup, closeQuestPopup, isQuestPopupOpen } from '../questPopup'
-import { closeQuestJournal, isQuestJournalOpen, showQuestJournal } from '../questJournal'
+import { closeQuestJournal, isQuestJournalOpen } from '../questJournal'
 import {
   closeReputationPanel,
   isReputationPanelOpen,
-  showReputationPanel,
 } from '../reputationPanel'
 import { openCodex, closeCodex, isCodexOpen, activeCodexTab } from '../ui/codex'
-import { closeInventoryPanel, isInventoryPanelOpen, showInventoryPanel } from '../inventoryPanel'
+import { isInventoryPanelOpen } from '../inventoryPanel'
 import { closeCraftingPanel, isCraftingPanelOpen, showCraftingPanel } from '../craftingPanel'
 import {
   CRAFT_RECIPES,
@@ -208,6 +207,7 @@ export default class WorldScene extends Phaser.Scene {
   private craftingKey!: Phaser.Input.Keyboard.Key
   private journalKey!: Phaser.Input.Keyboard.Key
   private reputationKey!: Phaser.Input.Keyboard.Key
+  private characterKey!: Phaser.Input.Keyboard.Key
   private hotbarKeys: Phaser.Input.Keyboard.Key[] = []
   private interactHint!: Phaser.GameObjects.Text
   private hudToggleKey: Phaser.Input.Keyboard.Key | null = null
@@ -354,6 +354,7 @@ export default class WorldScene extends Phaser.Scene {
     this.craftingKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.C)
     this.journalKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.J)
     this.reputationKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.F)
+    this.characterKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.P)
     this.hudToggleKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.H)
     this.hudSettingsKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.G)
     this.escapeKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC)
@@ -1055,6 +1056,7 @@ export default class WorldScene extends Phaser.Scene {
     const craftingPressed = Phaser.Input.Keyboard.JustDown(this.craftingKey)
     const journalPressed = Phaser.Input.Keyboard.JustDown(this.journalKey)
     const reputationPressed = Phaser.Input.Keyboard.JustDown(this.reputationKey)
+    const characterPressed = Phaser.Input.Keyboard.JustDown(this.characterKey)
     const hudPressed = this.hudToggleKey ? Phaser.Input.Keyboard.JustDown(this.hudToggleKey) : false
     const hudSettingsPressed = this.hudSettingsKey ? Phaser.Input.Keyboard.JustDown(this.hudSettingsKey) : false
     const escapePressed = this.escapeKey ? Phaser.Input.Keyboard.JustDown(this.escapeKey) : false
@@ -1069,23 +1071,27 @@ export default class WorldScene extends Phaser.Scene {
       else closeHudSettings()
     }
 
-    if (inventoryPressed && (this.inventoryOpen || (!this.popupOpen && !this.introCardOpen))) {
-      this.toggleInventory()
+    if (inventoryPressed && (isCodexOpen() || (!this.popupOpen && !this.introCardOpen))) {
+      this.toggleCodexTab('pack')
     }
 
-    if (craftingPressed && (this.craftingOpen || (!this.popupOpen && !this.introCardOpen))) {
-      this.toggleCrafting()
+    if (craftingPressed && (isCodexOpen() || (!this.popupOpen && !this.introCardOpen))) {
+      this.toggleCodexTab('crafting')
     }
 
-    if (journalPressed && (this.journalOpen || (!this.popupOpen && !this.introCardOpen))) {
-      this.toggleJournal()
+    if (journalPressed && (isCodexOpen() || (!this.popupOpen && !this.introCardOpen))) {
+      this.toggleCodexTab('journal')
     }
 
     if (
       reputationPressed &&
-      (this.reputationOpen || (!this.popupOpen && !this.introCardOpen))
+      (isCodexOpen() || (!this.popupOpen && !this.introCardOpen))
     ) {
-      this.toggleReputation()
+      this.toggleCodexTab('standing')
+    }
+
+    if (characterPressed && (isCodexOpen() || (!this.popupOpen && !this.introCardOpen))) {
+      this.toggleCodexTab('character')
     }
 
     if (portal && interactPressed && !this.popupOpen) {
@@ -1361,10 +1367,19 @@ export default class WorldScene extends Phaser.Scene {
     if (this.introCardOpen) return
     const ctx = this.codexContext()
     if (!ctx) return
+    this.toggleCodexTab(tab)
+  }
+
+  private toggleCodexTab(
+    tab: import('../ui/codex/types').CodexTabId,
+    availableStations: readonly import('../crafting/types').CraftStationId[] = ['hand'],
+  ): void {
     if (isCodexOpen() && activeCodexTab() === tab) {
       closeCodex()
       return
     }
+    const ctx = this.codexContext(availableStations)
+    if (!ctx) return
     openCodex(tab, ctx)
   }
 
@@ -1381,62 +1396,7 @@ export default class WorldScene extends Phaser.Scene {
     }
   }
 
-  private toggleJournal(): void {
-    closeQuestJournal()
-    if (this.journalOpen) {
-      this.journalOpen = false
-      this.popupOpen = false
-      return
-    }
 
-    if (!this.character) return
-
-    showQuestJournal(
-      this.character.classId,
-      characterStats(this.character, getInventory(), getLevel()),
-    )
-    this.journalOpen = true
-    this.popupOpen = true
-  }
-
-  private toggleReputation(): void {
-    closeReputationPanel()
-    if (this.reputationOpen) {
-      this.reputationOpen = false
-      this.popupOpen = false
-      return
-    }
-
-    showReputationPanel()
-    this.reputationOpen = true
-    this.popupOpen = true
-  }
-
-  private toggleInventory(): void {
-    closeInventoryPanel()
-    if (this.inventoryOpen) {
-      this.inventoryOpen = false
-      this.popupOpen = false
-      return
-    }
-
-    showInventoryPanel(getInventory())
-    this.inventoryOpen = true
-    this.popupOpen = true
-  }
-
-  private toggleCrafting(): void {
-    closeCraftingPanel()
-    if (this.craftingOpen) {
-      this.craftingOpen = false
-      this.popupOpen = false
-      return
-    }
-
-    showCraftingPanel(['hand'])
-    this.craftingOpen = true
-    this.popupOpen = true
-  }
 
   /** `1`–`9` select the matching hotbar slot; the store notifies the hotbar. */
   private selectHotbarSlotFromKeys(): void {
