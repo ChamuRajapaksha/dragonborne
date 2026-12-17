@@ -73,6 +73,7 @@ import { standingToneFromText } from '../hud'
 import type { HudSnapshot } from '../hud'
 import { showToast } from '../toast'
 import { subscribeUiActions } from '../ui/actions'
+import { showAreaBanner } from '../ui/areaBanner'
 import { getNpcById, isNpcActive } from '../story'
 import type { QuestLogEntry } from '../story'
 import {
@@ -230,6 +231,7 @@ export default class WorldScene extends Phaser.Scene {
   private onboardingOpen = false
   private tradeOpen = false
   private smithOpen = false
+  private lastAreaBannerLabel: string | null = null
   private hudCompassLine = ''
   private hudCompassVisible = false
   private unsubscribeInventory: (() => void) | null = null
@@ -289,6 +291,7 @@ export default class WorldScene extends Phaser.Scene {
     this.onboardingOpen = false
     this.tradeOpen = false
     this.smithOpen = false
+    this.lastAreaBannerLabel = null
     this.unsubscribeInventory = null
     this.unsubscribeGold = null
     this.unsubscribeCrafting = null
@@ -488,6 +491,13 @@ export default class WorldScene extends Phaser.Scene {
         .setVisible(false)
       this.dimRects.push(rect)
     }
+  }
+
+  private syncAreaBanner(room: AreaRoom | null): void {
+    const label = room ? `${this.areaDef.name} \u2014 ${room.name}` : this.areaDef.name
+    if (label === this.lastAreaBannerLabel) return
+    this.lastAreaBannerLabel = label
+    showAreaBanner(label)
   }
 
   private currentRoom(): AreaRoom | null {
@@ -983,6 +993,7 @@ export default class WorldScene extends Phaser.Scene {
     this.syncHud()
 
     const currentRoom = this.currentRoom()
+    this.syncAreaBanner(currentRoom)
     this.updateRoomDim(currentRoom)
     this.updateAmbient()
     this.updateWeatherLayer(currentRoom)
