@@ -36,14 +36,10 @@ import { claimTip } from '../onboarding'
 import type { OnboardingTrigger } from '../onboarding'
 import { closeOnboardingHint, isOnboardingHintOpen, showOnboardingHint } from '../onboardingHint'
 import { showQuestPopup, closeQuestPopup, isQuestPopupOpen } from '../questPopup'
-import { closeQuestJournal, isQuestJournalOpen } from '../questJournal'
-import {
-  closeReputationPanel,
-  isReputationPanelOpen,
-} from '../reputationPanel'
+import { closeQuestJournal } from '../questJournal'
+import { closeReputationPanel } from '../reputationPanel'
 import { openCodex, closeCodex, isCodexOpen, activeCodexTab } from '../ui/codex'
-import { isInventoryPanelOpen } from '../inventoryPanel'
-import { closeCraftingPanel, isCraftingPanelOpen, showCraftingPanel } from '../craftingPanel'
+import { closeCraftingPanel, showCraftingPanel } from '../craftingPanel'
 import {
   CRAFT_RECIPES,
   discoveredRecipeCount,
@@ -232,12 +228,8 @@ export default class WorldScene extends Phaser.Scene {
   private popupOpen = false
   private introCardOpen = false
   private onboardingOpen = false
-  private inventoryOpen = false
-  private craftingOpen = false
   private tradeOpen = false
   private smithOpen = false
-  private journalOpen = false
-  private reputationOpen = false
   private hudCompassLine = ''
   private hudCompassVisible = false
   private unsubscribeInventory: (() => void) | null = null
@@ -295,12 +287,8 @@ export default class WorldScene extends Phaser.Scene {
     this.popupOpen = false
     this.introCardOpen = false
     this.onboardingOpen = false
-    this.inventoryOpen = false
-    this.craftingOpen = false
     this.tradeOpen = false
     this.smithOpen = false
-    this.journalOpen = false
-    this.reputationOpen = false
     this.unsubscribeInventory = null
     this.unsubscribeGold = null
     this.unsubscribeCrafting = null
@@ -852,14 +840,7 @@ export default class WorldScene extends Phaser.Scene {
   private updateTorch(delta: number): void {
     const inCave = this.areaId === 'cave'
     const held = this.torchCount()
-    const paused =
-      this.inventoryOpen ||
-      this.craftingOpen ||
-      this.tradeOpen ||
-      this.smithOpen ||
-      this.journalOpen ||
-      this.reputationOpen ||
-      this.introCardOpen
+    const paused = this.popupOpen
 
     if (inCave && held > 0 && this.torchFuelMs <= 0) {
       this.torchFuelMs = TORCH_BURN_MS
@@ -980,12 +961,8 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
-    this.syncInventoryFlag()
-    this.syncCraftingFlag()
     this.syncTradeFlag()
     this.syncSmithFlag()
-    this.syncJournalFlag()
-    this.syncReputationFlag()
     this.syncOnboardingFlag()
     this.syncPopupOpen()
 
@@ -1012,13 +989,7 @@ export default class WorldScene extends Phaser.Scene {
     this.weatherLayer?.update(delta)
 
     const input = movementInputFromFlags(this.readKeyFlags())
-    const panelsOpen =
-      this.inventoryOpen ||
-      this.craftingOpen ||
-      this.tradeOpen ||
-      this.smithOpen ||
-      this.journalOpen ||
-      this.reputationOpen
+    const panelsOpen = this.popupOpen
     const escortActive = this.activeEscort !== null
     const profile = resolveMovementProfile(resolveMovementContext(this.areaId, escortActive))
     this.applyMovementProfile(profile)
@@ -1147,20 +1118,8 @@ export default class WorldScene extends Phaser.Scene {
       this.interactHint.setVisible(false)
     }
 
-    // The inventory sets `popupOpen` too, but walk-away must never dismiss it —
-    // only the I key or the panel's own Close button does. The smith panel owns
-    // its own walk-away below, because his quest popup rides on top of it.
-    if (
-      this.popupOpen &&
-      !this.introCardOpen &&
-      !this.inventoryOpen &&
-      !this.craftingOpen &&
-      !this.tradeOpen &&
-      !this.smithOpen &&
-      !this.journalOpen &&
-      !this.reputationOpen &&
-      !nearestNpc
-    ) {
+    // Walk-away closes NPC quest popups, but never the codex or shops.
+    if (this.popupOpen && !this.introCardOpen && !this.tradeOpen && !this.smithOpen && !isCodexOpen() && !nearestNpc) {
       closeQuestPopup()
       this.popupOpen = false
       this.syncHud()
@@ -1212,7 +1171,6 @@ export default class WorldScene extends Phaser.Scene {
       }
     } else if (nearestStation && interactPressed && !this.popupOpen) {
       showCraftingPanel(['hand', 'workbench'])
-      this.craftingOpen = true
       this.popupOpen = true
     } else if (nearestItem && interactPressed && !this.popupOpen) {
       this.pickupItem(nearestItem)
@@ -1293,48 +1251,17 @@ export default class WorldScene extends Phaser.Scene {
     this.chestMarkers = this.chestMarkers.filter((entry) => entry !== marker)
   }
 
-  /**
-   * The panel's Close button removes its DOM without asking the scene, so the flag
-   * is reconciled against the DOM before anything reads it.
-   */
-  private syncInventoryFlag(): void {
-    if (!this.inventoryOpen || isInventoryPanelOpen()) return
-    this.inventoryOpen = false
-    this.popupOpen = false
-  }
-
-  /** Hand/workbench panel: the Close button removes the DOM, so reconcile it. */
-  private syncCraftingFlag(): void {
-    if (!this.craftingOpen || isCraftingPanelOpen()) return
-    this.craftingOpen = false
-    this.popupOpen = false
-  }
-
-  /** Same DOM-existence reconciliation as the inventory panel, for the trader. */
+  /** Same DOM-existence reconciliation as the codex, for the trader. */
   private syncTradeFlag(): void {
     if (!this.tradeOpen || isTradePanelOpen()) return
     this.tradeOpen = false
     this.popupOpen = false
   }
 
-  /** Same DOM-existence reconciliation again, for the smith — Close button. */
+  /** Same DOM-existence reconciliation again, for the smith � Close button. */
   private syncSmithFlag(): void {
     if (!this.smithOpen || isSmithPanelOpen()) return
     this.smithOpen = false
-    this.popupOpen = false
-  }
-
-  /** The journal's Close button removes its DOM, so reconcile it the same way. */
-  private syncJournalFlag(): void {
-    if (!this.journalOpen || isQuestJournalOpen()) return
-    this.journalOpen = false
-    this.popupOpen = false
-    this.syncHud()
-  }
-
-  private syncReputationFlag(): void {
-    if (!this.reputationOpen || isReputationPanelOpen()) return
-    this.reputationOpen = false
     this.popupOpen = false
   }
 
@@ -1346,12 +1273,8 @@ export default class WorldScene extends Phaser.Scene {
   private syncPopupOpen(): void {
     this.popupOpen =
       isCodexOpen() ||
-      this.inventoryOpen ||
-      this.craftingOpen ||
       this.tradeOpen ||
       this.smithOpen ||
-      this.journalOpen ||
-      this.reputationOpen ||
       this.introCardOpen ||
       isQuestPopupOpen()
   }
