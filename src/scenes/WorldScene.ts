@@ -74,6 +74,8 @@ import type { HudSnapshot } from '../hud'
 import { showToast } from '../toast'
 import { subscribeUiActions } from '../ui/actions'
 import { showAreaBanner } from '../ui/areaBanner'
+import { hideActionPrompt, showActionPrompt } from '../ui/actionPrompt'
+import type { ActionPromptInput } from '../ui/actionPromptModel'
 import { getNpcById, isNpcActive } from '../story'
 import type { QuestLogEntry } from '../story'
 import {
@@ -232,6 +234,7 @@ export default class WorldScene extends Phaser.Scene {
   private tradeOpen = false
   private smithOpen = false
   private lastAreaBannerLabel: string | null = null
+  private lastActionPromptKey = ''
   private hudCompassLine = ''
   private hudCompassVisible = false
   private unsubscribeInventory: (() => void) | null = null
@@ -292,6 +295,7 @@ export default class WorldScene extends Phaser.Scene {
     this.tradeOpen = false
     this.smithOpen = false
     this.lastAreaBannerLabel = null
+    this.lastActionPromptKey = ''
     this.unsubscribeInventory = null
     this.unsubscribeGold = null
     this.unsubscribeCrafting = null
@@ -1087,47 +1091,66 @@ export default class WorldScene extends Phaser.Scene {
 
     if (portal) {
       this.showInteractHint(`Press E \u2192 ${portal.toAreaName}`, portal.x, portal.y - 30)
+      this.syncActionPrompt({ action: 'Travel to', target: portal.toAreaName })
     } else if (doorEntry) {
       if (currentRoom) {
         this.showInteractHint(`Press E \u2192 Leave`, doorEntry.door.x * TILE_SIZE + TILE_SIZE / 2, doorEntry.door.y * TILE_SIZE + TILE_SIZE / 2 - 30)
+        this.syncActionPrompt({ action: 'Leave', target: currentRoom.name })
       } else {
-        this.showInteractHint(`Press E \u2192 Enter the ${doorEntry.room.name.replace('The ', '')}`, doorEntry.door.x * TILE_SIZE + TILE_SIZE / 2, doorEntry.door.y * TILE_SIZE + TILE_SIZE / 2 - 30)
+        const roomName = doorEntry.room.name.replace('The ', '')
+        this.showInteractHint(`Press E \u2192 Enter the ${roomName}`, doorEntry.door.x * TILE_SIZE + TILE_SIZE / 2, doorEntry.door.y * TILE_SIZE + TILE_SIZE / 2 - 30)
+        this.syncActionPrompt({ action: 'Enter', target: roomName })
       }
     } else if (nearest) {
       this.showInteractHint(NPC_INTERACT_HINT, nearest.x, nearest.y - 30)
+      this.syncActionPrompt({ action: 'Talk to', target: nearestNpc?.name ?? nearest.npcId })
     } else if (nearestStation) {
       this.showInteractHint(
         `Press E \u2192 Use ${nearestStation.name.toLowerCase()}`,
         nearestStation.x,
         nearestStation.y - 30,
       )
+      this.syncActionPrompt({ action: 'Use', target: nearestStation.name.toLowerCase() })
     } else if (nearestItem) {
       const label =
         nearestItem.quantity > 1
           ? `${nearestItem.name} \u00d7 ${nearestItem.quantity}`
           : nearestItem.name
       this.showInteractHint(`Press E \u2192 ${label}`, nearestItem.x, nearestItem.y - 30)
+      this.syncActionPrompt({ action: 'Pick up', target: label })
     } else if (nearestChest) {
       this.showInteractHint(`Press E \u2192 Open chest`, nearestChest.x, nearestChest.y - 30)
+      this.syncActionPrompt({ action: 'Open', target: 'chest' })
     } else if (nearestTree) {
-      const hint =
-        this.selectedHotbarItemId() === AXE_ITEM_ID ? 'Press E \u2192 Chop tree' : 'Need an axe'
-      this.showInteractHint(hint, nearestTree.x, nearestTree.y - 30)
+      const hasAxe = this.selectedHotbarItemId() === AXE_ITEM_ID
+      this.showInteractHint(hasAxe ? 'Press E \u2192 Chop tree' : 'Need an axe', nearestTree.x, nearestTree.y - 30)
+      this.syncActionPrompt(
+        hasAxe
+          ? { action: 'Chop', target: 'tree' }
+          : { action: 'Chop', target: 'tree', requirement: 'Need an axe', tone: 'warn' },
+      )
     } else if (nearestStump) {
-      const hint =
-        this.selectedHotbarItemId() === SAPLING_ITEM_ID
-          ? 'Press E \u2192 Plant sapling'
-          : 'Need a sapling'
-      this.showInteractHint(hint, nearestStump.x, nearestStump.y - 30)
+      const hasSapling = this.selectedHotbarItemId() === SAPLING_ITEM_ID
+      this.showInteractHint(hasSapling ? 'Press E \u2192 Plant sapling' : 'Need a sapling', nearestStump.x, nearestStump.y - 30)
+      this.syncActionPrompt(
+        hasSapling
+          ? { action: 'Plant', target: 'sapling' }
+          : { action: 'Plant', target: 'sapling', requirement: 'Need a sapling', tone: 'warn' },
+      )
     } else if (nearestOre) {
-      const hint =
-        this.selectedHotbarItemId() === PICKAXE_ITEM_ID
-          ? 'Press E \u2192 Mine ore'
-          : 'Need a pickaxe'
-      this.showInteractHint(hint, nearestOre.x, nearestOre.y - 30)
+      const hasPickaxe = this.selectedHotbarItemId() === PICKAXE_ITEM_ID
+      this.showInteractHint(hasPickaxe ? 'Press E \u2192 Mine ore' : 'Need a pickaxe', nearestOre.x, nearestOre.y - 30)
+      this.syncActionPrompt(
+        hasPickaxe
+          ? { action: 'Mine', target: 'ore' }
+          : { action: 'Mine', target: 'ore', requirement: 'Need a pickaxe', tone: 'warn' },
+      )
     } else {
       this.interactHint.setVisible(false)
+      this.syncActionPrompt(null)
     }
+
+    if (this.popupOpen) this.syncActionPrompt(null)
 
     // Walk-away closes NPC quest popups, but never the codex or shops.
     if (this.popupOpen && !this.introCardOpen && !this.tradeOpen && !this.smithOpen && !isCodexOpen() && !nearestNpc) {
@@ -1344,6 +1367,17 @@ export default class WorldScene extends Phaser.Scene {
     if (this.interactHint.text !== text) this.interactHint.setText(text)
     this.interactHint.setPosition(x, y)
     this.interactHint.setVisible(true)
+  }
+
+  private syncActionPrompt(input: ActionPromptInput | null): void {
+    const next =
+      !input || this.popupOpen
+        ? ''
+        : `${input.action}|${input.target ?? ''}|${input.requirement ?? ''}|${input.tone ?? 'default'}`
+    if (next === this.lastActionPromptKey) return
+    this.lastActionPromptKey = next
+    if (input && !this.popupOpen) showActionPrompt(input)
+    else hideActionPrompt()
   }
 
   private trackIdleSave(delta: number): void {
