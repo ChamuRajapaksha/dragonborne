@@ -39,7 +39,7 @@ import { showQuestPopup, closeQuestPopup, isQuestPopupOpen } from '../questPopup
 import { closeQuestJournal } from '../questJournal'
 import { closeReputationPanel } from '../reputationPanel'
 import { openCodex, closeCodex, isCodexOpen, activeCodexTab } from '../ui/codex'
-import { closeCraftingPanel, showCraftingPanel } from '../craftingPanel'
+import { closeCraftingPanel } from '../craftingPanel'
 import {
   CRAFT_RECIPES,
   discoveredRecipeCount,
@@ -1170,8 +1170,7 @@ export default class WorldScene extends Phaser.Scene {
         this.popupOpen = true
       }
     } else if (nearestStation && interactPressed && !this.popupOpen) {
-      showCraftingPanel(['hand', 'workbench'])
-      this.popupOpen = true
+      this.toggleCodexTab('crafting', ['hand', 'workbench'])
     } else if (nearestItem && interactPressed && !this.popupOpen) {
       this.pickupItem(nearestItem)
     } else if (nearestChest && interactPressed && !this.popupOpen) {
