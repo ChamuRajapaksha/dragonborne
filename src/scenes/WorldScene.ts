@@ -1350,9 +1350,11 @@ export default class WorldScene extends Phaser.Scene {
       isQuestPopupOpen()
   }
 
-  private codexContext(): { character: import('../character').Character; availableStations: readonly import('../crafting/types').CraftStationId[] } | null {
+  private codexContext(
+    availableStations: readonly import('../crafting/types').CraftStationId[] = ['hand'],
+  ): { character: import('../character').Character; availableStations: readonly import('../crafting/types').CraftStationId[] } | null {
     if (!this.character) return null
-    return { character: this.character, availableStations: ['hand'] }
+    return { character: this.character, availableStations }
   }
 
   private handleCodexUiAction(tab: import('../ui/codex/types').CodexTabId): void {
