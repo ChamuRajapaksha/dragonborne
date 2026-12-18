@@ -17,13 +17,13 @@
 .db-quest-panel {
   display: flex;
   flex-direction: column;
-  width: min(480px, 100%);
+  width: min(500px, 100%);
   max-height: calc(100vh - 32px);
   padding: var(--db-space-5);
-  border: 1px solid var(--db-ink-soft);
+  border: 1px solid rgba(63, 47, 31, 0.72);
   border-radius: var(--db-radius-lg);
-  background: linear-gradient(160deg, var(--db-parchment-50), var(--db-parchment-200));
-  box-shadow: var(--db-shadow-panel);
+  background: linear-gradient(160deg, #fffaf0, #f3e4bf 58%, #e8d3a1);
+  box-shadow: 0 20px 50px rgba(20, 15, 9, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.72);
   color: var(--db-ink);
   overflow: hidden;
 }
@@ -68,14 +68,15 @@
 
 .db-quest-card {
   padding: var(--db-space-3);
-  border: 1px solid var(--db-border-soft);
+  border: 1px solid rgba(63, 47, 31, 0.28);
   border-radius: var(--db-radius-md);
-  background: rgba(255, 251, 240, 0.6);
+  background: rgba(255, 252, 244, 0.88);
+  box-shadow: 0 2px 6px rgba(60, 44, 24, 0.08);
 }
 
 .db-quest-card.completed,
 .db-quest-card.locked {
-  opacity: 0.62;
+  opacity: 0.72;
 }
 
 .db-quest-card-head {
@@ -100,18 +101,19 @@
 }
 
 .db-quest-status {
-  color: var(--db-teal-strong);
+  color: #165e57;
   font-size: var(--db-text-xs);
+  font-weight: 700;
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
 
 .db-quest-status.locked {
-  color: var(--db-ink-faint);
+  color: #6d573f;
 }
 
 .db-quest-status.ready {
-  color: var(--db-gold-strong);
+  color: #8a5a0d;
 }
 
 .db-quest-reqs,
