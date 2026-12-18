@@ -1,5 +1,5 @@
 /*
- * DragonBorne — field journal design tokens.
+ * DragonBorne - field journal design tokens.
  *
  * One source of truth for the warm-parchment / ink-brown / gold-and-teal look.
  * Every surface in src/ui/styles references these; no component hard-codes a
@@ -7,50 +7,50 @@
  */
 
 :root {
-  /* Surfaces — layered parchment, light to deep. */
-  --db-parchment-50: #f7eeda;
-  --db-parchment-100: #efe2c4;
-  --db-parchment-200: #e6d5b2;
-  --db-parchment-300: #d9c399;
-  --db-parchment-400: #c9ae7f;
-  --db-parchment-deep: #b6976a;
-  --db-parchment-shadow: rgba(74, 56, 32, 0.28);
+  /* Surfaces - layered parchment, light to deep. */
+  --db-parchment-50: #fff8e8;
+  --db-parchment-100: #f6e8c8;
+  --db-parchment-200: #ecd9ad;
+  --db-parchment-300: #ddc48f;
+  --db-parchment-400: #cba86e;
+  --db-parchment-deep: #b8915c;
+  --db-parchment-shadow: rgba(60, 42, 20, 0.32);
 
-  /* Ink — near-black brown for body, softer browns for secondary text. */
-  --db-ink: #2a2016;
-  --db-ink-soft: #493828;
-  --db-ink-muted: #6b573f;
-  --db-ink-faint: #907a5c;
-  --db-ink-inverse: #f7eeda;
+  /* Ink - near-black brown for body, softer browns for secondary text. */
+  --db-ink: #241a10;
+  --db-ink-soft: #3f2f1f;
+  --db-ink-muted: #5a4631;
+  --db-ink-faint: #78624a;
+  --db-ink-inverse: #fff8e8;
 
   /* Accents. Gold used as text must sit on ink or a darker chip to stay legible. */
-  --db-gold: #8a5c0f;
-  --db-gold-strong: #6d4608;
-  --db-gold-bright: #e0b357;
-  --db-gold-wash: rgba(224, 179, 87, 0.18);
-  --db-teal: #1f6f6a;
-  --db-teal-strong: #145149;
-  --db-teal-bright: #64c1b3;
-  --db-teal-wash: rgba(31, 111, 106, 0.14);
-  --db-rust: #9c3a2a;
-  --db-rust-strong: #762519;
-  --db-rust-bright: #e08a76;
-  --db-rust-wash: rgba(156, 58, 42, 0.12);
-  --db-ok: #2f7d48;
-  --db-ok-bright: #7fcb92;
+  --db-gold: #9a620d;
+  --db-gold-strong: #734606;
+  --db-gold-bright: #f0c86a;
+  --db-gold-wash: rgba(240, 200, 106, 0.22);
+  --db-teal: #1f7f78;
+  --db-teal-strong: #125a54;
+  --db-teal-bright: #7dd8ca;
+  --db-teal-wash: rgba(31, 127, 120, 0.16);
+  --db-rust: #b0422f;
+  --db-rust-strong: #7f271b;
+  --db-rust-bright: #f0a08e;
+  --db-rust-wash: rgba(176, 66, 47, 0.14);
+  --db-ok: #2f8a4f;
+  --db-ok-bright: #8fe0a4;
 
   /* Ink backing used for chips/buttons that need high contrast. */
   --db-chip-ink: #2a2016;
-  --db-chip-ink-text: #f7eeda;
+  --db-chip-ink-text: #fff8e8;
 
   /* Semantic aliases. */
   --db-bg: var(--db-parchment-100);
   --db-surface: var(--db-parchment-50);
   --db-surface-sunk: var(--db-parchment-200);
   --db-border: var(--db-ink-soft);
-  --db-border-soft: rgba(73, 56, 40, 0.32);
+  --db-border-soft: rgba(63, 47, 31, 0.42);
   --db-border-strong: var(--db-ink);
-  --db-focus: #b8841f;
+  --db-focus: #e0a12a;
   --db-text: var(--db-ink);
   --db-text-soft: var(--db-ink-muted);
   --db-text-faint: var(--db-ink-faint);
