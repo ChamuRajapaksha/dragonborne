@@ -128,7 +128,6 @@ import {
 const NEW_CHARACTER_AREA_ID = 'forest'
 const INTERACT_RANGE = 55
 const PORTAL_RANGE = 26
-const NPC_INTERACT_HINT = 'Press E'
 const IDLE_SAVE_SECONDS = 1.5
 const UNSAVED_POINT = Number.NaN
 const TORCH_FUEL_SAVE_INTERVAL_MS = 1000
@@ -208,7 +207,6 @@ export default class WorldScene extends Phaser.Scene {
   private reputationKey!: Phaser.Input.Keyboard.Key
   private characterKey!: Phaser.Input.Keyboard.Key
   private hotbarKeys: Phaser.Input.Keyboard.Key[] = []
-  private interactHint!: Phaser.GameObjects.Text
   private hudToggleKey: Phaser.Input.Keyboard.Key | null = null
   private hudSettingsKey: Phaser.Input.Keyboard.Key | null = null
   private escapeKey: Phaser.Input.Keyboard.Key | null = null
@@ -386,12 +384,6 @@ export default class WorldScene extends Phaser.Scene {
     this.chestMarkers = buildChests(this, area)
     this.stationMarkers = buildStations(this, area)
     this.waypoint = this.resolveWaypoint(area)
-
-    this.interactHint = this.add
-      .text(0, 0, NPC_INTERACT_HINT, { color: '#ffffff', backgroundColor: '#00000088', fontSize: '12px' })
-      .setOrigin(0.5)
-    this.interactHint.setVisible(false)
-    this.interactHint.setDepth(3)
 
     this.applyMovementProfile(resolveMovementProfile(resolveMovementContext(this.areaId, false)))
     this.torchFuelMs = loadTorchFuel()
@@ -1090,40 +1082,28 @@ export default class WorldScene extends Phaser.Scene {
     }
 
     if (portal) {
-      this.showInteractHint(`Press E \u2192 ${portal.toAreaName}`, portal.x, portal.y - 30)
       this.syncActionPrompt({ action: 'Travel to', target: portal.toAreaName })
     } else if (doorEntry) {
       if (currentRoom) {
-        this.showInteractHint(`Press E \u2192 Leave`, doorEntry.door.x * TILE_SIZE + TILE_SIZE / 2, doorEntry.door.y * TILE_SIZE + TILE_SIZE / 2 - 30)
         this.syncActionPrompt({ action: 'Leave', target: currentRoom.name })
       } else {
         const roomName = doorEntry.room.name.replace('The ', '')
-        this.showInteractHint(`Press E \u2192 Enter the ${roomName}`, doorEntry.door.x * TILE_SIZE + TILE_SIZE / 2, doorEntry.door.y * TILE_SIZE + TILE_SIZE / 2 - 30)
         this.syncActionPrompt({ action: 'Enter', target: roomName })
       }
     } else if (nearest) {
-      this.showInteractHint(NPC_INTERACT_HINT, nearest.x, nearest.y - 30)
       this.syncActionPrompt({ action: 'Talk to', target: nearestNpc?.name ?? nearest.npcId })
     } else if (nearestStation) {
-      this.showInteractHint(
-        `Press E \u2192 Use ${nearestStation.name.toLowerCase()}`,
-        nearestStation.x,
-        nearestStation.y - 30,
-      )
       this.syncActionPrompt({ action: 'Use', target: nearestStation.name.toLowerCase() })
     } else if (nearestItem) {
       const label =
         nearestItem.quantity > 1
           ? `${nearestItem.name} \u00d7 ${nearestItem.quantity}`
           : nearestItem.name
-      this.showInteractHint(`Press E \u2192 ${label}`, nearestItem.x, nearestItem.y - 30)
       this.syncActionPrompt({ action: 'Pick up', target: label })
     } else if (nearestChest) {
-      this.showInteractHint(`Press E \u2192 Open chest`, nearestChest.x, nearestChest.y - 30)
       this.syncActionPrompt({ action: 'Open', target: 'chest' })
     } else if (nearestTree) {
       const hasAxe = this.selectedHotbarItemId() === AXE_ITEM_ID
-      this.showInteractHint(hasAxe ? 'Press E \u2192 Chop tree' : 'Need an axe', nearestTree.x, nearestTree.y - 30)
       this.syncActionPrompt(
         hasAxe
           ? { action: 'Chop', target: 'tree' }
@@ -1131,7 +1111,6 @@ export default class WorldScene extends Phaser.Scene {
       )
     } else if (nearestStump) {
       const hasSapling = this.selectedHotbarItemId() === SAPLING_ITEM_ID
-      this.showInteractHint(hasSapling ? 'Press E \u2192 Plant sapling' : 'Need a sapling', nearestStump.x, nearestStump.y - 30)
       this.syncActionPrompt(
         hasSapling
           ? { action: 'Plant', target: 'sapling' }
@@ -1139,14 +1118,12 @@ export default class WorldScene extends Phaser.Scene {
       )
     } else if (nearestOre) {
       const hasPickaxe = this.selectedHotbarItemId() === PICKAXE_ITEM_ID
-      this.showInteractHint(hasPickaxe ? 'Press E \u2192 Mine ore' : 'Need a pickaxe', nearestOre.x, nearestOre.y - 30)
       this.syncActionPrompt(
         hasPickaxe
           ? { action: 'Mine', target: 'ore' }
           : { action: 'Mine', target: 'ore', requirement: 'Need a pickaxe', tone: 'warn' },
       )
     } else {
-      this.interactHint.setVisible(false)
       this.syncActionPrompt(null)
     }
 
@@ -1361,12 +1338,6 @@ export default class WorldScene extends Phaser.Scene {
       if (getInventory().selectedHotbarSlot === index) return
       updateInventory((current) => ({ ...current, selectedHotbarSlot: index }))
     })
-  }
-
-  private showInteractHint(text: string, x: number, y: number): void {
-    if (this.interactHint.text !== text) this.interactHint.setText(text)
-    this.interactHint.setPosition(x, y)
-    this.interactHint.setVisible(true)
   }
 
   private syncActionPrompt(input: ActionPromptInput | null): void {
