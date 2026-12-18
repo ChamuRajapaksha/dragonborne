@@ -1,4 +1,3 @@
-import './style.css'
 import './ui/styles/index.css'
 import Phaser from 'phaser'
 import BootScene from './scenes/BootScene'
