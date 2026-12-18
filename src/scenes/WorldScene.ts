@@ -1333,6 +1333,7 @@ export default class WorldScene extends Phaser.Scene {
 
   /** `1`–`9` select the matching hotbar slot; the store notifies the hotbar. */
   private selectHotbarSlotFromKeys(): void {
+    if (this.popupOpen || isCodexOpen()) return
     this.hotbarKeys.forEach((key, index) => {
       if (!Phaser.Input.Keyboard.JustDown(key)) return
       if (getInventory().selectedHotbarSlot === index) return
