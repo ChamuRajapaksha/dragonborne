@@ -105,29 +105,28 @@ the Vitest suite.
    reads "Need an axe", and if your pack is full the tree holds at one hit rather than losing
    the wood. Felled trees stay stumps across reloads.
 10. Take the wood to **Hollis the Trader** in the Emberhold market (south of the main road).
-    Press **E** to open the trade panel, which shows your gold and how many logs you carry.
-    **Sell 1**, **Sell 10**, or **Sell All** pays 4 gold per log, instantly. The panel also
-    has a **Buy** card: **Oak Saplings** cost 12 gold each (**Buy 1** / **Buy 10**, disabled
-    while you cannot afford them) — three logs ≈ twelve gold, so the loop is near-neutral
-    with no infinite-gold trick. Gold is shown on the HUD gold chip and persists in
-    `dragonborne.wallet`.
+    Press **E** to open the journal-styled trade ledger, which shows your gold and how many
+    logs you carry. **Sell 1**, **Sell 10**, or **Sell All** pays 4 gold per log, instantly.
+    The ledger also has a **Buy** tab: **Oak Saplings** cost 12 gold each (**×1** / **×10**,
+    disabled while you cannot afford them) — three logs ≈ twelve gold, so the loop is
+    near-neutral with no infinite-gold trick. Gold is shown on the HUD gold chip and persists
+    in `dragonborne.wallet`.
 11. **Replant:** select the sapling in the hotbar, stand next to a stump, and press **E**.
     One sapling is consumed, the trunk comes back, and the stump no longer reappears on
     reload — so the loop closes: chop → sell wood → buy a sapling → replant → chop again.
     The action prompt reads "Need a sapling" when the wrong item is selected or you carry none.
-12. **Brennan's smithy:** press **E** at Brennan in the Emberhold market to open his shop
-    panel. Eleven wares are listed, each priced in **gold AND materials** — iron-tier goods
-    cost gold + iron ore (from village chests and cave veins), while the Iron Sword and
-    Ember Staff cost gold + steel ingots. **Buy 1** is disabled until you can cover the
-    whole price; a failed purchase toasts exactly what you are short of (e.g. "Need 2 more
-    Steel Ingot").     Steel is deliberately scarce: village and cave chests, steel veins in
-    the Crystal Cave, **+2 Steel Ingot** on each of Brennan's three class-filtered
-    quests, and **Forge work** at the top of the panel. There, **Smelt** trades
+12. **Brennan's smithy:** press **E** at Brennan in the Emberhold market to open his
+    journal-styled shop ledger. Eleven wares are listed, each priced in **gold AND
+    materials** — iron-tier goods cost gold + iron ore (from village chests and cave veins),
+    while the Iron Sword and Ember Staff cost gold + steel ingots. **Buy** is disabled until
+    you can cover the whole price; a failed purchase toasts exactly what you are short of
+    (e.g. "Need 2 more Steel Ingot").     Steel is deliberately scarce: village and cave
+    chests, steel veins in the Crystal Cave, **+2 Steel Ingot** on each of Brennan's three
+    class-filtered quests, **Forge work** smelting, and **Forge crafting**. Smelting trades
     3 Iron Ore + 6 gold for 1 Steel Ingot from the data table in
-    `src/economy/smelting.ts`; the button stays disabled until ore, gold and pack room are
-    all there, and a failed batch never consumes your ore. **Ask about work** opens his
-    quest list on top of the shop; closing it returns you to the wares. Walk away and the
-    shop closes.
+    `src/economy/smelting.ts`; it stays disabled until ore, gold and pack room are all there,
+    and a failed batch never consumes your ore. **Ask about work** opens his quest list on
+    top of the shop; closing it returns you to the wares. Walk away and the shop closes.
 
 13. **The Crystal Cave:** buy Brennan's **Miner's Pickaxe** (25 gold + 3 Iron Ore — iron
     comes from village chests and cave veins, so you can afford one before you ever see a
@@ -164,14 +163,14 @@ the Vitest suite.
     `localStorage.removeItem('dragonborne.clock')`,
     `localStorage.removeItem('dragonborne.reputation')`,
     `localStorage.removeItem('dragonborne.progression')`,
-    `localStorage.removeItem('dragonborne.quests.completed')`, and
-    `localStorage.removeItem('dragonborne.quests.tracked')`, and
-    `localStorage.removeItem('dragonborne.escort')` reset your gear, gold, torch
-    fuel, clock/weather, faction standing, XP/level, quest progress, the pinned quest, and
-    any active escort. Creating a new character also resets XP, completed quests, the pin,
-    escort state, and seen onboarding tips automatically.
-    Clearing
-    all of them is a full restart.
+    `localStorage.removeItem('dragonborne.quests.completed')`,
+    `localStorage.removeItem('dragonborne.quests.tracked')`, `localStorage.removeItem('dragonborne.crafting')`,
+    and `localStorage.removeItem('dragonborne.escort')` reset your gear, gold, torch
+    fuel, clock/weather, faction standing, XP/level, quest progress, the pinned quest, craft
+    history, and any active escort. Creating a new character also resets XP, completed quests,
+    the pin, escort state, craft history, and seen onboarding tips automatically. To reset
+    only the UI, remove `dragonborne.hud`; it restores the default HUD layout without touching
+    any game save. Clearing all of them is a full restart.
 17. **Reputation loop:** press **F** for the **Standing** tab of the Field Journal: five cards
     start at Neutral, and the HUD standing chip reads `Neutral` until one faction pulls ahead.
     Complete *The Road to Emberhold* for **Emberhold +5** (a toast confirms the change), then
@@ -305,6 +304,48 @@ overlays opened with **E**. Transient toasts carry a tone and icon (gain, warnin
 craft), area/room changes show a short non-blocking banner, and the action prompt hides
 whenever a modal is open.
 
+## Shops and dialogue surfaces
+
+Press **E** at Hollis or Brennan to open a contextual shop overlay; shops are deliberately not
+Field Journal tabs. Both use the same journal chrome: a seller crest and greeting, wallet and
+standing chips, item cards in ledger rows, teal/rust cost-and-held chips, and an inline reason
+when a row is unaffordable. Both close on walk-away or **Esc**, and both pause movement,
+weather and torch burn while open.
+
+- **Hollis's trade ledger:** **Buy** and **Sell** tabs show live item counts; each row has
+  `×1` / `×10` buttons, with a disabled reason when you cannot cover the price or have nothing
+  to sell. Free Traders standing changes his gold prices.
+- **Brennan's smith ledger:** category chips (All, Weapons, Armour, Tools, Materials) filter
+  the wares; rows show gold plus material costs and how many of each material you hold. The
+  **Forge work** section smelts 3 Iron Ore + 6 gold → 1 Steel Ingot, and **Forge crafting**
+  builds iron and steel gear with the same all-or-nothing rule as the codex Crafting tab.
+  **Ask about work** layers his quest popup on top of the shop; closing the quests returns to
+  the wares. Deep Forge standing changes gold prices but never material costs.
+- **Other surfaces:** quest popups are single journal pages with requirement and reward chips,
+  the area intro is a chapter card with one **Continue** button, and the non-blocking field
+  note teaches controls in the bottom-left. Toasts sit in a polite live region and use a tone
+  icon; area banners and the keycapped **E** action prompt are likewise transient and never
+  steal focus.
+
+## Accessibility and UI reset
+
+- **Keyboard:** every interactive control is reachable with **Tab** / **Shift+Tab** and
+  activates with **Enter** or **Space**, including inventory cells that are not native
+  buttons. **Esc** closes only the topmost blocking overlay. The HUD stays non-modal: **H**
+  collapses it and **G** toggles settings. The codex, shops, quest popup, and intro card mark
+  themselves as labelled modal dialogs and trap focus while open; focus returns to the
+  previous element on close. Re-rendered panels restore focus to the same widget.
+- **Readability:** a visible gold focus ring follows keyboard focus, body text stays on
+  parchment with sufficient contrast, icons carry accessible labels, progress uses a labelled
+  progressbar, and toasts/banners/field notes announce through `aria-live="polite"`.
+- **Motion:** short fades and slides are removed under `prefers-reduced-motion: reduce`; state
+  changes still happen.
+- **Reset UI only:** `localStorage.removeItem('dragonborne.hud')` restores the default HUD
+  (expanded, normal spacing, default visible widgets). It does not touch character, progress,
+  inventory, wallet, standing, quests, clock, or any other game save. This is a presentation
+  reset only: there is no migration and no new localStorage key or schema for the Field
+  Journal.
+
 ## Factions and reputation
 
 - **Five factions:** Emberhold (the watch and the village law), Thornwood Wardens (the forest
@@ -319,7 +360,7 @@ whenever a modal is open.
   `src/factions/tiers.ts`.
 - **Quests:** a quest can award standing (`reputation`) and require standing
   (`requiresReputation`). Unmet standing reads as **Locked** in both the quest popup and the
-  Quest Journal, with a reason such as `The Deep Forge 20+ (4)`. The three follow-up lines —
+  codex Journal tab, with a reason such as `The Deep Forge 20+ (4)`. The three follow-up lines —
   **The Forge Oath**, **Wardens' Patrol**, and **The Archivist's Request** — require Friendly
   standing with their faction and pay +5 back plus steel, rope, or emberglass.
 - **Prices:** Free Traders standing changes Hollis's buy/sell prices; Deep Forge standing
@@ -364,9 +405,10 @@ whenever a modal is open.
   levels raise class stats, gear and faction standing unlock more work �?" plus the verb you
   need (talk with **E**, select the axe, mine with the pickaxe).
 - **Non-blocking:** the card never pauses movement, the clock, or the torch. It dismisses
-  itself after about 11 seconds; the **×** button closes it early. Opening any panel closes
-  it, and a second tip waits until the first is gone, so tips never stack. An area's intro
-  card still shows first; its tutorial note follows once you dismiss the intro.
+  itself after about 11 seconds; the **×** button closes it early. Opening a blocking
+  overlay closes it, and a second tip waits until the first is gone, so tips never stack.
+  An area's intro card still shows first; its tutorial note follows once you dismiss the
+  intro.
 - **Once per save:** seen tips live in the versioned `dragonborne.onboarding` key.
   Reloading, travelling through a portal, or restarting the scene does not repeat them.
   Creating a new character clears the key along with the other stores.
@@ -392,7 +434,8 @@ whenever a modal is open.
   Plains* (Odile; Warrior/Ranger/Rogue) are class-gated like other quests. Talk to the NPC,
   choose **Ask to follow**, then visit each named stop in order: the archive, the crossing,
   the ridge (or the village gate and the plains waystone). The HUD, quest popup, and journal
-  show the current stop with an `n/total` counter, and toasts announce arrivals.
+   show the current stop with an `n/total` counter, and toasts announce arrivals.
+
 - **Completion and travel:** **Complete (stub)** stays disabled until the final stop; it then
   pays the normal XP, item, and standing rewards and clears the escort. Only one NPC can be
   led at a time. Using a portal while the follower lags behind is refused with a readable
@@ -421,9 +464,10 @@ Pickaxe** and a portal on the Thornwood's main path opens **the Crystal Cave**, 
 third area full of iron ore and steel veins you swing out of the wall with **E** — each
 node depletes permanently into a walkable pocket that survives reloads. The cave is dark,
 and a carried Pitch Torch lights itself, burns down over about 90 seconds, and throws a
-wider light when selected in the hotbar. Press **J** for a class-aware **Quest Journal**
-that groups Available, Locked, and Completed work, and track one quest from it to keep a
-pinned `Tracked:` line on the HUD. The village's Cottage, Warehouse, Keep, and Hall
+wider light when selected in the hotbar. Press **J** for the class-aware Field Journal
+**Journal** tab, which groups Available, Locked, and Completed work; track one quest from it
+to keep its title and compass in the HUD objective card. The village's Cottage, Warehouse,
+Keep, and Hall
 are enterable rooms, each with a chest. The Thornwood
 is grown procedurally from the seed stored in your save: randomised groves across an
 interior guaranteed to loop end to end, ~35–45 choppable trunks on the grove edges,
@@ -434,16 +478,17 @@ seeded weather cycle (clear / overcast / rain / fog / storm) that persists in
 `dragonborne.clock`; weather is hidden indoors and underground. NPCs now keep posted
 hours, and **The Night Watch** appears at the Emberhold gate from 20:00–05:00 with a
 quest of its own. Completing quests now moves faction standing: reputation gates follow-up
-work, changes trader and smith gold prices, colours NPC greetings, and shows up in the `F`
-panel and HUD. Completing quests also awards XP: levels raise your class stats, the HUD and
-journal track progress, and a new character starts again at level 1. Player movement now eases in and out with
+work, changes trader and smith gold prices, colours NPC greetings, and shows up in the
+Field Journal **Standing** tab and the HUD status chip. Completing quests also awards XP:
+levels raise your class stats, the HUD, Character tab, and Journal tab track progress, and a
+new character starts again at level 1. Player movement now eases in and out with
 Shift sprint and per-context profiles, and a fourth area — **The Amber Plains** — is open by
 portal from the forest and village, where class-gated escort quests let you lead Maerwyn or
 Odile across its stops before completing the quest. Crafting is open too: press **C** for
-hand recipes anywhere, open the Emberhold workbench with **E** for tools and leather gear,
-and find forge recipes in Brennan's smith panel �?" planks feed sticks, sticks feed the
-early gear chain, and first-time crafts grant one-off XP while the HUD counts discovered
-recipes. All placeholder visuals.
+the Field Journal **Crafting** tab and hand recipes anywhere, open the Emberhold workbench
+with **E** for tools and leather gear, and find forge recipes in Brennan's smith ledger —
+planks feed sticks, sticks feed the early gear chain, and first-time crafts grant one-off XP
+while the HUD can count discovered recipes. All placeholder visuals.
 
 Design decisions, locked scope, and the step-by-step build plan are documented in
 [`docs/plan.md`](docs/plan.md). The plans that produced the current game — the 22-commit
@@ -518,10 +563,11 @@ mining / Crystal Cave plan, forge smelting, and the crafting-progression plan �
   `src/crafting/recipes.ts` cover planks/sticks, torches, workbench tools, leather gear, and
   forge iron/steel arms. `src/crafting/logic.ts` holds pure held-count/shortfall/room/batch
   helpers, `status.ts` decides locked/short/full/ready, and `perform.ts` makes inventory,
-  history and XP changes all-or-nothing. Press **C** anywhere, or **E** at the Emberhold
-  workbench; Brennan's smith panel carries the forge section. Craft counts and first-craft
-  XP live in the versioned `dragonborne.crafting` store. **Still out of scope:** placing
-  blocks, other stations, and any crafting of placeable objects.
+  history and XP changes all-or-nothing. Press **C** for the Field Journal **Crafting** tab,
+  or **E** at the Emberhold workbench; Brennan's smith ledger carries the forge section.
+  Craft counts and first-craft XP live in the versioned `dragonborne.crafting` store.
+  **Still out of scope:** placing blocks, other stations, and any crafting of placeable
+  objects.
 - Persistence is localStorage only: `dragonborne.character` for the character,
   `dragonborne.progress` for area, position, flags (including chop and mine flags), seeds,
   and the cave layout version, `dragonborne.inventory` for the inventory (versioned
@@ -596,9 +642,13 @@ authoring approach, art style, and any backend beyond localStorage.
 - `src/onboarding/` �?" trigger/tip model, pure matching and priority selection, the
   area/NPC/tree copy table, versioned seen-tip storage, and the subscribing store singleton;
   `src/onboardingHint.ts` renders the non-blocking first-time card
-- `src/creationScreen.ts`, `src/questPopup.ts`, `src/questJournal.ts`, `src/introCard.ts`,
-  `src/tradePanel.ts`, `src/smithPanel.ts` — DOM overlays for character creation, quests,
-  the quest journal, area intro text, trading, and the smithy
-- `src/hotbar.ts`, `src/inventoryPanel.ts`, `src/itemIcon.ts`, `src/itemTooltip.ts`,
-  `src/toast.ts` — DOM overlays for the hotbar, the pack panel, item glyphs, hover
-  tooltips, and transient messages
+- `src/ui/` — `creationScreen.ts`, `questPopup.ts`, `introCard.ts`, `tradePanel.ts`, and
+  `smithPanel.ts` share the Field Journal chrome, icons, keyboard hints, modal/focus helper,
+  action prompts, area banners, toasts, and the tabbed codex under `src/ui/codex/`
+- `src/ui/styles/` — the parchment style layers (base, tokens, chrome, HUD, codex, dialogue,
+  shops, creation), imported once through `index.css`
+- `src/hud/` + `src/hudPanel.ts` — compact HUD models, grouped settings, quick actions,
+  memoized DOM rendering, and the `dragonborne.hud` preference save
+- `src/hotbar.ts`, `src/hotbarModel.ts`, `src/itemIcon.ts`, `src/itemTooltip.ts`,
+  `src/toast.ts` — the bottom hotbar, item glyphs and labels, hover tooltips, and transient
+  messages
