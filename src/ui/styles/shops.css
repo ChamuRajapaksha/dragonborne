@@ -17,10 +17,10 @@
   width: min(600px, 100%);
   max-height: calc(100vh - 32px);
   overflow: hidden;
-  border: 1px solid var(--db-ink-soft);
+  border: 1px solid rgba(63, 47, 31, 0.72);
   border-radius: var(--db-radius-lg);
-  background: linear-gradient(160deg, var(--db-parchment-50), var(--db-parchment-100) 58%, var(--db-parchment-200));
-  box-shadow: var(--db-shadow-panel);
+  background: linear-gradient(160deg, #fffaf0, #f6e8c8 58%, #ecd9ad);
+  box-shadow: 0 20px 50px rgba(20, 15, 9, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.72);
   color: var(--db-ink);
 }
 
@@ -110,13 +110,14 @@
 }
 
 .db-shop-tab {
-  padding: 5px 14px;
-  border: 1px solid var(--db-border-soft);
+  padding: 6px 14px;
+  border: 1px solid rgba(63, 47, 31, 0.35);
   border-radius: var(--db-radius-pill);
-  background: var(--db-parchment-50);
-  color: var(--db-ink-muted);
+  background: rgba(255, 250, 236, 0.9);
+  color: #5a4631;
   font-family: var(--db-font-serif);
   font-size: var(--db-text-xs);
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
@@ -124,13 +125,14 @@
 
 .db-shop-tab:hover {
   color: var(--db-ink);
+  border-color: rgba(31, 127, 120, 0.55);
 }
 
 .db-shop-tab.is-active,
 .db-shop-tab[aria-selected='true'] {
-  border-color: var(--db-teal-strong);
-  background: var(--db-teal);
-  color: var(--db-ink-inverse);
+  border-color: #0f4d48;
+  background: linear-gradient(180deg, #2a8a82, #1f7f78);
+  color: #fffaf0;
 }
 
 .db-shop-forge {
@@ -178,16 +180,21 @@
   grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   gap: var(--db-space-1) var(--db-space-3);
   align-items: center;
-  padding: var(--db-space-2) var(--db-space-1);
-  border-bottom: 1px solid var(--db-border-soft);
+  padding: 10px var(--db-space-2);
+  border-bottom: 1px solid rgba(63, 47, 31, 0.2);
+  border-radius: 6px;
 }
 
 .db-shop-row:last-child {
   border-bottom: 0;
 }
 
+.db-shop-row:hover {
+  background: rgba(255, 250, 236, 0.72);
+}
+
 .db-shop-row.is-disabled {
-  background: var(--db-rust-wash);
+  background: rgba(176, 66, 47, 0.1);
 }
 
 .db-shop-row-icon {
