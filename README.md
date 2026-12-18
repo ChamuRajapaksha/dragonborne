@@ -38,11 +38,13 @@ the Vitest suite.
     when you let go. Open panels stop you cleanly with no leftover drift. The Crystal Cave
     uses a slightly slower profile; leading an NPC switches to a gentler escort profile and
     a softer camera follow.
-3. The HUD shows the current area plus a waypoint line (`Emberhold: east, 42 tiles`); walk
-   east along the dirt track toward the purple portal.
+3. The HUD world strip shows the current area, clock, and weather, and the objective card
+   carries the waypoint (`Emberhold: east, 42 tiles`); walk east along the dirt track toward
+   the purple portal.
 4. Step onto the portal and press **E** to travel to **Emberhold** — you arrive at the west
-   gate. The waypoint line disappears here, because you have arrived.
-5. Walk up to a gold NPC marker — a "Press E" hint appears — and press **E**. Maerwyn the
+   gate. The waypoint disappears here, because you have arrived.
+5. Walk up to a gold NPC marker — a keycapped **E** action prompt appears above the hotbar —
+   and press **E**. Maerwyn the
    Archivist and Odile the Host each greet you and offer their own quests, filtered to
    **your class**. Brennan the Smith opens his smithy instead (see the smithy step below) —
    his quests live behind its **Ask about work** button. A Warrior sees different work from
@@ -54,20 +56,20 @@ the Vitest suite.
    fit, the button stays disabled with `Need room for ...`, and no completion, XP, standing
    or item is spent. Enough XP raises your level, which grants class-specific stat gains and
    announces itself with a level-up toast. Quests with unmet stat requirements are listed
-   but locked — bonuses from equipped gear **and your level** count toward them. Press **J** at any time to open the **Quest Journal**: every quest
+   but locked — bonuses from equipped gear **and your level** count toward them. Press **J** at any time to open the **Field Journal** on its **Journal** tab: every quest
    your class can see, grouped into **Available**, **Locked**, and **Completed**, each
-   showing who offers it and any unmet stat requirements. Press **J** again or **Close**
-   to dismiss it; movement and torch burn pause while it is open. Click **Track** on any
-   non-completed quest to pin it: the HUD keeps one `Tracked:` line (marked `(locked)`
-   while stats are short), and the pin persists in `dragonborne.quests.tracked`. A compass
-   row points to the quest giver — `Maerwyn: north, 21 tiles` in the same area (using a
-   walking follower's live position), or `Sella → The Amber Plains: east, 8 tiles` toward
-   the next portal when the giver is elsewhere. Click **Untrack** or finish the quest to
-   clear both lines.
+   showing who offers it and any unmet stat requirements. Press **J** again, **Esc**, or
+   **Close** to dismiss it; movement and torch burn pause while it is open. Click **Track** on any
+   non-completed quest to pin it: the HUD objective card shows the title, detail (marked
+   `(locked)` while stats are short), and compass line, and the pin persists in
+   `dragonborne.quests.tracked`. The compass reads `Maerwyn: north, 21 tiles` in the same
+   area (using a walking follower's live position), or `Sella → The Amber Plains: east, 8
+   tiles` toward the next portal when the giver is elsewhere. Click **Untrack** or finish
+   the quest to clear the card.
 7. Your **hotbar** runs along the bottom of the screen; press **1**–**9** to select a slot
-   and the HUD names the selected item. Press **I** to open the pack. The pack panel is the
-   movement surface — it holds the same 9-slot hotbar row plus the 27 pack slots, and gear
-   slots on the side:
+   when no menu is open and the HUD names the selected item. Press **I** to open the
+   **Field Journal** on its **Pack** tab. The Pack tab is the movement surface — it holds
+   the same 9-slot hotbar row plus the 27 pack slots, an inspector, and gear slots:
    - **Left click** a stack to pick it up whole; left click again to drop it. Dropping onto
      the same item tops the stack up to its limit, dropping onto a different item swaps the
      two, and anything that will not fit stays in your hand.
@@ -77,12 +79,13 @@ the Vitest suite.
      slot, or drag a piece of gear onto a slot to equip it and drag it back out again.
    - **Click a gear slot** to equip the item you are carrying (if it belongs there) or, with
      an empty hand, to take the worn item off.
-   - The stack in hand follows the pointer. Closing the panel (**I** or **Close**) returns it
-     to your pack, hotbar, or its own empty gear slot — and a reload parks it in the pack, so
-     an item is never lost.
-   - **Hover any filled slot** (pack, panel hotbar row, gear slot, or the bottom hotbar) to
+   - The stack in hand follows the pointer. Closing the codex (**I** again, **Esc**,
+     **Close**, or switching tabs) returns it to your pack, hotbar, or its own empty gear
+     slot — and a reload parks it in the pack, so an item is never lost.
+   - **Hover any filled slot** (pack, tab hotbar row, gear slot, or the bottom hotbar) to
      see its tooltip: name, category and equip slot, the flavour description, its stat
-     bonuses, and the stack size. Empty slots show nothing.
+     bonuses, and the stack size. Hover or select a slot inside the Pack tab to pin the same
+     details in its journal inspector. Empty slots show nothing.
 8. Supplies live in **chests**, not loose on the ground. Stand next to a chest and press
    **E** to take everything inside at once (each item toasts as it arrives); a one-time flag
    remembers opened chests across reloads. If your pack cannot hold the whole haul the chest
@@ -98,20 +101,20 @@ the Vitest suite.
    with tall-grass fringes hugging them. The **Woodcutter's Axe** sits in the logging-camp
    chest east of the fire ring; open it, then select the axe in the hotbar (**1**–**9**).
    Stand next to a trunk and press **E** three times: the trunk falls to a stump and drops
-   wood logs into your pack (hotbar first). Without the axe selected the hint reads "Need
-   an axe", and if your pack is full the tree holds at one hit rather than losing the wood.
-   Felled trees stay stumps across reloads.
+   wood logs into your pack (hotbar first). Without the axe selected the action prompt
+   reads "Need an axe", and if your pack is full the tree holds at one hit rather than losing
+   the wood. Felled trees stay stumps across reloads.
 10. Take the wood to **Hollis the Trader** in the Emberhold market (south of the main road).
     Press **E** to open the trade panel, which shows your gold and how many logs you carry.
     **Sell 1**, **Sell 10**, or **Sell All** pays 4 gold per log, instantly. The panel also
     has a **Buy** card: **Oak Saplings** cost 12 gold each (**Buy 1** / **Buy 10**, disabled
     while you cannot afford them) — three logs ≈ twelve gold, so the loop is near-neutral
-    with no infinite-gold trick. Gold is shown on a HUD line and persists in
+    with no infinite-gold trick. Gold is shown on the HUD gold chip and persists in
     `dragonborne.wallet`.
 11. **Replant:** select the sapling in the hotbar, stand next to a stump, and press **E**.
     One sapling is consumed, the trunk comes back, and the stump no longer reappears on
     reload — so the loop closes: chop → sell wood → buy a sapling → replant → chop again.
-    The hint reads "Need a sapling" when the wrong item is selected or you carry none.
+    The action prompt reads "Need a sapling" when the wrong item is selected or you carry none.
 12. **Brennan's smithy:** press **E** at Brennan in the Emberhold market to open his shop
     panel. Eleven wares are listed, each priced in **gold AND materials** — iron-tier goods
     cost gold + iron ore (from village chests and cave veins), while the Iron Sword and
@@ -135,15 +138,15 @@ the Vitest suite.
     next to one and press **E**: iron takes three swings for **+2 Iron Ore**, steel takes
     four for **+1 Steel Ingot** (a toast counts the swings down; the final swing is refused
     while your pack cannot hold the whole yield, so ore is never lost). Without the pickaxe
-    selected the hint reads "Need a pickaxe". Mined nodes become walkable pockets
+    selected the action prompt reads "Need a pickaxe". Mined nodes become walkable pockets
     **permanently** — they survive reloads and never grow back, and the vein's
     swings-hits-yield balance is plain data in `src/world/ore.ts`.
 14. **Light in the dark:** a **Pitch Torch** carried anywhere in the pack or hotbar lights
     itself while you are in the cave and burns for about **90 seconds**. The darkness is
     near-total outside your light. It keeps burning while you move or mine; opening the
-    pack, a shop, or the intro card pauses the burn. Select the torch in the hotbar for a
+    codex, a shop, or the intro card pauses the burn. Select the torch in the hotbar for a
     wider radius. The
-    HUD shows `Torch: 1:12` while one is burning, and `Torch: none` once you have none.
+    HUD status chips show `Torch 1:12` while one is burning, and `Torch none` once you have none.
     When the fuel runs out the spent torch is consumed; another torch in the pack relights
     automatically, and a fresh pickup lights from full. A warning toasts at about ten
     seconds left. Fuel persists in `dragonborne.torch`, so leaving and re-entering the cave
@@ -169,15 +172,16 @@ the Vitest suite.
     escort state, and seen onboarding tips automatically.
     Clearing
     all of them is a full restart.
-17. **Reputation loop:** press **F** for the Reputation panel: five cards start at Neutral,
-    and the HUD reads `Standing: Neutral` until one faction pulls ahead. Complete *The Road
-    to Emberhold* for **Emberhold +5** (a toast confirms the change), then check the panel and
-    the HUD again. Standing changes Hollis's and Brennan's **gold** prices — friendly buys
-    cheaper and sells better, hostile is the reverse, and smith materials never move. The
-    three follow-up quests (*The Forge Oath* from Brennan, *Wardens' Patrol* from the Stranger,
-    *The Archivist's Request* from Maerwyn) read as **Locked** until their faction reaches
-    Friendly (20); the popup, journal, and NPC greetings reflect the change. Standing survives
-    reloads and portals under `dragonborne.reputation`; a new character starts Neutral again.
+17. **Reputation loop:** press **F** for the **Standing** tab of the Field Journal: five cards
+    start at Neutral, and the HUD standing chip reads `Neutral` until one faction pulls ahead.
+    Complete *The Road to Emberhold* for **Emberhold +5** (a toast confirms the change), then
+    check the tab and the HUD again. Standing changes Hollis's and Brennan's **gold** prices —
+    friendly buys cheaper and sells better, hostile is the reverse, and smith materials never
+    move. The three follow-up quests (*The Forge Oath* from Brennan, *Wardens' Patrol* from the
+    Stranger, *The Archivist's Request* from Maerwyn) read as **Locked** until their faction
+    reaches Friendly (20); the popup, codex Journal, and NPC greetings reflect the change.
+    Standing survives reloads and portals under `dragonborne.reputation`; a new character
+    starts Neutral again.
 18. **Escort walkthrough:** create a Mage, Cleric, or Bard and wait until Maerwyn is on duty
     (09:00–17:00), or a Warrior, Ranger, or Rogue for Odile (16:00–02:00). Press **E** at her
     in Emberhold and choose **Ask to follow** on *Escort the Archivist* or *Road to the Plains*.
@@ -196,17 +200,20 @@ the Vitest suite.
     snags on scenery, walk back around it and let her catch up. Sella at the plains crossroads
     offers *The Plains Waystone* to every class.
 
-19. **Crafting:** press **C** anywhere for **hand crafting** �?" 1 Wood Log makes 4 Oak Planks,
+19. **Crafting:** press **C** anywhere to open the Field Journal on its **Crafting** tab for
+    **hand crafting** �?" 1 Wood Log makes 4 Oak Planks,
     2 Oak Planks make 4 Wooden Sticks, and the chain continues into a torch, tools, leather gear and
-    early weapons. Each row lists its cost (green owned, red short), how many of that recipe
-    you have crafted, and its first-craft XP; **Craft** makes one and **All** makes the
-    largest batch that fits. A batch is all-or-nothing: insufficient materials, a locked
-    recipe or a full pack leaves everything untouched and the reason is shown on the row.
-    Walk east along Emberhold's main road to the **workbench** and press **E** to open the
-    same panel with the workbench recipes unlocked. Brennan's smithy adds a **Forge
-    crafting** section for iron and steel gear; it uses the forge he is standing at. The HUD
-    tracks `Crafted: n/15` (or `Crafted: none`), first-craft XP feeds the normal level curve, and craft
-    counts persist in the versioned `dragonborne.crafting` store (a new character clears it).
+    early weapons. Rows are grouped into Materials, Tools, Weapons, and Armour, and show
+    cost chips (teal owned, rust short), how many of that recipe you have crafted, and its
+    first-craft XP; **Craft** makes one and **All** makes the largest batch that fits. A batch
+    is all-or-nothing: insufficient materials, a locked station, or a full pack leaves
+    everything untouched and the reason is shown on the row. Walk east along Emberhold's main
+    road to the **workbench** and press **E** to open the same tab with workbench recipes
+    available; away from a workbench those rows stay visible with a `Requires a workbench`
+    reason. Brennan's smithy adds a **Forge crafting** section for iron and steel gear; it
+    uses the forge he is standing at. The HUD can show a craft-count chip (`Crafted n/15`),
+    first-craft XP feeds the normal level curve, and craft counts persist in the versioned
+    `dragonborne.crafting` store (a new character clears it).
 
     | Recipe | Station | Cost | Output | First-craft XP |
     | --- | --- | --- | --- | --- |
@@ -229,12 +236,13 @@ the Vitest suite.
 ## Day/night, weather, and NPC schedules
 
 - **The clock:** one real second is one game minute, so a full day takes 24 real
-  minutes. A new character starts on **Day 1, 08:00**. The HUD adds two lines under
-  the area name: `Day 2 · 21:14 · night` and `Weather: rain`. Phases are `dawn`
+  minutes. A new character starts on **Day 1, 08:00**. The HUD world strip shows
+  `Day 2 · 21:14 · night` and `Weather: rain` beside the area name. Phases are `dawn`
   (05:00–06:59), `day` (07:00–17:59), `dusk` (18:00–20:59), and `night` (21:00–04:59).
-- **Time pauses whenever a panel is open** — the inventory, trade panel, smithy,
-  quest journal, quest popup, or intro card — and resumes when it closes. Torch
-  burn stays independent of the clock.
+- **Time pauses whenever a blocking overlay is open** — the Field Journal (any
+  tab), trade panel, smithy, quest popup, or intro card — and resumes when it
+  closes. The non-blocking onboarding hint never pauses play. Torch burn follows
+  the same pause rule.
 - **Ambient light:** the screen tints smoothly through the day and is visibly dark
   at night but never unplayable. The HUD sits above the tint, so it is never tinted.
   The Crystal Cave keeps its own darkness and shows no day/night tint.
@@ -255,16 +263,47 @@ the Vitest suite.
   key, `dragonborne.clock`, separate from world progress. Creating a new character
   resets it to Day 1, 08:00, clear.
 
-## HUD
+## HUD and Field Journal
 
-The top-right status HUD is a DOM overlay (`src/hudPanel.ts`) backed by a pure model
-in `src/hud/`. It shows character identity, an XP bar, and configurable rows for level,
-gold, area, waypoint, clock, weather, selected item, standing, tracked quest, compass,
-escort, torch, crafted recipes, and core stats.
+The HUD is a compact, non-modal journal status card in the top-right, rendered by
+`src/hudPanel.ts` from the pure models in `src/hud/`. It keeps only what is useful at a
+glance: identity and XP, a world strip (area, clock, weather), one tracked-objective card
+with its compass, contextual status chips (standing, escort, torch, craft count), five icon
+quick actions, and the selected-hotbar label. The bottom hotbar stays at the bottom of the
+screen, with a keycapped action prompt just above it when an interactable is in reach.
 
-- **H**: collapse/expand the HUD panel
-- **G**: open HUD settings (toggle visible rows, compact mode)
-- Preferences persist in `localStorage` under `dragonborne.hud`.
+- **H**: collapse/expand the HUD. Collapsed, it becomes a small crest button.
+- **G**: toggle the HUD settings tray. Settings are grouped into **Player**, **World**,
+  **Objective**, and **Status**; they toggle individual widgets and compact mode. Compact
+  mode keeps icons, values, and the objective title but hides detail lines.
+- **Esc**: closes the HUD settings tray (blocking overlays own their own Escape handling).
+- Preferences persist in `localStorage` under `dragonborne.hud` (version 1, same widget IDs).
+- The HUD re-renders only when its snapshot or preferences change, so it does not flicker while
+  you move.
+
+One **Field Journal** replaces the old separate pack, crafting, journal, and reputation
+panels. Open it with a shortcut; pressing the same shortcut while that tab is active closes
+it, and pressing a different shortcut switches tabs without rebuilding the book.
+
+| Key | Tab | Contents |
+| --- | --- | --- |
+| **P** | Character | Name, class, level/XP, effective stats, equipment |
+| **I** | Pack | Hotbar, pack grid, gear slots, item inspector |
+| **C** | Crafting | Hand and workbench recipes; forge stays at the smith |
+| **J** | Journal | Available, Locked, and Completed quests; track/untrack |
+| **F** | Standing | Faction tiers, standing values, and price effects |
+
+Inside the journal, use native **Tab** / **Shift+Tab** to move between controls. Do not use
+arrow keys or **1**–**5** to switch tabs: the game reserves them for movement and hotbar
+selection, and hotbar digits are ignored while a modal is open. **Esc** closes the topmost
+overlay and returns focus to where it was; the shared modal helper traps Tab focus and
+supports Enter/Space on focused controls. Switching tabs or closing the journal safely parks
+any item you are carrying in the Pack tab.
+
+The HUD quick actions open the same tabs; trade and smith shops remain separate contextual
+overlays opened with **E**. Transient toasts carry a tone and icon (gain, warning, level-up,
+craft), area/room changes show a short non-blocking banner, and the action prompt hides
+whenever a modal is open.
 
 ## Factions and reputation
 
@@ -287,10 +326,10 @@ escort, torch, crafted recipes, and core stats.
   changes Brennan's **gold** prices. Friendly tiers buy cheaper and sell better, hostile tiers
   are worse, and neutral changes nothing. Smith materials are never discounted. Buys use
   `max(1, round(base × buy))` and sells use `max(0, round(base × sell))`.
-- **UI:** press **F** for the Reputation panel — five cards with value, tier, bar, description,
-  and a price note for the two shop factions. The HUD adds a `Standing:` line for your top
-  faction, quest completion toasts each standing change, and both shop headers show the
-  relevant faction's tier and price note.
+- **UI:** press **F** for the Field Journal's **Standing** tab — five cards with tier,
+  standing value/bar, description, and current price effect. The HUD status chips show your
+  top faction's tier, quest completion toasts each standing change, and both shop headers
+  show the relevant faction's tier and price note.
 - **NPCs:** the smith, trader, archivist, and watch have tier-specific greetings; the Stranger
   and the Host are tagged with factions too. NPCs without a line for the current tier fall back
   to their base greeting.
@@ -309,9 +348,10 @@ escort, torch, crafted recipes, and core stats.
 - **Level gains:** each class declares `statGains` per level in `src/character/classes.ts`.
   Level 1 grants nothing; every level above it adds that class's gains to base stats before
   equipment bonuses are applied (e.g. a level 3 Warrior gets +4 strength, +2 agility).
-- **UI:** the HUD shows `Lv N · x/y XP`, the quest popup and journal show each quest's XP
-  reward, the journal shows your current level/progress, and toasts report XP and level ups.
-  Stat-gated quests read level gains as part of your effective stats.
+- **UI:** the HUD identity card shows `Lv N · x/y XP` over an XP bar, the quest popup and
+  codex Journal show each quest's XP reward, the codex Character tab shows current
+  level/progress and effective stats, and toasts report XP and level ups. Stat-gated quests
+  read level gains as part of your effective stats.
 - **Persistence:** XP lives in its own versioned `dragonborne.progression` save. Reloads and
   portals keep it; creating a new character resets it along with completed quests and the
   pinned quest so every reward can be earned again.
