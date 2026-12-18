@@ -56,7 +56,7 @@
   font-size: var(--db-text-xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--db-ink-muted);
+  color: #6a4d22;
 }
 
 .db-title {
@@ -115,41 +115,43 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  color: var(--db-ink-muted);
+  color: #5a4631;
   font-family: var(--db-font-serif);
   font-size: var(--db-text-sm);
   letter-spacing: 0.04em;
   white-space: nowrap;
   cursor: pointer;
   transition: color var(--db-duration-fast) var(--db-ease),
-    border-color var(--db-duration-fast) var(--db-ease);
+    border-color var(--db-duration-fast) var(--db-ease),
+    background var(--db-duration-fast) var(--db-ease);
 }
 
 .db-tab:hover {
   color: var(--db-ink);
+  background: rgba(255, 250, 236, 0.6);
 }
 
 .db-tab.is-active,
 .db-tab[aria-selected='true'] {
   color: var(--db-ink);
-  border-bottom-color: var(--db-gold);
-  background: linear-gradient(180deg, transparent, var(--db-gold-wash));
+  border-bottom-color: #b87412;
+  background: linear-gradient(180deg, rgba(240, 200, 106, 0.08), rgba(240, 200, 106, 0.24));
 }
 
 .db-tab-icon {
   display: inline-flex;
-  color: var(--db-ink-muted);
+  color: #6a543c;
 }
 
 .db-tab.is-active .db-tab-icon,
 .db-tab[aria-selected='true'] .db-tab-icon {
-  color: var(--db-gold);
+  color: #8a5a0d;
 }
 
 .db-tab-shortcut {
   font-family: var(--db-font-mono);
   font-size: var(--db-text-xs);
-  color: var(--db-ink-faint);
+  color: #7a644c;
 }
 
 /* --- Buttons -------------------------------------------------------------- */
@@ -160,9 +162,9 @@
   justify-content: center;
   gap: var(--db-space-2);
   padding: 7px 14px;
-  border: 1px solid var(--db-ink-soft);
+  border: 1px solid rgba(63, 47, 31, 0.62);
   border-radius: var(--db-radius-md);
-  background: var(--db-parchment-50);
+  background: rgba(255, 250, 236, 0.94);
   color: var(--db-ink);
   font-family: var(--db-font-sans);
   font-size: var(--db-text-sm);
@@ -170,11 +172,13 @@
   line-height: 1.2;
   cursor: pointer;
   transition: background var(--db-duration-fast) var(--db-ease),
-    transform var(--db-duration-fast) var(--db-ease);
+    transform var(--db-duration-fast) var(--db-ease),
+    border-color var(--db-duration-fast) var(--db-ease);
 }
 
 .db-button:hover {
-  background: var(--db-parchment-200);
+  background: #fffaf0;
+  border-color: rgba(31, 127, 120, 0.55);
 }
 
 .db-button:active {
@@ -188,40 +192,40 @@
 }
 
 .db-button--primary {
-  border-color: var(--db-teal-strong);
-  background: var(--db-teal);
-  color: var(--db-ink-inverse);
+  border-color: #0f4d48;
+  background: linear-gradient(180deg, #2a8a82, #1f7f78);
+  color: #fffaf0;
 }
 
 .db-button--primary:hover {
-  background: var(--db-teal-strong);
+  background: linear-gradient(180deg, #1f7f78, #176962);
 }
 
 .db-button--gold {
-  border-color: var(--db-gold-strong);
-  background: var(--db-gold);
-  color: var(--db-ink-inverse);
+  border-color: #6a4106;
+  background: linear-gradient(180deg, #b06f13, #9a620d);
+  color: #fff8e8;
 }
 
 .db-button--gold:hover {
-  background: var(--db-gold-strong);
+  background: linear-gradient(180deg, #9a620d, #7f5008);
 }
 
 .db-button--quiet {
   border-color: transparent;
   background: transparent;
-  color: var(--db-ink-muted);
+  color: #5a4631;
 }
 
 .db-button--quiet:hover {
-  background: var(--db-parchment-200);
+  background: rgba(255, 250, 236, 0.9);
   color: var(--db-ink);
 }
 
 .db-button--danger {
-  border-color: var(--db-rust-strong);
-  background: var(--db-rust);
-  color: var(--db-ink-inverse);
+  border-color: #6f2218;
+  background: linear-gradient(180deg, #c04a36, #b0422f);
+  color: #fff7f4;
 }
 
 .db-button--icon {
