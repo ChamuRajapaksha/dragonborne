@@ -36,10 +36,7 @@ import { claimTip } from '../onboarding'
 import type { OnboardingTrigger } from '../onboarding'
 import { closeOnboardingHint, isOnboardingHintOpen, showOnboardingHint } from '../onboardingHint'
 import { showQuestPopup, closeQuestPopup, isQuestPopupOpen } from '../questPopup'
-import { closeQuestJournal } from '../questJournal'
-import { closeReputationPanel } from '../reputationPanel'
 import { openCodex, closeCodex, isCodexOpen, activeCodexTab } from '../ui/codex'
-import { closeCraftingPanel } from '../craftingPanel'
 import {
   CRAFT_RECIPES,
   discoveredRecipeCount,
@@ -445,9 +442,6 @@ export default class WorldScene extends Phaser.Scene {
       this.unsubscribeUiActions?.()
       this.unsubscribeUiActions = null
       closeOnboardingHint()
-      closeQuestJournal()
-      closeReputationPanel()
-      closeCraftingPanel()
       closeCodex()
       destroyHudPanel()
       destroyHotbar()
