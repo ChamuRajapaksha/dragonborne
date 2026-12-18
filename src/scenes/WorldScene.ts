@@ -1384,6 +1384,7 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   private usePortal(portal: AreaPortalMarker): void {
+    closeCodex()
     const escort = this.activeEscort
     if (escort) {
       const definition = getEscortDefinition(escort.escortId)
