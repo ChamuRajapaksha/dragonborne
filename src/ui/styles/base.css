@@ -18,7 +18,7 @@ body {
   padding: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--db-void, #1d1d28);
+  background: var(--db-void, #2a2a24);
   color: var(--db-ink, #2a2016);
   font-family: var(--db-font-sans, system-ui, -apple-system, 'Segoe UI', sans-serif);
   font-size: 14px;
