@@ -24,14 +24,14 @@
 
 :is(.db-folio, #creation-form) {
   position: relative;
-  width: min(620px, 100%);
+  width: min(640px, 100%);
   max-height: calc(100vh - 32px);
   overflow-y: auto;
   padding: var(--db-space-6);
-  border: 1px solid var(--db-ink-soft);
+  border: 1px solid rgba(63, 47, 31, 0.72);
   border-radius: var(--db-radius-lg);
-  background: linear-gradient(160deg, var(--db-parchment-50), var(--db-parchment-100) 58%, var(--db-parchment-200));
-  box-shadow: 0 24px 60px rgba(10, 7, 3, 0.6), inset 0 1px 0 rgba(255, 251, 240, 0.6);
+  background: linear-gradient(160deg, #fffaf0, #f6e8c8 58%, #ecd9ad);
+  box-shadow: 0 24px 60px rgba(10, 7, 3, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.75);
   color: var(--db-ink);
   font-family: var(--db-font-sans);
 }
@@ -75,8 +75,9 @@
 :is(.db-folio, #creation-form) label {
   display: block;
   margin-bottom: var(--db-space-3);
-  color: var(--db-ink-muted);
-  font-size: var(--db-text-xs);
+  color: #4a3828;
+  font-size: 0.74rem;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -85,20 +86,24 @@
   display: block;
   width: 100%;
   margin-top: var(--db-space-1);
-  padding: 9px 11px;
-  border: 1px solid var(--db-ink-soft);
+  padding: 10px 12px;
+  border: 1px solid rgba(63, 47, 31, 0.72);
   border-radius: var(--db-radius-md);
-  background: var(--db-parchment-50);
+  background: #fffdf7;
   color: var(--db-ink);
   font-family: var(--db-font-serif);
-  font-size: var(--db-text-lg);
+  font-size: 1.15rem;
   letter-spacing: 0;
   text-transform: none;
-  box-shadow: var(--db-shadow-inset);
+  box-shadow: inset 0 1px 3px rgba(74, 56, 32, 0.12);
+}
+
+:is(.db-folio, #creation-form) input[type='text']:hover {
+  border-color: rgba(31, 127, 120, 0.7);
 }
 
 :is(.db-folio, #creation-form) input[type='text']::placeholder {
-  color: var(--db-ink-faint);
+  color: #8a755d;
   font-style: italic;
 }
 
@@ -137,28 +142,30 @@
   gap: var(--db-space-2);
   margin: 0;
   padding: var(--db-space-3);
-  border: 1px solid var(--db-border-soft);
+  border: 1px solid rgba(63, 47, 31, 0.35);
   border-radius: var(--db-radius-md);
-  background: var(--db-parchment-50);
+  background: rgba(255, 251, 240, 0.92);
   color: var(--db-ink-soft);
   font-size: var(--db-text-sm);
   letter-spacing: 0;
   text-transform: none;
   cursor: pointer;
   transition: border-color var(--db-duration-fast) var(--db-ease),
-    background var(--db-duration-fast) var(--db-ease);
+    background var(--db-duration-fast) var(--db-ease),
+    transform var(--db-duration-fast) var(--db-ease);
 }
 
 :is(.db-class-card, .class-option):hover {
-  border-color: var(--db-ink-soft);
-  background: var(--db-parchment-100);
+  border-color: rgba(31, 127, 120, 0.55);
+  background: #fffaf0;
+  transform: translateY(-1px);
 }
 
 :is(.db-class-card, .class-option):has(input:checked),
 :is(.db-class-card, .class-option).is-selected {
-  border-color: var(--db-teal-strong);
-  background: var(--db-teal-wash);
-  box-shadow: inset 0 0 0 1px var(--db-teal);
+  border-color: #1a6d66;
+  background: linear-gradient(160deg, rgba(31, 127, 120, 0.16), rgba(255, 251, 240, 0.98));
+  box-shadow: inset 0 0 0 1px rgba(31, 127, 120, 0.5), 0 6px 14px rgba(31, 127, 120, 0.1);
 }
 
 :is(.db-class-card, .class-option) input[type='radio'] {
@@ -243,18 +250,20 @@
   display: block;
   margin-left: auto;
   padding: 10px 22px;
-  border: 1px solid var(--db-teal-strong);
+  border: 1px solid #0f4d48;
   border-radius: var(--db-radius-md);
-  background: var(--db-teal);
-  color: var(--db-ink-inverse);
+  background: linear-gradient(180deg, #2a8a82, #1f7f78);
+  color: #fffaf0;
   font-family: var(--db-font-serif);
   font-size: var(--db-text-md);
+  font-weight: 700;
   letter-spacing: 0.04em;
   cursor: pointer;
+  box-shadow: 0 4px 10px rgba(20, 15, 9, 0.18);
 }
 
 :is(.db-folio, #creation-form) button[type='submit']:hover {
-  background: var(--db-teal-strong);
+  background: linear-gradient(180deg, #1f7f78, #176962);
 }
 
 :is(.db-folio, #creation-form) button[type='submit']:disabled {
