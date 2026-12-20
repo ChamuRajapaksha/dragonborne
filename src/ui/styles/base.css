@@ -1,5 +1,5 @@
-/*
- * DragonBorne — field journal base layer.
+﻿/*
+ * DragonBorne â€” field journal base layer.
  *
  * Page/canvas reset, the stacking context every overlay shares, the visible
  * keyboard focus ring, and the reduced-motion baseline. Loaded before the rest
@@ -18,7 +18,7 @@ body {
   padding: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--db-void, #2a2a24);
+  background: var(--db-void, #1f3a1c);
   color: var(--db-ink, #2a2016);
   font-family: var(--db-font-sans, system-ui, -apple-system, 'Segoe UI', sans-serif);
   font-size: 14px;

@@ -8,7 +8,7 @@ const config: Phaser.Types.Core.GameConfig = {
   parent: 'app',
   width: 800,
   height: 600,
-  backgroundColor: '#2a2a24',
+  backgroundColor: '#1f3a1c',
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
