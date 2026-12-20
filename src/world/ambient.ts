@@ -15,17 +15,17 @@ interface AmbientKeyframe extends AmbientTint {
 }
 
 const NIGHT_COLOR = 0x0b1030
-const DAWN_COLOR = 0xffa45c
+const DAWN_COLOR = 0xff8a3d
 const DAY_COLOR = 0xffffff
-const DUSK_COLOR = 0x8a5a9a
+const DUSK_COLOR = 0x9a4fcf
 
 const KEYFRAMES: readonly AmbientKeyframe[] = [
   { minute: 0, color: NIGHT_COLOR, alpha: 0.45 },
   { minute: 270, color: NIGHT_COLOR, alpha: 0.45 },
-  { minute: 360, color: DAWN_COLOR, alpha: 0.16 },
+  { minute: 360, color: DAWN_COLOR, alpha: 0.2 },
   { minute: 450, color: DAY_COLOR, alpha: 0.0 },
   { minute: 1050, color: DAY_COLOR, alpha: 0.0 },
-  { minute: 1140, color: DUSK_COLOR, alpha: 0.2 },
+  { minute: 1140, color: DUSK_COLOR, alpha: 0.24 },
   { minute: 1260, color: NIGHT_COLOR, alpha: 0.45 },
   { minute: 1440, color: NIGHT_COLOR, alpha: 0.45 },
 ]

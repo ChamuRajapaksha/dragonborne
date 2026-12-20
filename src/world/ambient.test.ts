@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+﻿import { describe, expect, it } from 'vitest'
 import { ambientAt } from './ambient'
 
 const NIGHT = { color: 0x0b1030, alpha: 0.45 }
@@ -25,13 +25,13 @@ describe('ambient palette', () => {
   })
 
   it('interpolates monotonically between keyframes', () => {
-    // 04:30 → 06:00, night fading toward dawn.
+    // 04:30 â†’ 06:00, night fading toward dawn.
     const alphas = [270, 300, 330, 360].map((minute) => ambientAt(minute).alpha)
     for (let i = 1; i < alphas.length; i += 1) {
       expect(alphas[i]!).toBeLessThanOrEqual(alphas[i - 1]!)
     }
 
-    // 17:30 → 19:00, the day tint darkening toward dusk.
+    // 17:30 â†’ 19:00, the day tint darkening toward dusk.
     const evening = [1050, 1080, 1110, 1140].map((minute) => ambientAt(minute).alpha)
     for (let i = 1; i < evening.length; i += 1) {
       expect(evening[i]!).toBeGreaterThanOrEqual(evening[i - 1]!)
