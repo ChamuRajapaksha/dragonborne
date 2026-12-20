@@ -36,7 +36,7 @@ export const WEATHER: Readonly<Record<WeatherKind, WeatherInfo>> = {
   overcast: {
     kind: 'overcast',
     label: 'Overcast',
-    tint: { color: 0x2b3340, alpha: 0.12 },
+    tint: { color: 0x4a5a72, alpha: 0.1 },
     drops: 'none',
     fog: false,
     flashes: false,
@@ -44,7 +44,7 @@ export const WEATHER: Readonly<Record<WeatherKind, WeatherInfo>> = {
   rain: {
     kind: 'rain',
     label: 'Rain',
-    tint: { color: 0x1a2433, alpha: 0.2 },
+    tint: { color: 0x1a3a5a, alpha: 0.16 },
     drops: 'light',
     fog: false,
     flashes: false,
@@ -52,7 +52,7 @@ export const WEATHER: Readonly<Record<WeatherKind, WeatherInfo>> = {
   fog: {
     kind: 'fog',
     label: 'Fog',
-    tint: { color: 0xb8c2cc, alpha: 0.18 },
+    tint: { color: 0xc8d8c8, alpha: 0.14 },
     drops: 'none',
     fog: true,
     flashes: false,
@@ -60,7 +60,7 @@ export const WEATHER: Readonly<Record<WeatherKind, WeatherInfo>> = {
   storm: {
     kind: 'storm',
     label: 'Storm',
-    tint: { color: 0x101722, alpha: 0.28 },
+    tint: { color: 0x14243a, alpha: 0.24 },
     drops: 'heavy',
     fog: false,
     flashes: true,
