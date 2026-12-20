@@ -1,4 +1,4 @@
-import Phaser from 'phaser'
+﻿import Phaser from 'phaser'
 import type {
   AreaChestPlacement,
   AreaItemPlacement,
@@ -113,7 +113,7 @@ export interface AreaDefinition {
 export const VILLAGE: AreaDefinition = {
   id: 'village',
   name: AREA_NAMES.village,
-  backgroundColor: 0x2c3e2c,
+  backgroundColor: 0x2f5a2a,
   map: VILLAGE_MAP,
   defaultSpawn: VILLAGE_SPAWN,
   npcs: VILLAGE_NPCS,
@@ -127,7 +127,7 @@ export const VILLAGE: AreaDefinition = {
 export const FOREST: AreaDefinition = {
   id: 'forest',
   name: AREA_NAMES.forest,
-  backgroundColor: 0x1d2b1d,
+  backgroundColor: 0x1a3d18,
   map: FOREST_SKELETON,
   defaultSpawn: FOREST_SPAWN,
   npcs: FOREST_NPCS,
@@ -148,7 +148,7 @@ export const FOREST: AreaDefinition = {
 export const PLAINS: AreaDefinition = {
   id: 'plains',
   name: AREA_NAMES.plains,
-  backgroundColor: 0x8a7438,
+  backgroundColor: 0xa8892e,
   map: PLAINS_MAP,
   defaultSpawn: PLAINS_SPAWN,
   npcs: PLAINS_NPCS,
@@ -169,7 +169,7 @@ export const PLAINS: AreaDefinition = {
 export const CAVE: AreaDefinition = {
   id: 'cave',
   name: AREA_NAMES.cave,
-  backgroundColor: 0x12161c,
+  backgroundColor: 0x141a24,
   map: CAVE_SKELETON,
   defaultSpawn: CAVE_SPAWN,
   npcs: CAVE_NPCS,
@@ -183,7 +183,7 @@ export const CAVE: AreaDefinition = {
       'The Thornwood track ends at a split in the rock, cold air breathing out of the dark.',
       'Iron and steel glitter in the walls, but only a pickaxe will shift them.',
       'A carried torch burns while you are down here; select it in the hotbar for a wider light.',
-      'Deeper in, the tunnel winds on into the dark — the forest waypoint still points home.',
+      'Deeper in, the tunnel winds on into the dark â€” the forest waypoint still points home.',
     ],
   },
 }
@@ -209,7 +209,7 @@ const CAVE_ROWS_BY_SEED = new Map<number, readonly string[]>()
  * The rows terrain is built from: the seeded forest and cave layouts for
  * those two areas (cached per seed for the session), the hand-authored map
  * everywhere else. `AreaDefinition.map` holds the skeleton each generator
- * starts from — same shape as its output — so map sizing never depends on the
+ * starts from â€” same shape as its output â€” so map sizing never depends on the
  * save's seed. Chop and mine flags stay coordinate-keyed, and a stable seed
  * per save keeps them valid across reloads.
  */
