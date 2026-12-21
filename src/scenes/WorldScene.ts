@@ -1,4 +1,5 @@
-import Phaser from 'phaser'
+﻿import Phaser from 'phaser'
+import { ensurePixelArt } from '../art'
 import {
   createMovementState,
   movementInputFromFlags,
@@ -321,6 +322,8 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   create(): void {
+    ensurePixelArt(this)
+
     const area = getAreaById(this.areaId)
     this.areaDef = area
 
@@ -621,7 +624,7 @@ export default class WorldScene extends Phaser.Scene {
     const xp = getXp()
     const progress = levelProgress(xp)
     const levelText =
-      progress.level >= MAX_LEVEL ? `Lv ${progress.level} · MAX` : `Lv ${progress.level} · ${progress.current}/${progress.needed} XP`
+      progress.level >= MAX_LEVEL ? `Lv ${progress.level} Â· MAX` : `Lv ${progress.level} Â· ${progress.current}/${progress.needed} XP`
     const xpDetail =
       progress.level >= MAX_LEVEL ? 'Max level' : `${progress.remaining} XP to next level`
     const selectedStack = getInventory().hotbar[getInventory().selectedHotbarSlot]
@@ -629,7 +632,7 @@ export default class WorldScene extends Phaser.Scene {
     const selectedText =
       !selectedStack || !selectedItem
         ? 'Selected: nothing'
-        : `Selected: ${selectedItem.name}${selectedStack.quantity > 1 ? ` × ${selectedStack.quantity}` : ''}`
+        : `Selected: ${selectedItem.name}${selectedStack.quantity > 1 ? ` Ã— ${selectedStack.quantity}` : ''}`
     const top = topStanding(getAllReputation())
     const standingText = top
       ? `Standing: ${formatStanding(top.factionId, top.value)}`
@@ -671,9 +674,9 @@ export default class WorldScene extends Phaser.Scene {
       xpRatio: progress.ratio,
       xpDetail,
       goldText: formatGold(gold),
-      areaText: room ? `${this.areaDef.name} — ${room.name}` : this.areaDef.name,
+      areaText: room ? `${this.areaDef.name} â€” ${room.name}` : this.areaDef.name,
       waypointText,
-      clockText: `${clock} · ${phase}`,
+      clockText: `${clock} Â· ${phase}`,
       weatherText: `Weather: ${weather}`,
       selectedText,
       standingText,
@@ -1131,7 +1134,7 @@ export default class WorldScene extends Phaser.Scene {
     }
 
     // The trade panel closes on walk-away like the quest popup, but only for
-    // itself — standing at a quest NPC must not dismiss an open trade panel
+    // itself â€” standing at a quest NPC must not dismiss an open trade panel
     // that was somehow left open.
     if (this.tradeOpen && !nearestNpc) {
       closeTradePanel()
@@ -1164,7 +1167,7 @@ export default class WorldScene extends Phaser.Scene {
         this.popupOpen = true
         this.smithOpen = true
       } else {
-        // Gear must be able to unlock stat-gated quests — the popup never shows
+        // Gear must be able to unlock stat-gated quests â€” the popup never shows
         // while the inventory is open, so this snapshot cannot go stale.
         showQuestPopup(
           nearestNpc,
@@ -1192,7 +1195,7 @@ export default class WorldScene extends Phaser.Scene {
   /**
    * Picks the stack up into the hotbar first so the result is visible without
    * opening the panel, then into the pack. Whatever does not fit stays on the
-   * ground — the marker keeps the remainder.
+   * ground â€” the marker keeps the remainder.
    */
   private pickupItem(marker: AreaItemMarker): void {
     let gained = 0
@@ -1262,7 +1265,7 @@ export default class WorldScene extends Phaser.Scene {
     this.popupOpen = false
   }
 
-  /** Same DOM-existence reconciliation again, for the smith � Close button. */
+  /** Same DOM-existence reconciliation again, for the smith ï¿½ Close button. */
   private syncSmithFlag(): void {
     if (!this.smithOpen || isSmithPanelOpen()) return
     this.smithOpen = false
@@ -1325,7 +1328,7 @@ export default class WorldScene extends Phaser.Scene {
 
 
 
-  /** `1`–`9` select the matching hotbar slot; the store notifies the hotbar. */
+  /** `1`â€“`9` select the matching hotbar slot; the store notifies the hotbar. */
   private selectHotbarSlotFromKeys(): void {
     if (this.popupOpen || isCodexOpen()) return
     this.hotbarKeys.forEach((key, index) => {
@@ -1622,7 +1625,7 @@ export default class WorldScene extends Phaser.Scene {
 
   /**
    * Swings the selected hotbar tool at a tree. A trunk only falls to the axe, after
-   * `TREE_CHOP_HITS` swings. The final swing is refused — tree held at one hit — while
+   * `TREE_CHOP_HITS` swings. The final swing is refused â€” tree held at one hit â€” while
    * the pack cannot take the whole yield, so chopped wood is never lost.
    */
   private chopTree(tree: TreeSpot): void {
@@ -1677,7 +1680,7 @@ export default class WorldScene extends Phaser.Scene {
 
   /**
    * Swings the selected pickaxe at an ore node. Each vein takes its `hits`
-   * swings; the final swing is refused — node held at one swing — while the pack
+   * swings; the final swing is refused â€” node held at one swing â€” while the pack
    * cannot take the whole yield, so ore is never lost. Depletion is permanent:
    * the tile reverts to a walkable pocket and the mine flag persists across
    * reloads. The player must have a pickaxe selected in the hotbar.
@@ -1735,3 +1738,4 @@ export default class WorldScene extends Phaser.Scene {
     return state.hotbar[state.selectedHotbarSlot]?.itemId
   }
 }
+
