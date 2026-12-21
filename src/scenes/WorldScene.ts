@@ -1,5 +1,6 @@
 ﻿import Phaser from 'phaser'
 import { ensurePixelArt } from '../art'
+import { characterSpriteKey } from '../art/sprites'
 import {
   createMovementState,
   movementInputFromFlags,
@@ -190,7 +191,7 @@ interface WorldSceneData {
 }
 
 export default class WorldScene extends Phaser.Scene {
-  private player!: Phaser.GameObjects.Rectangle
+  private player!: Phaser.GameObjects.Sprite
   private playerBody!: Phaser.Physics.Arcade.Body
   private playerPoint: { x: number; y: number } = { x: 0, y: 0 }
   private movementState: MovementState = createMovementState()
@@ -333,9 +334,15 @@ export default class WorldScene extends Phaser.Scene {
     const spawn = this.resolveSpawn(area, this.spawnPx)
     this.playerPoint = { x: spawn.x, y: spawn.y }
 
-    this.player = this.add.rectangle(spawn.x, spawn.y, 32, 32, 0x22cc66)
+    const classId = this.character?.classId ?? 'warrior'
+    this.player = this.add.sprite(spawn.x, spawn.y, characterSpriteKey(classId), 0)
+    this.player.setOrigin(0.5, 0.8)
+    this.player.setDepth(3)
+    this.player.setDisplaySize(32, 48)
     this.physics.add.existing(this.player)
     this.playerBody = this.player.body as Phaser.Physics.Arcade.Body
+    this.playerBody.setSize(14, 12)
+    this.playerBody.setOffset(1, 11)
     this.playerBody.setCollideWorldBounds(true)
 
     this.physics.add.collider(this.player, this.terrain)
@@ -1738,4 +1745,5 @@ export default class WorldScene extends Phaser.Scene {
     return state.hotbar[state.selectedHotbarSlot]?.itemId
   }
 }
+
 
