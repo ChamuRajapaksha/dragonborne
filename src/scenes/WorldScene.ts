@@ -1041,6 +1041,7 @@ export default class WorldScene extends Phaser.Scene {
     this.movementState = stepMovement(this.movementState, input, profile, delta / 1000, !panelsOpen)
     this.playerBody.setVelocity(this.movementState.vx, this.movementState.vy)
     this.playerPoint = { x: this.player.x, y: this.player.y }
+    this.updateCharacterAnimations()
     this.updateEscortFollower(delta)
     this.checkEscortArrival()
     this.updateTorch(delta)
@@ -1487,6 +1488,38 @@ export default class WorldScene extends Phaser.Scene {
   private findEscortMarker(escort: EscortProgress): AreaNpcMarker | null {
     if (escort.areaId !== this.areaId) return null
     return this.npcMarkers.find((marker) => marker.npcId === escort.npcId) ?? null
+  }
+
+  private directionFromFacing(x: number, y: number): 'down' | 'left' | 'right' | 'up' {
+    if (Math.abs(x) > Math.abs(y)) return x < 0 ? 'left' : 'right'
+    return y < 0 ? 'up' : 'down'
+  }
+
+  private updateCharacterAnimations(): void {
+    const moving = Math.hypot(this.movementState.vx, this.movementState.vy) > 8
+    const direction = this.directionFromFacing(this.movementState.facing.x, this.movementState.facing.y)
+    const key = moving
+      ? `${this.player.texture.key}:walk:${direction}`
+      : `${this.player.texture.key}:idle`
+    this.player.play(key, true)
+    this.player.setDepth(3 + Math.floor(this.player.y / 1000))
+
+    for (const marker of this.npcMarkers) {
+      if (!marker.object.visible) {
+        marker.body.setVelocity(0, 0)
+        continue
+      }
+      const body = marker.body
+      const npcMoving = Math.hypot(body.velocity.x, body.velocity.y) > 4
+      const npcDirection = npcMoving
+        ? this.directionFromFacing(body.velocity.x, body.velocity.y)
+        : 'down'
+      const npcKey = npcMoving
+        ? `${marker.object.texture.key}:walk:${npcDirection}`
+        : `${marker.object.texture.key}:idle`
+      marker.object.play(npcKey, true)
+      marker.object.setDepth(2 + Math.floor(marker.object.y / 1000))
+    }
   }
 
   private updateEscortFollower(delta: number): void {
