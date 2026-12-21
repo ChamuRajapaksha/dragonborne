@@ -1,9 +1,10 @@
-﻿import type Phaser from 'phaser'
+import type Phaser from 'phaser'
 import type { AreaDefinition } from './areas'
 import { getAreaById, getAreaSize, parseAreaMap, resolveAreaRows, tileToWorld } from './areas'
 import { getNpcById } from '../story'
 import { getCraftStation } from '../crafting'
 import { getItemById } from '../inventory'
+import { npcSpriteKey } from '../art/npcs'
 import { tileTextureKey } from '../art/tiles'
 import { chopFlagKey, getProgressFlag, mineFlagKey, pickupFlagKey } from './progress'
 import {
@@ -25,8 +26,8 @@ export interface AreaNpcMarker {
   name: string
   x: number
   y: number
-  /** The rendered placeholder, kept so schedule changes can hide/show it. */
-  object: Phaser.GameObjects.Rectangle
+  /** The rendered sprite, kept so schedule changes can hide/show it. */
+  object: Phaser.GameObjects.Sprite
   /** Arcade body, so an escorted NPC can be steered without leaving terrain. */
   body: Phaser.Physics.Arcade.Body
   /** The rendered name label, kept so schedule changes can hide/show it. */
@@ -153,14 +154,15 @@ export function buildMarkers(
     const override = overrides?.[placement.npcId]
     const { x, y } = override ? { x: override.x, y: override.y } : tileToWorld(placement)
 
-    const object = scene.add
-      .rectangle(x, y, 28, 28, 0xccbb55)
-      .setStrokeStyle(2, 0x221c0f)
-      .setDepth(1)
+    const object = scene.add.sprite(x, y, npcSpriteKey(npc.role), 0)
+    object.setOrigin(0.5, 0.8)
+    object.setDepth(2)
+    object.setDisplaySize(28, 42)
 
     scene.physics.add.existing(object)
     const body = object.body as Phaser.Physics.Arcade.Body
-    body.setSize(28, 28)
+    body.setSize(14, 12)
+    body.setOffset(1, 11)
     body.setCollideWorldBounds(true)
     if (terrain) scene.physics.add.collider(object, terrain)
 
