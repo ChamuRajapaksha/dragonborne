@@ -1,9 +1,10 @@
-import type Phaser from 'phaser'
+﻿import type Phaser from 'phaser'
 import type { AreaDefinition } from './areas'
 import { getAreaById, getAreaSize, parseAreaMap, resolveAreaRows, tileToWorld } from './areas'
 import { getNpcById } from '../story'
 import { getCraftStation } from '../crafting'
 import { getItemById } from '../inventory'
+import { tileTextureKey } from '../art/tiles'
 import { chopFlagKey, getProgressFlag, mineFlagKey, pickupFlagKey } from './progress'
 import {
   COLLIDING_TILE_INDEXES,
@@ -50,7 +51,7 @@ export interface AreaStationMarker {
   x: number // px
   y: number // px
   /** The rendered placeholder, kept so the scene can hint at it. */
-  object: Phaser.GameObjects.Rectangle
+  object: Phaser.GameObjects.Image
   label: Phaser.GameObjects.Text
 }
 
@@ -74,7 +75,7 @@ export interface AreaChestMarker {
   x: number // px
   y: number // px
   /** The rendered placeholder, so opening removes it. */
-  object: Phaser.GameObjects.Rectangle
+  object: Phaser.GameObjects.Image
   /** Progress flag to record once opened; null = respawns. */
   flagKey: string | null
 }
@@ -220,9 +221,10 @@ export function buildStations(
 
     const { x, y } = tileToWorld(placement)
 
+    const textureKey = tileTextureKey(station.id === 'forge' ? 'forge' : 'workbench')
     const object = scene.add
-      .rectangle(x, y, 26, 20, 0x8b5a2b)
-      .setStrokeStyle(2, 0x3a2412)
+      .image(x, y, textureKey)
+      .setDisplaySize(26, 20)
       .setDepth(1)
 
     const label = scene.add
@@ -295,8 +297,8 @@ export function buildChests(
     const { x, y } = tileToWorld(placement)
 
     const object = scene.add
-      .rectangle(x, y, 18, 18, 0x8b4513)
-      .setStrokeStyle(2, 0x4a2c17)
+      .image(x, y, tileTextureKey('chest'))
+      .setDisplaySize(18, 18)
       .setDepth(1)
 
     return {
