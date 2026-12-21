@@ -1,4 +1,5 @@
-import type Phaser from 'phaser'
+﻿import type Phaser from 'phaser'
+import { ensurePixelTiles, tileTextureKey } from '../art/tiles'
 
 export const TILE_SIZE = 16
 
@@ -48,7 +49,7 @@ function indexOfChar(char: string): number {
   return tile.index
 }
 
-/** The tree trunk (`t`) tile index — felling retiles this to the stump. */
+/** The tree trunk (`t`) tile index - felling retiles this to the stump. */
 export const TREE_TRUNK_INDEX = indexOfChar('t')
 
 /** The stump (`s`) tile index left behind by a felled tree; walkable. */
@@ -75,10 +76,10 @@ export function isStumpTile(tileIndex: number | undefined): boolean {
   return tileIndex === STUMP_TILE_INDEX
 }
 
-/** The iron ore (`o`) tile index — mining retiles this to a mined-out pocket. */
+/** The iron ore (`o`) tile index - mining retiles this to a mined-out pocket. */
 export const IRON_ORE_INDEX = indexOfChar('o')
 
-/** The steel vein (`v`) tile index — mining retiles this to a mined-out pocket. */
+/** The steel vein (`v`) tile index - mining retiles this to a mined-out pocket. */
 export const STEEL_VEIN_INDEX = indexOfChar('v')
 
 /** The mined-out pocket (`x`) left behind by a cleared vein; walkable. */
@@ -94,7 +95,7 @@ export function isMinedOutTile(tileIndex: number | undefined): boolean {
   return tileIndex === MINED_OUT_INDEX
 }
 
-/** The door (`d`) tile index — solid until the player presses E at it. */
+/** The door (`d`) tile index - solid until the player presses E at it. */
 export const DOOR_TILE_INDEX = indexOfChar('d')
 
 /** True when a terrain tile is a house door. */
@@ -111,6 +112,8 @@ export function toCssColor(color: number): string {
 export function ensureTileset(scene: Phaser.Scene): void {
   if (scene.textures.exists(TILESET_KEY)) return
 
+  ensurePixelTiles(scene)
+
   const rows = Math.ceil(TILE_LEGEND.length / SHEET_COLUMNS)
   const sheet = scene.textures.createCanvas(
     TILESET_KEY,
@@ -120,17 +123,20 @@ export function ensureTileset(scene: Phaser.Scene): void {
   if (!sheet) return
 
   const ctx = sheet.context
+  ctx.imageSmoothingEnabled = false
 
   for (const tile of TILE_LEGEND) {
     const originX = (tile.index % SHEET_COLUMNS) * TILE_SIZE
     const originY = Math.floor(tile.index / SHEET_COLUMNS) * TILE_SIZE
-
-    ctx.fillStyle = toCssColor(tile.base)
-    ctx.fillRect(originX, originY, TILE_SIZE, TILE_SIZE)
-
-    ctx.fillStyle = toCssColor(tile.detail)
-    ctx.fillRect(originX + 2, originY + 2, TILE_SIZE - 4, TILE_SIZE - 8)
-    ctx.fillRect(originX + 5, originY + TILE_SIZE - 5, TILE_SIZE - 10, 3)
+    const source = scene.textures.get(tileTextureKey(tile.char)).getSourceImage() as
+      | CanvasImageSource
+      | undefined
+    if (source) {
+      ctx.drawImage(source, originX, originY, TILE_SIZE, TILE_SIZE)
+    } else {
+      ctx.fillStyle = toCssColor(tile.base)
+      ctx.fillRect(originX, originY, TILE_SIZE, TILE_SIZE)
+    }
   }
 
   sheet.refresh()
