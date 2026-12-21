@@ -1,4 +1,4 @@
-import Phaser from 'phaser'
+﻿import Phaser from 'phaser'
 import type { TorchLightState } from '../world/torch'
 import { lightRadiusFor } from '../world/torch'
 
@@ -8,7 +8,8 @@ export const CAVE_DARKNESS_ALPHA = 0.94
 const LIGHT_TEXTURE_PREFIX = 'cave-light-'
 const LIGHT_TEXTURE_STOPS: readonly (readonly [number, number])[] = [
   [0, 1],
-  [0.55, 0.85],
+  [0.45, 0.9],
+  [0.8, 0.45],
   [1, 0],
 ]
 
@@ -31,10 +32,11 @@ function ensureLightTexture(scene: Phaser.Scene, state: TorchLightState): string
   if (!texture) return key
 
   const context = texture.context
+  context.imageSmoothingEnabled = false
   const centre = size / 2
   const gradient = context.createRadialGradient(centre, centre, 0, centre, centre, radius)
   for (const [offset, alpha] of LIGHT_TEXTURE_STOPS) {
-    gradient.addColorStop(offset, `rgba(255, 255, 255, ${alpha})`)
+    gradient.addColorStop(offset, `rgba(255, 246, 214, ${alpha})`)
   }
   context.fillStyle = gradient
   context.fillRect(0, 0, size, size)
