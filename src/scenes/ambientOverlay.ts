@@ -1,4 +1,4 @@
-import Phaser from 'phaser'
+﻿import Phaser from 'phaser'
 import type { AmbientTint } from '../world/ambient'
 
 /**
@@ -11,7 +11,7 @@ export class AmbientOverlay {
 
   constructor(scene: Phaser.Scene, width: number, height: number, depth = 7) {
     this.rect = scene.add
-      .rectangle(0, 0, Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)), 0xffffff, 0)
+      .rectangle(0, 0, Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)), 0x7be8ff, 0)
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(depth)
@@ -19,8 +19,9 @@ export class AmbientOverlay {
   }
 
   update(tint: AmbientTint): void {
-    this.rect.setFillStyle(tint.color, tint.alpha)
-    this.rect.setVisible(tint.alpha > 0)
+    const alpha = Math.min(0.42, Math.max(0, tint.alpha))
+    this.rect.setFillStyle(tint.color, alpha)
+    this.rect.setVisible(alpha > 0.01)
   }
 
   hide(): void {
