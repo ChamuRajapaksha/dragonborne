@@ -1,4 +1,4 @@
-import Phaser from 'phaser'
+﻿import Phaser from 'phaser'
 import type { WeatherKind } from '../world/weather'
 import { WEATHER } from '../world/weather'
 
@@ -16,29 +16,33 @@ const FLASH_DURATION_MS = 140
 interface Drop {
   image: Phaser.GameObjects.Image
   speed: number
+  drift: number
 }
 
 function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min)
 }
 
-/** The 2×12 white streak every rain drop uses; generated, never loaded. */
+/** A tiny pixel raindrop texture used by every streak. */
 function ensureDropTexture(scene: Phaser.Scene): string {
   if (scene.textures.exists(DROP_TEXTURE_KEY)) return DROP_TEXTURE_KEY
 
   const texture = scene.textures.createCanvas(DROP_TEXTURE_KEY, DROP_WIDTH, DROP_HEIGHT)
   if (!texture) return DROP_TEXTURE_KEY
 
-  texture.context.fillStyle = 'rgba(255, 255, 255, 1)'
-  texture.context.fillRect(0, 0, DROP_WIDTH, DROP_HEIGHT)
+  const ctx = texture.context
+  ctx.fillStyle = '#cfe8ff'
+  ctx.fillRect(0, 0, DROP_WIDTH, DROP_HEIGHT)
+  ctx.fillStyle = '#7be8ff'
+  ctx.fillRect(0, 0, 1, DROP_HEIGHT - 2)
   texture.refresh()
   return DROP_TEXTURE_KEY
 }
 
 /**
  * Screen-space weather: a tint/fog wash, a pool of falling rain streaks, and a
- * storm flash. Plain rectangles and a generated canvas texture only — no
- * particle API, no custom pipeline, both of which are risky on Phaser 4.
+ * storm flash. Plain rectangles and a generated canvas texture only - no
+ * particle API, no custom pipeline.
  */
 export class WeatherLayer {
   private readonly tint: Phaser.GameObjects.Rectangle
@@ -57,7 +61,7 @@ export class WeatherLayer {
     this.height = Math.max(1, Math.ceil(height))
 
     this.tint = scene.add
-      .rectangle(0, 0, this.width, this.height, 0xffffff, 0)
+      .rectangle(0, 0, this.width, this.height, 0xbfd8ff, 0)
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(8.5)
@@ -66,18 +70,18 @@ export class WeatherLayer {
     const texture = ensureDropTexture(scene)
     for (let i = 0; i < STORM_DROP_COUNT; i += 1) {
       const image = scene.add
-        .image(
-          Math.random() * this.width,
-          Math.random() * this.height,
-          texture,
-        )
+        .image(Math.random() * this.width, Math.random() * this.height, texture)
         .setOrigin(0.5, 0)
         .setScrollFactor(0)
         .setDepth(9.05)
-        .setAlpha(0.55)
-        .setTint(0xbfd8ff)
+        .setAlpha(0.72)
+        .setTint(0xd7f4ff)
         .setVisible(false)
-      this.drops.push({ image, speed: randomBetween(LIGHT_SPEED * 0.85, LIGHT_SPEED * 1.2) })
+      this.drops.push({
+        image,
+        speed: randomBetween(LIGHT_SPEED * 0.85, LIGHT_SPEED * 1.2),
+        drift: randomBetween(-18, -8),
+      })
     }
 
     this.flash = scene.add
@@ -101,7 +105,11 @@ export class WeatherLayer {
       info.drops === 'heavy' ? STORM_DROP_COUNT : info.drops === 'light' ? RAIN_DROP_COUNT : 0
 
     for (let i = 0; i < this.drops.length; i += 1) {
-      this.drops[i]?.image.setVisible(i < this.dropCount)
+      const drop = this.drops[i]
+      if (!drop) break
+      drop.image.setVisible(i < this.dropCount)
+      drop.image.setAlpha(info.drops === 'heavy' ? 0.82 : 0.64)
+      drop.speed = randomBetween(LIGHT_SPEED * 0.85, LIGHT_SPEED * 1.2)
     }
 
     if (changed && info.flashes) {
@@ -124,11 +132,14 @@ export class WeatherLayer {
       const drop = this.drops[i]
       if (!drop) break
       let y = drop.image.y + drop.speed * speedScale * seconds
+      let x = drop.image.x + drop.drift * seconds
       if (y > this.height + DROP_HEIGHT) {
         y = -DROP_HEIGHT - Math.random() * 40
-        drop.image.x = Math.random() * this.width
+        x = Math.random() * this.width
       }
+      if (x < -4) x = this.width + 4
       drop.image.y = y
+      drop.image.x = x
     }
 
     this.updateFlash(delta)
