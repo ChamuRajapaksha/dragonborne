@@ -1,6 +1,10 @@
-﻿import Phaser from 'phaser'
+import Phaser from 'phaser'
 import { ensurePixelArt } from '../art'
-import { characterSpriteKey } from '../art/sprites'
+import {
+  SPRITE_DIRECTIONS,
+  characterSpriteKey,
+  spriteFrameIndices,
+} from '../art/sprites'
 import {
   createMovementState,
   movementInputFromFlags,
@@ -346,6 +350,7 @@ export default class WorldScene extends Phaser.Scene {
     this.playerBody.setCollideWorldBounds(true)
 
     this.physics.add.collider(this.player, this.terrain)
+    this.ensureCharacterAnimations()
     this.cursors = this.input.keyboard!.createCursorKeys()
     this.wasd = this.input.keyboard!.addKeys('W,A,S,D') as WasdKeys
     this.shiftKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT)
@@ -386,6 +391,7 @@ export default class WorldScene extends Phaser.Scene {
           }
         : undefined
     this.npcMarkers = buildMarkers(this, area, this.terrain, escortOverride)
+    this.ensureCharacterAnimations()
     this.portalMarkers = buildPortals(this, area)
     this.itemMarkers = buildItems(this, area)
     this.chestMarkers = buildChests(this, area)
@@ -466,6 +472,34 @@ export default class WorldScene extends Phaser.Scene {
       this.weatherLayer?.destroy()
       this.weatherLayer = null
     })
+  }
+
+  private ensureCharacterAnimations(): void {
+    const textureKeys = new Set<string>([this.player.texture.key])
+    for (const marker of this.npcMarkers) textureKeys.add(marker.object.texture.key)
+
+    for (const textureKey of textureKeys) {
+      const idleKey = `${textureKey}:idle`
+      if (!this.anims.exists(idleKey)) {
+        this.anims.create({
+          key: idleKey,
+          frames: spriteFrameIndices('idle').map((frame) => ({ key: textureKey, frame })),
+          frameRate: 4,
+          repeat: -1,
+        })
+      }
+
+      for (const direction of SPRITE_DIRECTIONS) {
+        const walkKey = `${textureKey}:walk:${direction}`
+        if (this.anims.exists(walkKey)) continue
+        this.anims.create({
+          key: walkKey,
+          frames: spriteFrameIndices('walk', direction).map((frame) => ({ key: textureKey, frame })),
+          frameRate: 8,
+          repeat: -1,
+        })
+      }
+    }
   }
 
   /**
