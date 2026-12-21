@@ -12,12 +12,19 @@ import { hydrateProgression } from '../progression'
 import { AREAS } from '../world/areas'
 import { loadProgress, migrateCaveLayout } from '../world/progress'
 
+const artGenerators: ((scene: Phaser.Scene) => void)[] = []
+
+export function registerArtGenerator(generator: (scene: Phaser.Scene) => void): void {
+  if (!artGenerators.includes(generator)) artGenerators.push(generator)
+}
+
 export default class BootScene extends Phaser.Scene {
   constructor() {
     super('boot')
   }
 
   create(): void {
+    this.prepareGeneratedArt()
     migrateCaveLayout()
     hydrateInventory()
     hydrateGold()
@@ -35,6 +42,12 @@ export default class BootScene extends Phaser.Scene {
     showCreationScreen((character) => {
       this.gotoWorld(character)
     })
+  }
+
+  private prepareGeneratedArt(): void {
+    if (this.registry.get('art:generated')) return
+    for (const generate of artGenerators) generate(this)
+    this.registry.set('art:generated', true)
   }
 
   private gotoWorld(character: Character): void {
