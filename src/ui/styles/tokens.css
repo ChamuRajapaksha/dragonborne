@@ -104,4 +104,17 @@
   --db-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
   --db-duration-fast: 120ms;
   --db-duration-base: 180ms;
+
+  /* Pixel treatment - shared with the world sprite/tileset palette. */
+  --db-pixel-ink: #2a1f14;
+  --db-pixel-wood: #7a4a24;
+  --db-pixel-wood-light: #b07a4a;
+  --db-pixel-cream: #f5deb0;
+  --db-pixel-gold: #f0c86a;
+  --db-pixel-gold-dark: #b8841f;
+  --db-pixel-leaf: #4ea63a;
+  --db-pixel-sky: #7be8ff;
+  --db-pixel-border-width: 2px;
+  --db-pixel-shadow: 3px 3px 0 var(--db-pixel-ink);
+  --db-font-pixel: var(--db-font-mono);
 }
