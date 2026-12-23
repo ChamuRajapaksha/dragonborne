@@ -23,8 +23,6 @@ body {
   font-family: var(--db-font-sans, system-ui, -apple-system, 'Segoe UI', sans-serif);
   font-size: 14px;
   line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 /*
@@ -40,6 +38,18 @@ body {
 
 #app canvas {
   display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+img {
+  image-rendering: pixelated;
+}
+
+.db-pixel {
+  font-family: var(--db-font-pixel, var(--db-font-mono, monospace));
+  letter-spacing: 0.04em;
+  text-shadow: var(--db-pixel-shadow, 2px 2px 0 var(--db-pixel-ink, #2a1f14));
 }
 
 /* Overlay scaffolding shared by the codex, shops, and dialogue surfaces. */
@@ -56,10 +66,7 @@ body {
 .db-scrim {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 50% 45%, rgba(42, 32, 22, 0.24), transparent 60%),
-    rgba(20, 15, 9, 0.58);
-  backdrop-filter: blur(2px);
+  background: rgba(20, 15, 9, 0.62);
 }
 
 .db-sr-only {
