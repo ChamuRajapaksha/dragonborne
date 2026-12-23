@@ -141,6 +141,14 @@ const PICKAXE_ITEM_ID = 'pickaxe'
 const SAPLING_ITEM_ID = 'sapling'
 const WOOD_ITEM_ID = 'wood'
 const WOOD_YIELD = 3
+const Y_SORT_MIN_DEPTH = 1
+const Y_SORT_SPAN = 5
+const Y_SORT_REFERENCE_HEIGHT = 64 * TILE_SIZE
+
+function depthForY(y: number): number {
+  const clamped = Math.max(0, Math.min(Y_SORT_REFERENCE_HEIGHT, y))
+  return Y_SORT_MIN_DEPTH + (clamped / Y_SORT_REFERENCE_HEIGHT) * Y_SORT_SPAN
+}
 
 function introFlagKey(areaId: string): string {
   return `intro:${areaId}`
@@ -341,7 +349,7 @@ export default class WorldScene extends Phaser.Scene {
     const classId = this.character?.classId ?? 'warrior'
     this.player = this.add.sprite(spawn.x, spawn.y, characterSpriteKey(classId), 0)
     this.player.setOrigin(0.5, 0.8)
-    this.player.setDepth(3)
+    this.player.setDepth(depthForY(spawn.y))
     this.player.setDisplaySize(32, 48)
     this.physics.add.existing(this.player)
     this.playerBody = this.player.body as Phaser.Physics.Arcade.Body
@@ -396,6 +404,7 @@ export default class WorldScene extends Phaser.Scene {
     this.itemMarkers = buildItems(this, area)
     this.chestMarkers = buildChests(this, area)
     this.stationMarkers = buildStations(this, area)
+    this.updateDepthSort()
     this.waypoint = this.resolveWaypoint(area)
 
     this.applyMovementProfile(resolveMovementProfile(resolveMovementContext(this.areaId, false)))
@@ -1043,6 +1052,7 @@ export default class WorldScene extends Phaser.Scene {
     this.playerPoint = { x: this.player.x, y: this.player.y }
     this.updateCharacterAnimations()
     this.updateEscortFollower(delta)
+    this.updateDepthSort()
     this.checkEscortArrival()
     this.updateTorch(delta)
     this.selectHotbarSlotFromKeys()
@@ -1502,7 +1512,6 @@ export default class WorldScene extends Phaser.Scene {
       ? `${this.player.texture.key}:walk:${direction}`
       : `${this.player.texture.key}:idle`
     this.player.play(key, true)
-    this.player.setDepth(3 + Math.floor(this.player.y / 1000))
 
     for (const marker of this.npcMarkers) {
       if (!marker.object.visible) {
@@ -1518,8 +1527,24 @@ export default class WorldScene extends Phaser.Scene {
         ? `${marker.object.texture.key}:walk:${npcDirection}`
         : `${marker.object.texture.key}:idle`
       marker.object.play(npcKey, true)
-      marker.object.setDepth(2 + Math.floor(marker.object.y / 1000))
     }
+  }
+
+  private updateDepthSort(): void {
+    this.player.setDepth(depthForY(this.player.y))
+
+    for (const marker of this.npcMarkers) {
+      const depth = depthForY(marker.object.y)
+      marker.object.setDepth(depth)
+      marker.label.setDepth(depth + 0.01)
+    }
+    for (const marker of this.stationMarkers) {
+      const depth = depthForY(marker.y)
+      marker.object.setDepth(depth)
+      marker.label.setDepth(depth + 0.01)
+    }
+    for (const marker of this.itemMarkers) marker.object.setDepth(depthForY(marker.y))
+    for (const marker of this.chestMarkers) marker.object.setDepth(depthForY(marker.y))
   }
 
   private updateEscortFollower(delta: number): void {
