@@ -341,6 +341,10 @@ export default class WorldScene extends Phaser.Scene {
     this.areaDef = area
 
     this.terrain = buildTerrain(this, area)
+    const camera = this.cameras.main
+    camera.setZoom(1)
+    camera.roundPixels = true
+    camera.setDeadzone(32, 24)
     this.createDimRects()
 
     const spawn = this.resolveSpawn(area, this.spawnPx)
