@@ -1276,18 +1276,18 @@ export default class WorldScene extends Phaser.Scene {
     if (marker.quantity > 0) return
 
     if (marker.flagKey) setProgressFlag(marker.flagKey)
-    marker.object.destroy()
+    this.popPickup(marker.object)
     this.itemMarkers = this.itemMarkers.filter((entry) => entry !== marker)
   }
 
   private openChest(marker: AreaChestMarker): void {
     if (marker.loot.length === 0) {
-      if (marker.flagKey) setProgressFlag(marker.flagKey)
-      marker.object.destroy()
-      this.chestMarkers = this.chestMarkers.filter((entry) => entry !== marker)
-      showToast('Empty chest')
-      return
-    }
+    if (marker.flagKey) setProgressFlag(marker.flagKey)
+    this.popPickup(marker.object)
+    this.chestMarkers = this.chestMarkers.filter((entry) => entry !== marker)
+    showToast('Empty chest')
+    return
+  }
 
     let allGained = true
     for (const loot of marker.loot) {
@@ -1310,8 +1310,36 @@ export default class WorldScene extends Phaser.Scene {
     }
 
     if (marker.flagKey) setProgressFlag(marker.flagKey)
-    marker.object.destroy()
+    this.popPickup(marker.object)
     this.chestMarkers = this.chestMarkers.filter((entry) => entry !== marker)
+  }
+
+  private playInteractionPulse(): void {
+    this.tweens.killTweensOf(this.player)
+    const scaleX = this.player.scaleX
+    const scaleY = this.player.scaleY
+    this.tweens.add({
+      targets: this.player,
+      scaleX: scaleX * 0.9,
+      scaleY: scaleY * 1.08,
+      duration: 70,
+      ease: 'Quad.easeOut',
+      yoyo: true,
+      onComplete: () => this.player.setScale(scaleX, scaleY),
+    })
+  }
+
+  private popPickup(object: Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform): void {
+    this.playInteractionPulse()
+    this.tweens.killTweensOf(object)
+    this.tweens.add({
+      targets: object,
+      y: '-=6',
+      alpha: 0,
+      duration: 140,
+      ease: 'Quad.easeIn',
+      onComplete: () => object.destroy(),
+    })
   }
 
   /** Same DOM-existence reconciliation as the codex, for the trader. */
@@ -1739,6 +1767,7 @@ export default class WorldScene extends Phaser.Scene {
 
     if (remaining > 0) {
       this.chopProgress.set(key, remaining)
+      this.playInteractionPulse()
       showToast(`Tree: ${remaining} more ${remaining === 1 ? 'hit' : 'hits'}`)
       return
     }
@@ -1751,6 +1780,7 @@ export default class WorldScene extends Phaser.Scene {
 
     this.chopProgress.delete(key)
     this.grantItem(WOOD_ITEM_ID, WOOD_YIELD)
+    this.playInteractionPulse()
     this.terrain.putTileAt(STUMP_TILE_INDEX, tree.tileX, tree.tileY)
     setProgressFlag(chopFlagKey(this.areaId, tree.tileX, tree.tileY))
     showToast(`+${WOOD_YIELD} Wood Log`)
@@ -1777,6 +1807,7 @@ export default class WorldScene extends Phaser.Scene {
     }
 
     clearChopFlag(this.areaId, stump.tileX, stump.tileY)
+    this.playInteractionPulse()
     this.terrain.putTileAt(TREE_TRUNK_INDEX, stump.tileX, stump.tileY)
     showToast('Sapling planted')
   }
@@ -1799,6 +1830,7 @@ export default class WorldScene extends Phaser.Scene {
 
     if (remaining > 0) {
       this.mineProgress.set(key, remaining)
+      this.playInteractionPulse()
       showToast(`Ore: ${remaining} more ${remaining === 1 ? 'swing' : 'swings'}`)
       return
     }
@@ -1811,6 +1843,7 @@ export default class WorldScene extends Phaser.Scene {
 
     this.mineProgress.delete(key)
     this.grantItem(definition.itemId, definition.yield)
+    this.playInteractionPulse()
     this.terrain.putTileAt(MINED_OUT_INDEX, ore.tileX, ore.tileY)
     setProgressFlag(mineFlagKey(this.areaId, ore.tileX, ore.tileY))
     const name = getItemById(definition.itemId)?.name ?? definition.itemId
