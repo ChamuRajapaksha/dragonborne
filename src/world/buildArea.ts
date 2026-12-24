@@ -5,8 +5,9 @@ import { getNpcById } from '../story'
 import { getCraftStation } from '../crafting'
 import { getItemById } from '../inventory'
 import { npcSpriteKey } from '../art/npcs'
-import { tileTextureKey } from '../art/tiles'
+import { doorFacadeTextureKey, roofSheetTextureKey, tileTextureKey } from '../art/tiles'
 import { chopFlagKey, getProgressFlag, mineFlagKey, pickupFlagKey } from './progress'
+import { roofFootprintForRoom, roomIdAt } from './roofRules'
 import { detailTileIndex } from './terrainDetail'
 import {
   COLLIDING_TILE_FRAMES,
@@ -23,17 +24,40 @@ import {
 
 export const TERRAIN_TILESET_NAME = 'terrain'
 
+const Y_SORT_MIN_DEPTH = 1
+const Y_SORT_SPAN = 5
+const Y_SORT_REFERENCE_HEIGHT = 64 * TILE_SIZE
+
+export function depthForY(y: number): number {
+  const clamped = Math.max(0, Math.min(Y_SORT_REFERENCE_HEIGHT, y))
+  return Y_SORT_MIN_DEPTH + (clamped / Y_SORT_REFERENCE_HEIGHT) * Y_SORT_SPAN
+}
+
+export interface AreaRoofMarker {
+  roomId: string
+  x: number
+  y: number
+  width: number
+  height: number
+  object: Phaser.GameObjects.TileSprite
+  facades: readonly Phaser.GameObjects.Image[]
+}
+
 export interface AreaNpcMarker {
   npcId: string
   name: string
   x: number
   y: number
+  /** Room whose interior this NPC belongs to; null when outdoors. */
+  roomId: string | null
   /** The rendered sprite, kept so schedule changes can hide/show it. */
   object: Phaser.GameObjects.Sprite
   /** Arcade body, so an escorted NPC can be steered without leaving terrain. */
   body: Phaser.Physics.Arcade.Body
   /** The rendered name label, kept so schedule changes can hide/show it. */
   label: Phaser.GameObjects.Text
+  /** Whether the NPC is currently on the clock's schedule. */
+  scheduleActive: boolean
 }
 
 /** Pixel positions keyed by NPC id; used to restore an escorted NPC mid-area. */
@@ -53,6 +77,7 @@ export interface AreaStationMarker {
   name: string
   x: number // px
   y: number // px
+  roomId: string | null
   /** The rendered placeholder, kept so the scene can hint at it. */
   object: Phaser.GameObjects.Image
   label: Phaser.GameObjects.Text
@@ -77,6 +102,7 @@ export interface AreaChestMarker {
   loot: readonly { itemId: string; quantity?: number }[]
   x: number // px
   y: number // px
+  roomId: string | null
   /** The rendered placeholder, so opening removes it. */
   object: Phaser.GameObjects.Image
   /** Progress flag to record once opened; null = respawns. */
@@ -151,6 +177,39 @@ export function buildTerrain(
   return layer
 }
 
+export function buildRoofs(
+  scene: Phaser.Scene,
+  area: AreaDefinition,
+): AreaRoofMarker[] {
+  const rooms = area.rooms ?? []
+  if (rooms.length === 0) return []
+  const rows = resolveAreaRows(area)
+
+  return rooms.map((room) => {
+    const footprint = roofFootprintForRoom(room, rows)
+    const x = footprint.x * TILE_SIZE
+    const y = footprint.y * TILE_SIZE
+    const width = footprint.width * TILE_SIZE
+    const height = footprint.height * TILE_SIZE
+    const depth = depthForY(y + height - TILE_SIZE / 2)
+
+    const object = scene.add
+      .tileSprite(x, y, width, height, roofSheetTextureKey())
+      .setOrigin(0, 0)
+      .setDepth(depth)
+
+    const facades = room.doors.map((door) =>
+      scene.add
+        .image(door.x * TILE_SIZE, door.y * TILE_SIZE, doorFacadeTextureKey())
+        .setOrigin(0, 0)
+        .setDisplaySize(TILE_SIZE, TILE_SIZE)
+        .setDepth(depth + 0.02),
+    )
+
+    return { roomId: room.id, x, y, width, height, object, facades }
+  })
+}
+
 export function buildMarkers(
   scene: Phaser.Scene,
   area: AreaDefinition,
@@ -185,7 +244,9 @@ export function buildMarkers(
       .setOrigin(0.5, 0)
       .setDepth(2)
 
-    return [{ npcId: npc.id, name: npc.name, x, y, object, label, body }]
+    const roomId = roomIdAt(area.rooms ?? [], Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE))
+
+    return [{ npcId: npc.id, name: npc.name, x, y, roomId, object, label, body, scheduleActive: true }]
   })
 }
 
@@ -248,7 +309,9 @@ export function buildStations(
       .setOrigin(0.5, 0)
       .setDepth(2)
 
-    return [{ stationId: station.id, name: station.name, x, y, object, label }]
+    const roomId = roomIdAt(area.rooms ?? [], Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE))
+
+    return [{ stationId: station.id, name: station.name, x, y, roomId, object, label }]
   })
 }
 
@@ -317,11 +380,14 @@ export function buildChests(
       .setDisplaySize(18, 18)
       .setDepth(1)
 
+    const roomId = roomIdAt(area.rooms ?? [], Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE))
+
     return {
       chestId: placement.chestId,
       loot: placement.loot,
       x,
       y,
+      roomId,
       object,
       flagKey,
     }
