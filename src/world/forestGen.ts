@@ -16,6 +16,7 @@ import { unreachedGridTiles, unreachedTiles, walkableGrid } from './mapRules'
 import type { Rng } from './rng'
 import { mulberry32, randomInt, randomPick, shuffle } from './rng'
 import { TILE_BY_CHAR } from './tileset'
+import { terrainNoise } from './terrainDetail'
 
 export const FOREST_WIDTH = 64
 export const FOREST_HEIGHT = 48
@@ -273,10 +274,32 @@ function fringeGroveEdges(rows: string[][], rng: Rng): void {
 }
 
 /**
+ * Paints coherent meadow, leaf-litter and pebble patches over plain forest
+ * grass using deterministic noise, leaving clearings, corridors and grove
+ * fringe untouched so navigation and chop flags stay identical.
+ */
+function dressForestGround(rows: string[][]): void {
+  for (let y = 1; y < FOREST_HEIGHT - 1; y += 1) {
+    for (let x = 1; x < FOREST_WIDTH - 1; x += 1) {
+      if (rows[y][x] !== GRASS_CHAR || isReservedForestTile(x, y)) continue
+      const patch = terrainNoise(x, y, 7, 41)
+      if (patch > 0.78) {
+        rows[y][x] = ':'
+      } else if (patch < 0.17) {
+        rows[y][x] = ';'
+      } else if (terrainNoise(x, y, 6, 97) > 0.82) {
+        rows[y][x] = '^'
+      }
+    }
+  }
+}
+
+/**
  * Build the forest layout for a seed: skeleton + scattered groves + choppable
- * trunks along their edges, with unreachable pockets sealed and a tall-grass
- * fringe on the grove edges. The same seed always produces the same rows, so
- * `chop:forest:x,y` flags and saved positions stay valid for a save's life.
+ * trunks along their edges, with unreachable pockets sealed, a tall-grass
+ * fringe on the grove edges and coherent ground patches. The same seed always
+ * produces the same rows, so `chop:forest:x,y` flags and saved positions stay
+ * valid for a save's life.
  */
 export function generateForestMap(seed: number): readonly string[] {
   const rng = mulberry32(seed)
@@ -285,5 +308,6 @@ export function generateForestMap(seed: number): readonly string[] {
   placeTrunks(rows, rng, scattered)
   sealUnreachable(rows)
   fringeGroveEdges(rows, rng)
+  dressForestGround(rows)
   return rows.map((row) => row.join(''))
 }
