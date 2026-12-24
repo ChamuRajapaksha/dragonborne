@@ -7,13 +7,15 @@ import { getItemById } from '../inventory'
 import { npcSpriteKey } from '../art/npcs'
 import { tileTextureKey } from '../art/tiles'
 import { chopFlagKey, getProgressFlag, mineFlagKey, pickupFlagKey } from './progress'
+import { detailTileIndex } from './terrainDetail'
 import {
-  COLLIDING_TILE_INDEXES,
+  COLLIDING_TILE_FRAMES,
   MINED_OUT_INDEX,
   STUMP_TILE_INDEX,
   TILESET_KEY,
   TILE_SIZE,
   TREE_TRUNK_INDEX,
+  baseTileIndex,
   ensureTileset,
   isOreNodeTile,
   toCssColor,
@@ -81,13 +83,25 @@ export interface AreaChestMarker {
   flagKey: string | null
 }
 
+function areaSeed(areaId: string): number {
+  let seed = 2166136261
+  for (let index = 0; index < areaId.length; index += 1) {
+    seed = Math.imul(seed ^ areaId.charCodeAt(index), 16777619) >>> 0
+  }
+  return seed
+}
+
 export function buildTerrain(
   scene: Phaser.Scene,
   area: AreaDefinition,
 ): Phaser.Tilemaps.TilemapLayerBase {
   ensureTileset(scene)
 
-  const data = parseAreaMap(resolveAreaRows(area))
+  const rows = resolveAreaRows(area)
+  const seed = areaSeed(area.id)
+  const data = parseAreaMap(rows).map((row, y) =>
+    row.map((base, x) => detailTileIndex(base, rows[y][x], x, y, rows, seed)),
+  )
   const map = scene.make.tilemap({
     data,
     tileWidth: TILE_SIZE,
@@ -109,7 +123,7 @@ export function buildTerrain(
     throw new Error(`Could not create terrain layer for area '${area.id}'`)
   }
 
-  layer.setCollision([...COLLIDING_TILE_INDEXES], true, true)
+  layer.setCollision([...COLLIDING_TILE_FRAMES], true, true)
 
   // Trees felled in a previous session come back as stumps, and ore nodes
   // mined out come back as walkable pockets, so the map reads identically to
@@ -117,7 +131,7 @@ export function buildTerrain(
   for (let y = 0; y < data.length; y += 1) {
     const row = data[y]
     for (let x = 0; x < row.length; x += 1) {
-      if (row[x] === TREE_TRUNK_INDEX) {
+      if (baseTileIndex(row[x]) === TREE_TRUNK_INDEX) {
         if (getProgressFlag(chopFlagKey(area.id, x, y))) {
           layer.putTileAt(STUMP_TILE_INDEX, x, y)
         }
