@@ -11,7 +11,7 @@ const WATER_CHAR = '~'
 const PATH_CHARS: ReadonlySet<string> = new Set(['-', '='])
 const SHORE_CHARS: ReadonlySet<string> = new Set(['"', '^'])
 const GRASS_CHARS: ReadonlySet<string> = new Set(['.', ',', ':', ';'])
-const SURFACE_CHARS: ReadonlySet<string> = new Set([...GRASS_CHARS, '=', '^', '"'])
+const SURFACE_CHARS: ReadonlySet<string> = new Set([...GRASS_CHARS, '-', '=', '^', '"'])
 const STRUCTURE_CHARS: ReadonlySet<string> = new Set([
   'r',
   'w',
