@@ -1,3 +1,9 @@
+import {
+  CHARACTER_STYLES,
+  SPRITE_FRAME_HEIGHT,
+  SPRITE_FRAME_WIDTH,
+  drawCharacterFrame,
+} from './art/sprites'
 import { createCharacter, saveCharacter } from './character'
 import type { Character } from './character'
 import { resetCrafting } from './crafting'
@@ -11,10 +17,37 @@ import { clearCompletedQuests, clearTrackedQuest } from './story'
 import { creationMarkup } from './ui/creationView'
 import { clearClockSave } from './world/clockStorage'
 
+const PORTRAIT_SCALE = 3
+
+function paintClassPortraits(overlay: HTMLElement): void {
+  if (typeof overlay.querySelectorAll !== 'function') return
+  for (const card of overlay.querySelectorAll<HTMLElement>('.db-class-card')) {
+    const input = typeof card.querySelector === 'function'
+      ? card.querySelector<HTMLInputElement>('input[name="class"]')
+      : null
+    const classId = input?.value
+    if (!classId || !(classId in CHARACTER_STYLES)) continue
+    const canvas = document.createElement('canvas')
+    if (!canvas || typeof canvas.getContext !== 'function') continue
+    canvas.width = SPRITE_FRAME_WIDTH * PORTRAIT_SCALE
+    canvas.height = SPRITE_FRAME_HEIGHT * PORTRAIT_SCALE
+    canvas.className = 'db-class-portrait'
+    canvas.setAttribute('aria-hidden', 'true')
+    const ctx = canvas.getContext('2d')
+    if (!ctx) continue
+    ctx.imageSmoothingEnabled = false
+    ctx.scale(PORTRAIT_SCALE, PORTRAIT_SCALE)
+    drawCharacterFrame(ctx, 0, 0, CHARACTER_STYLES[classId], 0)
+    if (typeof card.prepend === 'function') card.prepend(canvas)
+    else if (typeof card.appendChild === 'function') card.appendChild(canvas)
+  }
+}
+
 export function showCreationScreen(onCreated: (character: Character) => void): void {
   const overlay = document.createElement('div')
   overlay.id = 'character-creation'
   overlay.innerHTML = creationMarkup()
+  paintClassPortraits(overlay)
   document.body.appendChild(overlay)
 
   const form = overlay.querySelector<HTMLFormElement>('#creation-form')
