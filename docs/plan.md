@@ -294,3 +294,15 @@ type Quest = {
 - Hand/workbench/forge crafting **has** explicit sign-off (see §5.5 and `.agents/plans/crafting-progression.md`): data-driven recipes, planks/sticks, first-craft XP, the `dragonborne.crafting` history store, the **C** crafting panel, the Emberhold workbench, and forge crafting in the smith panel. Building/placing blocks, combat and multiplayer remain banned.
 - **Phaser version:** this project uses Phaser 4, not Phaser 3.
  Phaser 4 has a rebuilt WebGL renderer and a cleaner logic/rendering separation compared to Phaser 3 — use the project's Phaser 4 skill for engine-specific conventions rather than defaulting to older Phaser 3 patterns you may know from training data. If a Phaser 3 vs 4 API difference matters for a given step, flag it rather than guessing.
+
+---
+
+## 10. Pixel art visual system
+
+The visual overhaul replaces rectangle placeholders with programmatically generated pixel art; see `docs/art-direction.md` for the palette, sizes and animation budget. All textures are drawn on canvas at boot by `ensurePixelArt(scene)` in `src/art/index.ts` and cached by Phaser texture key, so scene restarts do not duplicate them. Crispness comes from `pixelArt: true`, `antialias: false`, `roundPixels: true` in `src/main.ts`, integer-scaled canvas rendering, and the `--db-pixel-*` tokens in `src/ui/styles/tokens.css`. No binary sprite sheets are committed.
+
+- **Adding a class sprite:** add a `CharacterStyle` (primary/secondary/accent colors, `hat`, `prop`, `wide`) to `CHARACTER_STYLES` in `src/art/sprites.ts`, keyed by `classId`. `ensureCharacterSprites` draws the 16x24 frames into a 6x3 sheet under `sprite:class:<classId>`; `WorldScene`, animation keys and the creation-screen portraits resolve it from the same `classId`, so class/quest data needs no changes.
+- **Adding an NPC role:** add a `CharacterStyle` to `NPC_ROLE_STYLES` in `src/art/npcs.ts` (and map the story role in `NPC_ROLE_BY_STORY_ROLE` if needed). `sprite:npc:<role>` reuses the same humanoid rig and idle/walk frames.
+- **Frame mapping:** frame 0–1 are idle (facing down); frames 2–17 are 4 walk frames each for down, left, right, up. `spriteFrameIndex`, `spriteFrameInfo`, `spriteFrameIndices` and `spriteFramePosition` in `src/art/sprites.ts` are pure and unit-tested.
+- **Terrain and props:** `src/art/tiles.ts` generates the `tile:*` textures consumed by `src/world/tileset.ts`; tile characters, indexes and collision rules stay unchanged.
+- **Canvas helpers and palette:** shared color constants live in `src/art/palette.ts` and 1px draw helpers in `src/art/pixel.ts`. Keep new art to 2–3 tones per material with ink outlines and no smoothing.
