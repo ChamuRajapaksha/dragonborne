@@ -33,11 +33,10 @@
 .hud-shell {
   position: relative;
   padding: var(--db-space-3);
-  border: 1px solid rgba(63, 47, 31, 0.75);
-  border-radius: var(--db-radius-lg);
-  background: linear-gradient(160deg, rgba(255, 250, 236, 0.96), rgba(236, 217, 173, 0.96));
-  box-shadow: 0 14px 30px rgba(20, 15, 9, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(2px);
+  border: var(--db-pixel-border-width) solid var(--db-pixel-ink);
+  border-radius: var(--db-radius-sm);
+  background: linear-gradient(180deg, rgba(255, 250, 236, 0.96), rgba(236, 217, 173, 0.96));
+  box-shadow: var(--db-pixel-shadow), 0 14px 30px rgba(20, 15, 9, 0.32);
 }
 
 /* --- Header: crest, name, level, gold ------------------------------------ */
@@ -57,9 +56,10 @@
   grid-row: span 2;
   width: 34px;
   height: 34px;
-  border: 1px solid var(--db-gold-strong);
-  border-radius: var(--db-radius-md);
+  border: var(--db-pixel-border-width) solid var(--db-pixel-ink);
+  border-radius: var(--db-radius-sm);
   background: var(--db-chip-ink);
+  box-shadow: 2px 2px 0 var(--db-pixel-gold-dark);
   color: var(--db-gold-bright);
 }
 
@@ -74,8 +74,8 @@
 .hud-name {
   overflow: hidden;
   color: var(--db-ink);
-  font-family: var(--db-font-serif);
-  font-size: 1.1rem;
+  font-family: var(--db-font-pixel);
+  font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.1;
   text-overflow: ellipsis;
@@ -84,6 +84,7 @@
 
 .db-hud-class,
 .hud-class {
+  font-family: var(--db-font-pixel);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -95,7 +96,7 @@
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
-  font-family: var(--db-font-serif);
+  font-family: var(--db-font-pixel);
   font-size: var(--db-text-sm);
   color: var(--db-ink-soft);
 }
@@ -120,9 +121,11 @@
 
 .hud-icon-btn,
 .hud-tab {
-  border: 1px solid rgba(63, 47, 31, 0.55);
-  background: rgba(255, 248, 232, 0.9);
+  border: var(--db-pixel-border-width) solid var(--db-pixel-ink);
+  background: var(--db-parchment-50);
+  box-shadow: 2px 2px 0 var(--db-pixel-ink);
   color: var(--db-ink);
+  font-family: var(--db-font-pixel);
   cursor: pointer;
 }
 
@@ -130,7 +133,7 @@
   width: 26px;
   height: 26px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: var(--db-radius-sm);
   font-size: 0.85rem;
   line-height: 1;
 }
@@ -148,21 +151,18 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: 999px;
-  font-family: var(--db-font-serif);
+  border-radius: var(--db-radius-sm);
   font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  box-shadow: var(--db-shadow-card);
 }
 
 .hud-tab-dot,
 .db-hud-collapsed-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border: 1px solid var(--db-pixel-ink);
   background: var(--db-ok-bright);
-  box-shadow: 0 0 8px rgba(143, 224, 164, 0.9);
 }
 
 /* --- XP bar --------------------------------------------------------------- */
@@ -176,22 +176,22 @@
 }
 
 .db-hud-xp-bar {
-  height: 6px;
-  border: 1px solid var(--db-border-soft);
-  border-radius: var(--db-radius-pill);
+  height: 8px;
+  border: var(--db-pixel-border-width) solid var(--db-pixel-ink);
+  border-radius: 0;
   background: var(--db-parchment-300);
   overflow: hidden;
 }
 
 .db-hud-xp-fill {
   height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--db-teal), var(--db-teal-bright));
+  background: var(--db-teal);
   transition: width var(--db-duration-base) var(--db-ease);
 }
 
 .db-hud-xp-detail,
 .hud-xp-detail {
+  font-family: var(--db-font-pixel);
   font-size: 0.72rem;
   color: #5a4631;
 }
@@ -235,11 +235,11 @@
   gap: 3px;
   margin-top: var(--db-space-2);
   padding: 8px 10px;
-  border: 1px solid rgba(115, 70, 6, 0.28);
-  border-left: 4px solid var(--db-gold);
-  border-radius: var(--db-radius-md);
-  background: rgba(255, 251, 240, 0.78);
-  box-shadow: var(--db-shadow-card);
+  border: var(--db-pixel-border-width) solid var(--db-pixel-ink);
+  border-left: 4px solid var(--db-pixel-gold-dark);
+  border-radius: var(--db-radius-sm);
+  background: rgba(255, 251, 240, 0.86);
+  box-shadow: 2px 2px 0 rgba(42, 31, 20, 0.28);
 }
 
 .db-hud-objective[hidden] {
@@ -247,6 +247,7 @@
 }
 
 .db-hud-objective-kicker {
+  font-family: var(--db-font-pixel);
   font-size: var(--db-text-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -255,7 +256,7 @@
 
 .db-hud-objective-title,
 .hud-objective-title {
-  font-family: var(--db-font-serif);
+  font-family: var(--db-font-pixel);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -351,10 +352,11 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(63, 47, 31, 0.25);
+  border-radius: var(--db-radius-sm);
+  border: var(--db-pixel-border-width) solid var(--db-pixel-ink);
   background: rgba(255, 248, 232, 0.9);
   color: #4a3828;
+  font-family: var(--db-font-pixel);
   font-size: 0.68rem;
   line-height: 1.3;
 }
@@ -383,11 +385,12 @@
   align-items: center;
   gap: 6px;
   padding: 5px 8px;
-  border: 1px solid rgba(63, 47, 31, 0.22);
-  border-radius: var(--db-radius-md);
-  background: rgba(255, 250, 236, 0.75);
+  border: var(--db-pixel-border-width) solid var(--db-pixel-ink);
+  border-radius: var(--db-radius-sm);
+  background: rgba(255, 250, 236, 0.85);
+  box-shadow: 2px 2px 0 rgba(42, 31, 20, 0.28);
   color: #3f2f1f;
-  font-family: var(--db-font-sans);
+  font-family: var(--db-font-pixel);
   font-size: 0.72rem;
   cursor: pointer;
 }
@@ -430,10 +433,10 @@
   max-height: 260px;
   margin-top: 10px;
   padding: var(--db-space-3);
-  border: 1px solid rgba(63, 47, 31, 0.35);
-  border-radius: var(--db-radius-md);
+  border: var(--db-pixel-border-width) solid var(--db-pixel-ink);
+  border-radius: var(--db-radius-sm);
   background: rgba(255, 248, 232, 0.96);
-  box-shadow: var(--db-shadow-card);
+  box-shadow: var(--db-pixel-shadow);
   overflow-y: auto;
 }
 
@@ -505,16 +508,16 @@
   align-items: center;
   gap: var(--db-space-2);
   padding: 8px 12px;
-  border: 1px solid var(--db-gold-strong);
-  border-radius: var(--db-radius-pill);
+  border: var(--db-pixel-border-width) solid var(--db-pixel-ink);
+  border-radius: var(--db-radius-sm);
   background: var(--db-chip-ink);
   color: var(--db-gold-bright);
-  font-family: var(--db-font-serif);
+  font-family: var(--db-font-pixel);
   font-size: var(--db-text-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: var(--db-shadow-card);
+  box-shadow: var(--db-pixel-shadow);
 }
 
 /* --- Compact / narrow ----------------------------------------------------- */
