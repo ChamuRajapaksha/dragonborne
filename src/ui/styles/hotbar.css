@@ -13,11 +13,10 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border: 1px solid rgba(63, 47, 31, 0.72);
-  border-radius: 14px;
+  border: var(--db-pixel-border-width) solid var(--db-pixel-ink);
+  border-radius: var(--db-radius-sm);
   background: linear-gradient(180deg, rgba(255, 250, 236, 0.96), rgba(232, 211, 161, 0.96));
-  box-shadow: 0 10px 28px rgba(20, 15, 9, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(2px);
+  box-shadow: var(--db-pixel-shadow), 0 10px 28px rgba(20, 15, 9, 0.35);
 }
 
 .hotbar-slot,
@@ -28,25 +27,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(63, 47, 31, 0.45);
-  border-radius: 10px;
-  background: rgba(255, 252, 244, 0.9);
+  border: var(--db-pixel-border-width) solid var(--db-pixel-ink);
+  border-radius: 0;
+  background: var(--db-parchment-50);
   color: var(--db-ink);
-  box-shadow: inset 0 1px 2px rgba(74, 56, 32, 0.12);
+  box-shadow: inset 2px 2px 0 rgba(42, 31, 20, 0.16);
   overflow: hidden;
 }
 
 .hotbar-slot:hover,
 .db-hotbar-slot:hover {
-  border-color: rgba(31, 127, 120, 0.6);
+  border-color: var(--db-teal-strong);
   background: #fffaf0;
 }
 
 .hotbar-slot.inv-slot-selected,
 .db-hotbar-slot.inv-slot-selected {
-  border-color: #1a6d66;
-  box-shadow: 0 0 0 2px rgba(31, 127, 120, 0.22), inset 0 0 0 1px rgba(31, 127, 120, 0.45);
-  background: linear-gradient(180deg, rgba(125, 216, 202, 0.16), rgba(255, 252, 244, 0.96));
+  border-color: var(--db-pixel-ink);
+  box-shadow: inset 0 0 0 2px var(--db-pixel-gold), 0 0 0 2px var(--db-pixel-gold-dark);
+  background: linear-gradient(180deg, var(--db-gold-wash), var(--db-parchment-50));
 }
 
 .hotbar-slot.inv-slot-empty,
@@ -59,7 +58,7 @@
   position: absolute;
   top: 3px;
   left: 5px;
-  font-family: var(--db-font-mono);
+  font-family: var(--db-font-pixel);
   font-size: 0.62rem;
   font-weight: 700;
   color: #6a543c;
@@ -84,9 +83,11 @@
   bottom: 3px;
   min-width: 16px;
   padding: 1px 4px;
-  border-radius: 999px;
-  background: rgba(42, 32, 22, 0.86);
+  border: 1px solid var(--db-pixel-ink);
+  border-radius: 0;
+  background: var(--db-chip-ink);
   color: #fff8e8;
+  font-family: var(--db-font-pixel);
   font-size: 0.62rem;
   font-weight: 700;
   line-height: 1.2;
