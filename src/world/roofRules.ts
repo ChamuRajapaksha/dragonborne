@@ -10,7 +10,7 @@ export interface RoofFootprint {
 export type RoofViolation =
   | { kind: 'out-of-bounds'; roomId: string }
   | { kind: 'stray-roof'; x: number; y: number }
-  | { kind: 'missing-roof'; roomId: string; x: number; y: number }
+  | { kind: 'missing-roof'; roomId: string }
   | { kind: 'overlap'; roomIds: readonly [string, string] }
   | { kind: 'wall'; roomId: string; x: number; y: number }
 
@@ -50,15 +50,15 @@ export function roofFootprintForRoom(
   const x = room.bounds.x - 1
   const width = room.bounds.width + 2
   const bottom = doorRowFor(room)
-  let top = room.bounds.y - 2
+  let top = room.bounds.y - 1
 
   if (rows) {
     let candidate = room.bounds.y - 1
     while (candidate >= 0) {
-      let shingled = true
+      let shingled = false
       for (let column = x; column < x + width; column += 1) {
-        if (rows[candidate]?.[column] !== 'r') {
-          shingled = false
+        if (rows[candidate]?.[column] === 'r') {
+          shingled = true
           break
         }
       }
@@ -80,41 +80,50 @@ function contains(footprint: RoofFootprint, x: number, y: number): boolean {
   )
 }
 
+function touchesFootprint(footprint: RoofFootprint, x: number, y: number): boolean {
+  return (
+    x >= footprint.x - 1 &&
+    x <= footprint.x + footprint.width &&
+    y >= footprint.y - 1 &&
+    y <= footprint.y + footprint.height
+  )
+}
+
 export function findRoofViolations(
   rows: readonly string[],
   rooms: readonly AreaRoom[],
 ): RoofViolation[] {
   const violations: RoofViolation[] = []
   const footprints = rooms.map((room) => ({ room, footprint: roofFootprintForRoom(room, rows) }))
+  const width = rows[0]?.length ?? 0
 
   for (const { room, footprint } of footprints) {
     if (
       footprint.x < 0 ||
       footprint.y < 0 ||
-      footprint.x + footprint.width > rows[0].length ||
+      footprint.x + footprint.width > width ||
       footprint.y + footprint.height > rows.length
     ) {
       violations.push({ kind: 'out-of-bounds', roomId: room.id })
       continue
     }
 
-    for (let y = footprint.y; y < room.bounds.y - 1; y += 1) {
+    let hasEave = false
+    for (let y = footprint.y; y < room.bounds.y; y += 1) {
       for (let x = footprint.x; x < footprint.x + footprint.width; x += 1) {
-        if (rows[y][x] !== 'r') {
-          violations.push({ kind: 'missing-roof', roomId: room.id, x, y })
-        }
+        if (rows[y][x] === 'r') hasEave = true
       }
     }
+    if (!hasEave) violations.push({ kind: 'missing-roof', roomId: room.id })
 
     const doorTiles = new Set(room.doors.map((door) => `${door.x},${door.y}`))
-    for (let y = room.bounds.y - 1; y < footprint.y + footprint.height; y += 1) {
+    for (let y = room.bounds.y; y < footprint.y + footprint.height; y += 1) {
       for (let x = footprint.x; x < footprint.x + footprint.width; x += 1) {
-        const expected =
-          interiorContains(room, x, y)
-            ? 'f'
-            : doorTiles.has(`${x},${y}`)
-              ? 'd'
-              : 'w'
+        const expected = interiorContains(room, x, y)
+          ? 'f'
+          : doorTiles.has(`${x},${y}`)
+            ? 'd'
+            : 'w'
         if (rows[y][x] !== expected) {
           violations.push({ kind: 'wall', roomId: room.id, x, y })
         }
@@ -124,7 +133,12 @@ export function findRoofViolations(
 
   for (let y = 0; y < rows.length; y += 1) {
     for (let x = 0; x < rows[y].length; x += 1) {
-      if (rows[y][x] === 'r' && !footprints.some(({ footprint }) => contains(footprint, x, y))) {
+      if (
+        rows[y][x] === 'r' &&
+        !footprints.some(
+          ({ footprint }) => contains(footprint, x, y) || touchesFootprint(footprint, x, y),
+        )
+      ) {
         violations.push({ kind: 'stray-roof', x, y })
       }
     }
@@ -137,8 +151,8 @@ export function findRoofViolations(
       const overlaps =
         a.footprint.x < b.footprint.x + b.footprint.width &&
         b.footprint.x < a.footprint.x + a.footprint.width &&
-        a.footprint.y < b.footprint.y + b.footprint.height &&
-        b.footprint.y < a.footprint.y + a.footprint.height
+        Math.max(a.room.bounds.y, b.room.bounds.y) <
+          Math.min(a.footprint.y + a.footprint.height, b.footprint.y + b.footprint.height)
       if (overlaps) {
         violations.push({ kind: 'overlap', roomIds: [a.room.id, b.room.id] })
       }
