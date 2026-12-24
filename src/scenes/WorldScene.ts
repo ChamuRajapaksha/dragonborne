@@ -127,10 +127,11 @@ import {
   isStumpTile,
   isTreeTrunkTile,
 } from '../world/tileset'
+import { buildRoofs, depthForY, type AreaRoofMarker } from '../world/buildArea'
 
 const NEW_CHARACTER_AREA_ID = 'forest'
 const INTERACT_RANGE = 55
-const PORTAL_RANGE = 26
+const PORTAL_RANGE = 34
 const IDLE_SAVE_SECONDS = 1.5
 const UNSAVED_POINT = Number.NaN
 const TORCH_FUEL_SAVE_INTERVAL_MS = 1000
@@ -141,14 +142,6 @@ const PICKAXE_ITEM_ID = 'pickaxe'
 const SAPLING_ITEM_ID = 'sapling'
 const WOOD_ITEM_ID = 'wood'
 const WOOD_YIELD = 3
-const Y_SORT_MIN_DEPTH = 1
-const Y_SORT_SPAN = 5
-const Y_SORT_REFERENCE_HEIGHT = 64 * TILE_SIZE
-
-function depthForY(y: number): number {
-  const clamped = Math.max(0, Math.min(Y_SORT_REFERENCE_HEIGHT, y))
-  return Y_SORT_MIN_DEPTH + (clamped / Y_SORT_REFERENCE_HEIGHT) * Y_SORT_SPAN
-}
 
 function introFlagKey(areaId: string): string {
   return `intro:${areaId}`
@@ -224,6 +217,7 @@ export default class WorldScene extends Phaser.Scene {
   private trackedQuest: QuestLogEntry | null = null
   private waypoint: Waypoint | null = null
   private npcMarkers: AreaNpcMarker[] = []
+  private roofMarkers: AreaRoofMarker[] = []
   private activeEscort: EscortProgress | null = null
   private portalMarkers: AreaPortalMarker[] = []
   /** Items lying in the area, kept live so pickups can remove them. */
@@ -287,6 +281,7 @@ export default class WorldScene extends Phaser.Scene {
     this.movementState = createMovementState()
     this.activeMovementProfileId = ''
     this.npcMarkers = []
+    this.roofMarkers = []
     this.activeEscort = null
     this.portalMarkers = []
     this.itemMarkers = []
@@ -402,12 +397,15 @@ export default class WorldScene extends Phaser.Scene {
             },
           }
         : undefined
+    this.roofMarkers = buildRoofs(this, area)
     this.npcMarkers = buildMarkers(this, area, this.terrain, escortOverride)
     this.ensureCharacterAnimations()
     this.portalMarkers = buildPortals(this, area)
     this.itemMarkers = buildItems(this, area)
     this.chestMarkers = buildChests(this, area)
     this.stationMarkers = buildStations(this, area)
+    this.updateRoofVisibility(this.currentRoom())
+    this.updateNpcSchedule(this.currentRoom())
     this.updateDepthSort()
     this.waypoint = this.resolveWaypoint(area)
 
@@ -575,14 +573,35 @@ export default class WorldScene extends Phaser.Scene {
     this.ambientOverlay.update(ambientAt(this.clock.totalMinutes))
   }
 
-  /** Hides and reveals NPC markers as the clock crosses their posted hours. */
-  private updateNpcSchedule(): void {
+  /** Hides interior floors, chests and stations unless the player is inside. */
+  private updateRoofVisibility(room: AreaRoom | null): void {
+    for (const roof of this.roofMarkers) {
+      const open = room?.id === roof.roomId
+      roof.object.setVisible(!open)
+      for (const facade of roof.facades) facade.setVisible(!open)
+    }
+    for (const marker of this.chestMarkers) {
+      marker.object.setVisible(marker.roomId === null || marker.roomId === room?.id)
+    }
+    for (const marker of this.stationMarkers) {
+      const visible = marker.roomId === null || marker.roomId === room?.id
+      marker.object.setVisible(visible)
+      marker.label.setVisible(visible)
+    }
+  }
+
+  /** Hides and reveals NPC markers by schedule and by whether they are indoors. */
+  private updateNpcSchedule(room: AreaRoom | null): void {
     for (const marker of this.npcMarkers) {
       const npc = getNpcById(marker.npcId)
       const active = npc ? isNpcActive(npc, this.clock.totalMinutes) : false
-      if (marker.object.visible === active) continue
-      marker.object.setVisible(active)
-      marker.label.setVisible(active)
+      marker.scheduleActive = active
+      const escorted = this.activeEscort?.npcId === marker.npcId
+      const indoorsElsewhere = marker.roomId !== null && marker.roomId !== room?.id
+      const visible = active && (!indoorsElsewhere || escorted)
+      if (marker.object.visible === visible) continue
+      marker.object.setVisible(visible)
+      marker.label.setVisible(visible)
     }
   }
 
@@ -650,12 +669,16 @@ export default class WorldScene extends Phaser.Scene {
   private useDoor(entry: { door: AreaRoomDoor; room: AreaRoom }): void {
     const room = this.currentRoom()
     if (room) {
-      this.teleportTo(tileToWorld(entry.door.outside))
+    this.teleportTo(tileToWorld(entry.door.outside))
       this.refreshHudAreaName()
+      this.updateRoofVisibility(this.currentRoom())
+      this.updateNpcSchedule(this.currentRoom())
       return
     }
     this.teleportTo(tileToWorld(entry.room.spawn))
     this.refreshHudAreaName()
+    this.updateRoofVisibility(this.currentRoom())
+    this.updateNpcSchedule(this.currentRoom())
   }
 
   private teleportTo(point: { x: number; y: number }): void {
@@ -1062,7 +1085,11 @@ export default class WorldScene extends Phaser.Scene {
     this.selectHotbarSlotFromKeys()
     this.trackIdleSave(delta)
     this.syncHud()
-    this.updateNpcSchedule()
+    const postMoveRoom = this.currentRoom()
+    this.syncAreaBanner(postMoveRoom)
+    this.updateRoomDim(postMoveRoom)
+    this.updateRoofVisibility(postMoveRoom)
+    this.updateNpcSchedule(postMoveRoom)
 
     const portal = this.findPortalUnderfoot()
     const nearest = this.findNearestNpc()
