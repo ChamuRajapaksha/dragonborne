@@ -17,9 +17,10 @@ export function showActionPrompt(input: ActionPromptInput): void {
   }
   el.className = `db-action-prompt ${view.tone === 'warn' ? 'db-action-prompt--warn' : ''}`.trim()
   el.innerHTML = `
-    <span class="db-action-prompt-key">${escapeHtml(view.key)}</span>
-    <span class="db-action-prompt-label">${escapeHtml(view.label)}</span>
-    ${view.requirement ? `<span class="db-action-prompt-req">${escapeHtml(view.requirement)}</span>` : ''}
+    <span class="db-action-prompt-key db-pixel">${escapeHtml(view.key)}</span>
+    <span class="db-action-prompt-glyph" aria-hidden="true">◆</span>
+    <span class="db-action-prompt-label db-pixel">${escapeHtml(view.label)}</span>
+    ${view.requirement ? `<span class="db-action-prompt-req db-pixel">${escapeHtml(view.requirement)}</span>` : ''}
   `
 }
 
