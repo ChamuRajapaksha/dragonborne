@@ -57,7 +57,81 @@ export interface AreaChestPlacement {
   onceFlag?: boolean
 }
 
-export const VILLAGE_MAP = [
+interface Plaza {
+  x: number
+  y: number
+  radius: number
+}
+
+function groundHash(x: number, y: number, salt: number): number {
+  let hash = (Math.imul(x + 1, 0x27d4eb2d) ^ Math.imul(y + 1, 0x165667b1) ^ salt) >>> 0
+  hash = Math.imul(hash ^ (hash >>> 15), 0x85ebca6b) >>> 0
+  return (hash ^ (hash >>> 13)) >>> 0
+}
+
+function groundNoise(x: number, y: number, scale: number, salt: number): number {
+  const sx = x / scale
+  const sy = y / scale
+  const x0 = Math.floor(sx)
+  const y0 = Math.floor(sy)
+  const tx = (sx - x0) * (sx - x0) * (3 - 2 * (sx - x0))
+  const ty = (sy - y0) * (sy - y0) * (3 - 2 * (sy - y0))
+  const unit = (cx: number, cy: number) => (groundHash(cx, cy, salt) % 10000) / 10000
+  const top = unit(x0, y0) * (1 - tx) + unit(x0 + 1, y0) * tx
+  const bottom = unit(x0, y0 + 1) * (1 - tx) + unit(x0 + 1, y0 + 1) * tx
+  return top * (1 - ty) + bottom * ty
+}
+
+/**
+ * Lays cobblestone plazas around waystones and doorsteps, then dresses plain
+ * grass in coherent flower, leaf and pebble patches plus reeds along water.
+ * Every added character is walkable, so reachability rules are unchanged.
+ */
+function dressGround(
+  rows: readonly string[],
+  plazas: readonly Plaza[],
+  seed: number,
+  avoidRows: readonly number[] = [],
+): readonly string[] {
+  const grid = rows.map((row) => row.split(''))
+
+  for (const plaza of plazas) {
+    for (let dy = -plaza.radius; dy <= plaza.radius; dy += 1) {
+      for (let dx = -plaza.radius; dx <= plaza.radius; dx += 1) {
+        if (dx === 0 && dy === 0) continue
+        if (Math.abs(dx) + Math.abs(dy) > plaza.radius + 1) continue
+        const y = plaza.y + dy
+        const x = plaza.x + dx
+        if (avoidRows.includes(y)) continue
+        const tile = grid[y]?.[x]
+        if (tile === '.' || tile === ',' || tile === '-') grid[y][x] = '='
+      }
+    }
+  }
+
+  for (let y = 1; y < grid.length - 1; y += 1) {
+    for (let x = 1; x < grid[y].length - 1; x += 1) {
+      if (grid[y][x] !== '.') continue
+      const patch = groundNoise(x, y, 6, seed)
+      if (patch > 0.76) {
+        grid[y][x] = ':'
+      } else if (patch < 0.19) {
+        grid[y][x] = ';'
+      } else if (groundNoise(x, y, 5, seed + 7) > 0.81) {
+        grid[y][x] = '^'
+      } else if (
+        groundHash(x, y, seed) % 2 === 0 &&
+        [grid[y - 1][x], grid[y + 1][x], grid[y][x - 1], grid[y][x + 1]].includes('~')
+      ) {
+        grid[y][x] = '"'
+      }
+    }
+  }
+
+  return grid.map((row) => row.join(''))
+}
+
+export const VILLAGE_MAP = dressGround([
 'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
 'T......,.................b..................rrrrrrrrr......,...T',
 'T....,.................,kkrrrrrrrrrrrb......rrrrrrrrr.........,T',
@@ -105,13 +179,25 @@ export const VILLAGE_MAP = [
 'T.b...b.,....b.........wwwwdwwww--..t.bb------------wwwdwww--.,T',
 'Tb...bb.....t......,..........................-------.....b..b.T',
 'T.,.......,....,..,...........,...............b,...............T',
-'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-]
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+], [
+  { x: 2, y: 37, radius: 2 },
+  { x: 30, y: 37, radius: 2 },
+  { x: 9, y: 16, radius: 1 },
+  { x: 56, y: 25, radius: 1 },
+  { x: 27, y: 45, radius: 1 },
+  { x: 48, y: 7, radius: 1 },
+  { x: 9, y: 34, radius: 1 },
+  { x: 9, y: 25, radius: 1 },
+  { x: 55, y: 45, radius: 1 },
+  { x: 31, y: 9, radius: 1 },
+  { x: 20, y: 34, radius: 1 },
+], 11)
 
 export const PLAINS_WIDTH = 64
 export const PLAINS_HEIGHT = 40
 
-export const PLAINS_MAP = [
+export const PLAINS_MAP = dressGround([
 'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
 'T.............................---..............................T',
 'T.............................---..............................T',
@@ -151,8 +237,12 @@ export const PLAINS_MAP = [
 'T.......#..#..#...............---..............................T',
 'T.............................---..............................T',
 'T.............................---..............................T',
-'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-]
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+], [
+  { x: 2, y: 20, radius: 2 },
+  { x: 61, y: 20, radius: 2 },
+  { x: 40, y: 17, radius: 1 },
+], 29)
 
 export const FOREST_SPAWN: TilePoint = { x: 11, y: 24 }
 export const VILLAGE_SPAWN: TilePoint = { x: 50, y: 37 }
@@ -179,14 +269,14 @@ export const FOREST_PORTALS: readonly Portal[] = [
     x: 62,
     y: 24,
     toAreaId: 'village',
-    toSpawn: { x: 4, y: 37 },
+    toSpawn: { x: 2, y: 37 },
     label: 'To Emberhold',
   },
   {
     x: 5,
     y: 24,
     toAreaId: 'cave',
-    toSpawn: { x: 6, y: 16 },
+    toSpawn: { x: 4, y: 18 },
     label: 'To the Crystal Cave',
   },
   {
@@ -203,7 +293,7 @@ export const VILLAGE_PORTALS: readonly Portal[] = [
     x: 2,
     y: 37,
     toAreaId: 'forest',
-    toSpawn: { x: 60, y: 24 },
+    toSpawn: { x: 62, y: 24 },
     label: 'To the Thornwood',
   },
   {
@@ -231,7 +321,7 @@ export const PLAINS_PORTALS: readonly Portal[] = [
     x: 61,
     y: 20,
     toAreaId: 'village',
-    toSpawn: { x: 29, y: 37 },
+    toSpawn: { x: 30, y: 37 },
     label: 'To Emberhold',
   },
 ]
@@ -380,7 +470,7 @@ export const CAVE_PORTALS: readonly Portal[] = [
     x: 4,
     y: 18,
     toAreaId: 'forest',
-    toSpawn: { x: 6, y: 24 },
+    toSpawn: { x: 5, y: 24 },
     label: 'To the Thornwood',
   },
 ]
