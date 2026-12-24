@@ -281,7 +281,7 @@ export const FOREST_PORTALS: readonly Portal[] = [
   },
   {
     x: 58,
-    y: 24,
+    y: 33,
     toAreaId: 'plains',
     toSpawn: { x: 2, y: 20 },
     label: 'To the Amber Plains',
@@ -314,7 +314,7 @@ export const PLAINS_PORTALS: readonly Portal[] = [
     x: 2,
     y: 20,
     toAreaId: 'forest',
-    toSpawn: { x: 58, y: 24 },
+    toSpawn: { x: 58, y: 33 },
     label: 'To the Thornwood',
   },
   {
