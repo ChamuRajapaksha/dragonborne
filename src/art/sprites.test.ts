@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
+import { CLASSES } from '../character/classes'
 import {
+  CHARACTER_STYLES,
   SPRITE_FRAME_COUNT,
+  SPRITE_FRAME_HEIGHT,
+  SPRITE_FRAME_WIDTH,
+  SPRITE_SHEET_COLUMNS,
+  SPRITE_SHEET_ROWS,
+  SPRITE_DIRECTIONS,
   characterAnimationKey,
   characterSpriteKey,
   spriteFrameIndex,
@@ -48,5 +55,39 @@ describe('sprite frame layout', () => {
     expect(characterSpriteKey('mage')).toBe('sprite:class:mage')
     expect(characterAnimationKey('mage', 'idle')).toBe('sprite:class:mage:idle')
     expect(characterAnimationKey('warrior', 'walk', 'left')).toBe('sprite:class:warrior:walk:left')
+  })
+
+  it('round-trips all 18 frames between index and animation metadata', () => {
+    for (let index = 0; index < SPRITE_FRAME_COUNT; index += 1) {
+      const info = spriteFrameInfo(index)
+      expect(spriteFrameIndex(info.animation, info.direction, info.frame)).toBe(index)
+      const { x, y } = spriteFramePosition(index)
+      expect(x % SPRITE_FRAME_WIDTH).toBe(0)
+      expect(y % SPRITE_FRAME_HEIGHT).toBe(0)
+      expect(x).toBeLessThan(SPRITE_FRAME_WIDTH * SPRITE_SHEET_COLUMNS)
+      expect(y).toBeLessThan(SPRITE_FRAME_HEIGHT * SPRITE_SHEET_ROWS)
+    }
+  })
+
+  it('maps every direction to a contiguous four-frame walk range', () => {
+    SPRITE_DIRECTIONS.forEach((direction, directionIndex) => {
+      const start = 2 + directionIndex * 4
+      expect(spriteFrameIndices('walk', direction)).toEqual([start, start + 1, start + 2, start + 3])
+      for (let frame = 0; frame < 4; frame += 1) {
+        expect(spriteFrameInfo(start + frame)).toEqual({ animation: 'walk', direction, frame })
+      }
+    })
+  })
+
+  it('normalizes out-of-range frame positions', () => {
+    expect(spriteFramePosition(SPRITE_FRAME_COUNT + 3)).toEqual(spriteFramePosition(3))
+    expect(spriteFramePosition(-SPRITE_FRAME_COUNT - 2)).toEqual(spriteFramePosition(16))
+  })
+
+  it('defines a character style for every class', () => {
+    expect(CLASSES.length).toBeGreaterThan(0)
+    for (const entry of CLASSES) {
+      expect(CHARACTER_STYLES[entry.id]).toBeDefined()
+    }
   })
 })
