@@ -20,7 +20,10 @@ export function showAreaBanner(label: string): void {
     document.body.appendChild(banner)
   }
 
-  banner.innerHTML = `<div class="db-area-banner-kicker">Entered</div><div class="db-area-banner-title">${escapeHtml(label)}</div>`
+  banner.innerHTML = `<div class="db-area-banner-kicker">◆ Entered ◆</div><div class="db-area-banner-title">${escapeHtml(label)}</div>`
+  banner.style.animation = 'none'
+  void banner.offsetWidth
+  banner.style.animation = ''
 
   if (hideTimer !== null) window.clearTimeout(hideTimer)
   hideTimer = window.setTimeout(() => {
