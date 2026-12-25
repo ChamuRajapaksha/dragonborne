@@ -5,7 +5,13 @@ import { getNpcById } from '../story'
 import { getCraftStation } from '../crafting'
 import { getItemById } from '../inventory'
 import { npcSpriteKey } from '../art/npcs'
-import { doorFacadeTextureKey, roofSheetTextureKey, tileTextureKey } from '../art/tiles'
+import {
+  doorFacadeTextureKey,
+  portalPlinthTextureKey,
+  roofSheetTextureKey,
+  tileTextureKey,
+  waystoneTextureKey,
+} from '../art/tiles'
 import { chopFlagKey, getProgressFlag, mineFlagKey, pickupFlagKey } from './progress'
 import { roofFootprintForRoom, roomIdAt } from './roofRules'
 import { detailTileIndex } from './terrainDetail'
@@ -259,15 +265,47 @@ export function buildPortals(
 
     const { x, y } = tileToWorld(portal)
 
-    scene.add
-      .rectangle(x, y, 32, 32, 0x7a4fd6, 0.4)
-      .setStrokeStyle(2, 0xd9c6ff)
-      .setDepth(1)
+    const plinth = scene.add
+      .image(x, y + 2, portalPlinthTextureKey())
+      .setDisplaySize(32, 32)
+      .setDepth(depthForY(y) - 0.05)
+      .setAlpha(0.96)
+
+    const stone = scene.add
+      .image(x, y - 8, waystoneTextureKey())
+      .setOrigin(0.5, 0.8)
+      .setDisplaySize(28, 36)
+      .setDepth(depthForY(y - 8))
 
     scene.add
-      .text(x, y + 16, portal.label, { color: '#d9c6ff', fontSize: '12px' })
+      .text(x, y + 18, portal.label, {
+        color: '#f7ecd0',
+        fontSize: '11px',
+        backgroundColor: '#221c0f',
+        padding: { x: 4, y: 2 },
+      })
       .setOrigin(0.5, 0)
-      .setDepth(2)
+      .setDepth(depthForY(y - 8) + 0.02)
+
+    // Nudge the stone into a gentle idle pulse so the waystone reads alive
+    // without adding a gameplay hint dependency.
+    scene.tweens.add({
+      targets: stone,
+      y: y - 10,
+      alpha: 0.92,
+      duration: 1200 + (portal.x % 5) * 90,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.InOut',
+    })
+    scene.tweens.add({
+      targets: plinth,
+      alpha: 0.84,
+      duration: 900 + (portal.y % 4) * 110,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.InOut',
+    })
 
     return {
       toAreaId: destination.id,
