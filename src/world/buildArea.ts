@@ -10,10 +10,11 @@ import {
   portalPlinthTextureKey,
   roofSheetTextureKey,
   tileTextureKey,
+  wallBandTextureKey,
   waystoneTextureKey,
 } from '../art/tiles'
 import { chopFlagKey, getProgressFlag, mineFlagKey, pickupFlagKey } from './progress'
-import { roofFootprintForRoom, roomIdAt } from './roofRules'
+import { roofFootprintForRoom, roomIdAt, wallBandForRoom } from './roofRules'
 import { detailTileIndex } from './terrainDetail'
 import {
   COLLIDING_TILE_FRAMES,
@@ -46,6 +47,7 @@ export interface AreaRoofMarker {
   width: number
   height: number
   object: Phaser.GameObjects.TileSprite
+  walls: readonly Phaser.GameObjects.TileSprite[]
   facades: readonly Phaser.GameObjects.Image[]
 }
 
@@ -204,6 +206,20 @@ export function buildRoofs(
       .setOrigin(0, 0)
       .setDepth(depth)
 
+    const band = wallBandForRoom(room, rows)
+    const walls = [
+      scene.add
+        .tileSprite(
+          band.x * TILE_SIZE,
+          band.y * TILE_SIZE,
+          band.width * TILE_SIZE,
+          TILE_SIZE,
+          wallBandTextureKey(),
+        )
+        .setOrigin(0, 0)
+        .setDepth(depth + 0.01),
+    ]
+
     const facades = room.doors.map((door) =>
       scene.add
         .image(door.x * TILE_SIZE, door.y * TILE_SIZE, doorFacadeTextureKey())
@@ -212,7 +228,7 @@ export function buildRoofs(
         .setDepth(depth + 0.02),
     )
 
-    return { roomId: room.id, x, y, width, height, object, facades }
+    return { roomId: room.id, x, y, width, height, object, walls, facades }
   })
 }
 
