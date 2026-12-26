@@ -167,7 +167,7 @@ export const VILLAGE_MAP = dressGround([
 'T.---wfffffffwwwffffffffffw......,..,...---------------------..T',
 'T.---wwwwdwwww.wwwwwdwwwwwwb..........-------------------------T',
 'T.---.........,...........,...........-------------------------T',
-'T,---...,,,...,...............=......--------------------------T',
+'T,---...,,,...,.....................=--------------------------T',
 'T--------------------------------------------------------------T',
 'T--------------------------------------------------------------T',
 'T--------------------------------------------------------------T',
@@ -182,7 +182,7 @@ export const VILLAGE_MAP = dressGround([
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
 ], [
   { x: 2, y: 39, radius: 2 },
-  { x: 30, y: 35, radius: 2 },
+  { x: 36, y: 35, radius: 2 },
   { x: 9, y: 16, radius: 1 },
   { x: 56, y: 25, radius: 1 },
   { x: 27, y: 45, radius: 1 },
@@ -297,7 +297,7 @@ export const VILLAGE_PORTALS: readonly Portal[] = [
     label: 'To the Thornwood',
   },
   {
-    x: 30,
+    x: 36,
     y: 35,
     toAreaId: 'plains',
     toSpawn: { x: 61, y: 18 },
@@ -321,7 +321,7 @@ export const PLAINS_PORTALS: readonly Portal[] = [
     x: 61,
     y: 18,
     toAreaId: 'village',
-    toSpawn: { x: 30, y: 35 },
+    toSpawn: { x: 36, y: 35 },
     label: 'To Emberhold',
   },
 ]
