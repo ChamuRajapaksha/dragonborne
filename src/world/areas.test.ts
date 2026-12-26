@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CAVE_HEIGHT, CAVE_SKELETON, CAVE_WIDTH, generateCaveMap } from './caveGen'
-import { generateForestMap } from './forestGen'
+import { FOREST_SKELETON, generateForestMap } from './forestGen'
 import { findMapViolations, unreachedTiles } from './mapRules'
 import {
   CAVE_CHESTS,
@@ -178,10 +178,11 @@ describe('plains layout', () => {
     expect(unreachedTiles(PLAINS_MAP, PLAINS_SPAWN)).toEqual([])
   })
 
-  it('places both exits on the main road', () => {
+  it('places both exits on cobbled plazas beside the main road', () => {
     expect(PLAINS_PORTALS.map((portal) => portal.toAreaId).sort()).toEqual(['forest', 'village'])
     for (const portal of PLAINS_PORTALS) {
-      expect(PLAINS_MAP[portal.y]?.[portal.x]).toBe('-')
+      expect(PLAINS_MAP[portal.y]?.[portal.x]).toBe('=')
+      expect(['-', '=']).toContain(PLAINS_MAP[portal.y + 1]?.[portal.x])
     }
   })
 
@@ -211,10 +212,10 @@ describe('forest main corridor', () => {
 describe('cave portal position', () => {
   const cavePortal = FOREST_PORTALS.find((portal) => portal.toAreaId === 'cave')
 
-  it('sits west of the forest spawn', () => {
+  it('sits west of the forest spawn on a cobbled approach', () => {
     expect(cavePortal).toBeDefined()
     expect(cavePortal?.x).toBeLessThan(FOREST_SPAWN.x)
-    expect(cavePortal?.y).toBe(FOREST_SPAWN.y)
+    expect(FOREST_SKELETON[cavePortal?.y ?? 0]?.[cavePortal?.x ?? 0]).toBe('=')
   })
 
   it('lands on a walkable, reachable tile on every generated forest seed', () => {
