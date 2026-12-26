@@ -9,7 +9,13 @@ import {
   VILLAGE_PORTALS,
   type Portal,
 } from './maps'
-import { PORTAL_MIN_SPACING, findPortalViolations } from './portalRules'
+import {
+  PORTAL_HOUSE_CLEARANCE,
+  PORTAL_MIN_SPACING,
+  PORTAL_ROAD_REACH,
+  findPortalClearanceViolations,
+  findPortalViolations,
+} from './portalRules'
 import { CAVE_SKELETON, generateCaveMap } from './caveGen'
 import { FOREST_SKELETON, generateForestMap } from './forestGen'
 
@@ -119,6 +125,49 @@ describe('portal placement rules', () => {
         }
       }
     }
+  })
+
+  it('keeps every waystone clear of buildings and beside a road', () => {
+    for (const seed of [1, 7, 42, 1337, 20260]) {
+      const maps: Readonly<Record<string, readonly string[]>> = {
+        ...AREA_MAPS,
+        forest: generateForestMap(seed),
+        cave: generateCaveMap(seed),
+      }
+      for (const areaId of AREA_IDS) {
+        if (areaId === 'cave') continue
+        expect(
+          findPortalClearanceViolations(
+            areaId,
+            maps[areaId] as readonly string[],
+            PORTALS_BY_AREA[areaId] as readonly Portal[],
+          ),
+          `${areaId} seed ${seed}`,
+        ).toEqual([])
+      }
+    }
+    expect(PORTAL_HOUSE_CLEARANCE).toBe(2)
+    expect(PORTAL_ROAD_REACH).toBe(2)
+  })
+
+  it('flags a waystone crowded against a building wall', () => {
+    const rows = ['TTTTTTTTTTT', 'T---------T', 'Tww.......T', 'Tww=......T', 'TTTTTTTTTTT']
+    const portals: readonly Portal[] = [
+      { x: 3, y: 3, toAreaId: 'plains', toSpawn: { x: 61, y: 18 }, label: 'Crowded' },
+    ]
+    expect(findPortalClearanceViolations('village', rows, portals)).toEqual([
+      { kind: 'near-building', areaId: 'village', x: 3, y: 3, distance: 1 },
+    ])
+  })
+
+  it('flags a waystone stranded away from any road', () => {
+    const rows = ['TTTTTTTTTTT', 'T---------T', 'T.........T', 'T.........T', 'T..=......T', 'TTTTTTTTTTT']
+    const portals: readonly Portal[] = [
+      { x: 3, y: 4, toAreaId: 'forest', toSpawn: { x: 2, y: 2 }, label: 'Stranded' },
+    ]
+    expect(findPortalClearanceViolations('test', rows, portals)).toEqual([
+      { kind: 'far-from-road', areaId: 'test', x: 3, y: 4 },
+    ])
   })
 
   it('flags two portals closer than the minimum spacing', () => {
