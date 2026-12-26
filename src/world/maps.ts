@@ -167,11 +167,11 @@ export const VILLAGE_MAP = dressGround([
 'T.---wfffffffwwwffffffffffw......,..,...---------------------..T',
 'T.---wwwwdwwww.wwwwwdwwwwwwb..........-------------------------T',
 'T.---.........,...........,...........-------------------------T',
-'T,---...,,,...,......................--------------------------T',
+'T,---...,,,...,...............=......--------------------------T',
 'T--------------------------------------------------------------T',
 'T--------------------------------------------------------------T',
 'T--------------------------------------------------------------T',
-'T..,.....,.....,.......rrrrrrrrr...,.--------------------------T',
+'T.=,.....,.....,.......rrrrrrrrr...,.--------------------------T',
 'T...................,..rrrrrrrrr--....--------------rrrrrrr----T',
 'T,..b.b.....,.b.,..b...wfffffffw----..--------------wfffffw----T',
 'T............,.........wfffffffw-----,..------------wfffffw--..T',
@@ -181,8 +181,8 @@ export const VILLAGE_MAP = dressGround([
 'T.,.......,....,..,...........,...............b,...............T',
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
 ], [
-  { x: 2, y: 37, radius: 2 },
-  { x: 30, y: 37, radius: 2 },
+  { x: 2, y: 39, radius: 2 },
+  { x: 30, y: 35, radius: 2 },
   { x: 9, y: 16, radius: 1 },
   { x: 56, y: 25, radius: 1 },
   { x: 27, y: 45, radius: 1 },
@@ -216,7 +216,7 @@ export const PLAINS_MAP = dressGround([
 'T.............................---...............-..............T',
 'T.............................---.....fffff.....-..............T',
 'T.............................---.....fffff.....-..............T',
-'T.............................---.....ff-ff.....-..............T',
+'T.=...........................---.....ff-ff.....-............=.T',
 'T--------------------------------------------------------------T',
 'T--------------------------------------------------------------T',
 'T--------------------------------------------------------------T',
@@ -239,8 +239,8 @@ export const PLAINS_MAP = dressGround([
 'T.............................---..............................T',
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
 ], [
-  { x: 2, y: 20, radius: 2 },
-  { x: 61, y: 20, radius: 2 },
+  { x: 2, y: 18, radius: 2 },
+  { x: 61, y: 18, radius: 2 },
   { x: 40, y: 17, radius: 1 },
 ], 29)
 
@@ -266,24 +266,24 @@ export const VILLAGE_STATIONS: readonly AreaStationPlacement[] = [
 
 export const FOREST_PORTALS: readonly Portal[] = [
   {
-    x: 62,
-    y: 24,
+    x: 61,
+    y: 22,
     toAreaId: 'village',
-    toSpawn: { x: 2, y: 37 },
+    toSpawn: { x: 2, y: 39 },
     label: 'To Emberhold',
   },
   {
-    x: 5,
-    y: 24,
+    x: 3,
+    y: 22,
     toAreaId: 'cave',
     toSpawn: { x: 4, y: 18 },
     label: 'To the Crystal Cave',
   },
   {
     x: 58,
-    y: 33,
+    y: 34,
     toAreaId: 'plains',
-    toSpawn: { x: 2, y: 20 },
+    toSpawn: { x: 2, y: 18 },
     label: 'To the Amber Plains',
   },
 ]
@@ -291,16 +291,16 @@ export const FOREST_PORTALS: readonly Portal[] = [
 export const VILLAGE_PORTALS: readonly Portal[] = [
   {
     x: 2,
-    y: 37,
+    y: 39,
     toAreaId: 'forest',
-    toSpawn: { x: 62, y: 24 },
+    toSpawn: { x: 61, y: 22 },
     label: 'To the Thornwood',
   },
   {
     x: 30,
-    y: 37,
+    y: 35,
     toAreaId: 'plains',
-    toSpawn: { x: 61, y: 20 },
+    toSpawn: { x: 61, y: 18 },
     label: 'To the Amber Plains',
   },
 ]
@@ -312,16 +312,16 @@ export const PLAINS_NPCS: readonly AreaNpcPlacement[] = [
 export const PLAINS_PORTALS: readonly Portal[] = [
   {
     x: 2,
-    y: 20,
+    y: 18,
     toAreaId: 'forest',
-    toSpawn: { x: 58, y: 33 },
+    toSpawn: { x: 58, y: 34 },
     label: 'To the Thornwood',
   },
   {
     x: 61,
-    y: 20,
+    y: 18,
     toAreaId: 'village',
-    toSpawn: { x: 30, y: 37 },
+    toSpawn: { x: 30, y: 35 },
     label: 'To Emberhold',
   },
 ]
@@ -470,7 +470,7 @@ export const CAVE_PORTALS: readonly Portal[] = [
     x: 4,
     y: 18,
     toAreaId: 'forest',
-    toSpawn: { x: 5, y: 24 },
+    toSpawn: { x: 3, y: 22 },
     label: 'To the Thornwood',
   },
 ]
