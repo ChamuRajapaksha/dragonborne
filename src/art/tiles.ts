@@ -9,6 +9,7 @@ const ROOF_SHEET_CHAR = 'roof-sheet'
 const WAYSTONE_CHAR = 'waystone'
 const PLINTH_CHAR = 'portal-plinth'
 const DOOR_FACADE_CHAR = 'door-facade'
+const WALL_BAND_CHAR = 'wall-band'
 
 type TilePainter = (
   ctx: CanvasRenderingContext2D,
@@ -35,6 +36,10 @@ export function portalPlinthTextureKey(): string {
 
 export function doorFacadeTextureKey(): string {
   return tileTextureKey(DOOR_FACADE_CHAR)
+}
+
+export function wallBandTextureKey(): string {
+  return tileTextureKey(WALL_BAND_CHAR)
 }
 
 function seedFor(char: string, variant: number): number {
@@ -357,11 +362,23 @@ function drawTile(
       break
     }
     case DOOR_FACADE_CHAR:
-      rect(ctx, 2, 2, 12, 13, css(PIXEL_PALETTE.bark))
-      rect(ctx, 3, 3, 10, 12, css(PIXEL_PALETTE.skinDark))
-      rect(ctx, 4, 4, 8, 10, css(PIXEL_PALETTE.skin))
-      rect(ctx, 7, 4, 1, 10, css(PIXEL_PALETTE.bark))
-      rect(ctx, 10, 9, 2, 2, css(PIXEL_PALETTE.gold))
+      rect(ctx, 2, 3, 12, 13, css(PIXEL_PALETTE.bark))
+      rect(ctx, 3, 4, 10, 12, css(PIXEL_PALETTE.skinDark))
+      rect(ctx, 4, 5, 8, 11, css(PIXEL_PALETTE.skin))
+      rect(ctx, 7, 5, 1, 11, css(PIXEL_PALETTE.bark))
+      rect(ctx, 4, 9, 8, 1, css(PIXEL_PALETTE.bark))
+      rect(ctx, 10, 10, 2, 2, css(PIXEL_PALETTE.gold))
+      break
+    case WALL_BAND_CHAR:
+      rect(ctx, 0, 0, TILE_SIZE, 3, css(PIXEL_PALETTE.bark))
+      rect(ctx, 0, 3, TILE_SIZE, 1, css(PIXEL_PALETTE.skinLight))
+      rect(ctx, 0, 4, TILE_SIZE, 9, css(PIXEL_PALETTE.skin))
+      for (let x = 0; x < TILE_SIZE; x += 4) {
+        rect(ctx, x, 4, 1, 9, css(PIXEL_PALETTE.bark))
+        rect(ctx, x + 1, 5, 1, 6, css(PIXEL_PALETTE.skinLight))
+      }
+      rect(ctx, 0, 13, TILE_SIZE, 3, css(PIXEL_PALETTE.stoneDark))
+      rect(ctx, 0, 13, TILE_SIZE, 1, css(PIXEL_PALETTE.stone))
       break
     case 'chest':
       outline(ctx, 2, 6, 12, 8, css(PIXEL_PALETTE.ink))
@@ -415,6 +432,7 @@ export function ensurePixelTiles(scene: Phaser.Scene): void {
     WAYSTONE_CHAR,
     PLINTH_CHAR,
     DOOR_FACADE_CHAR,
+    WALL_BAND_CHAR,
     'chest',
     'workbench',
     'forge',
