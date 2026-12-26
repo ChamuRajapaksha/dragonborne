@@ -102,10 +102,29 @@ describe('portal placement rules', () => {
     })
   })
 
+  it('keeps every waystone on a cobble plaza off the road', () => {
+    for (const seed of [1, 7, 42, 1337, 20260]) {
+      const maps: Readonly<Record<string, readonly string[]>> = {
+        ...AREA_MAPS,
+        forest: generateForestMap(seed),
+        cave: generateCaveMap(seed),
+      }
+      for (const areaId of AREA_IDS) {
+        if (areaId === 'cave') continue
+        for (const portal of PORTALS_BY_AREA[areaId] as readonly Portal[]) {
+          expect(
+            maps[areaId]?.[portal.y]?.[portal.x],
+            `${areaId} ${portal.x},${portal.y} seed ${seed}`,
+          ).toBe('=')
+        }
+      }
+    }
+  })
+
   it('flags two portals closer than the minimum spacing', () => {
     const portals: readonly Portal[] = [
       ...VILLAGE_PORTALS,
-      { x: 4, y: 37, toAreaId: 'plains', toSpawn: { x: 2, y: 20 }, label: 'Crowded' },
+      { x: 2, y: 41, toAreaId: 'plains', toSpawn: { x: 2, y: 20 }, label: 'Crowded' },
     ]
     expect(findPortalViolations('village', VILLAGE_MAP, portals, AREA_MAPS, {
       ...PORTALS_BY_AREA,
