@@ -578,6 +578,7 @@ export default class WorldScene extends Phaser.Scene {
     for (const roof of this.roofMarkers) {
       const open = room?.id === roof.roomId
       roof.object.setVisible(!open)
+      for (const wall of roof.walls) wall.setVisible(!open)
       for (const facade of roof.facades) facade.setVisible(!open)
     }
     for (const marker of this.chestMarkers) {
