@@ -7,6 +7,12 @@ export interface RoofFootprint {
   height: number
 }
 
+export interface WallBand {
+  x: number
+  y: number
+  width: number
+}
+
 export type RoofViolation =
   | { kind: 'out-of-bounds'; roomId: string }
   | { kind: 'stray-roof'; x: number; y: number }
@@ -69,6 +75,14 @@ export function roofFootprintForRoom(
   }
 
   return { x, y: top, width, height: bottom - top + 1 }
+}
+
+export function wallBandForRoom(
+  room: AreaRoom,
+  rows?: readonly string[],
+): WallBand {
+  const footprint = roofFootprintForRoom(room, rows)
+  return { x: footprint.x, y: doorRowFor(room), width: footprint.width }
 }
 
 function contains(footprint: RoofFootprint, x: number, y: number): boolean {
