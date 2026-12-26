@@ -92,6 +92,7 @@ import {
 } from '../story'
 import { CaveDarkness } from './caveDarkness'
 import { AmbientOverlay } from './ambientOverlay'
+import { BakedLighting } from './bakedLighting'
 import { WeatherLayer } from './weatherLayer'
 import { AREAS, getAreaById, getAreaSpawn, tileToWorld, worldToTile } from '../world/areas'
 import type { AreaDefinition, AreaRoom, AreaRoomDoor } from '../world/areas'
@@ -254,6 +255,7 @@ export default class WorldScene extends Phaser.Scene {
   private savedPoint: { x: number; y: number } = { x: UNSAVED_POINT, y: UNSAVED_POINT }
   private areaDef!: AreaDefinition
   private dimRects: Phaser.GameObjects.Rectangle[] = []
+  private bakedLighting: BakedLighting | null = null
   private caveDarkness: CaveDarkness | null = null
   private ambientOverlay: AmbientOverlay | null = null
   private weatherLayer: WeatherLayer | null = null
@@ -310,6 +312,7 @@ export default class WorldScene extends Phaser.Scene {
     this.idleSeconds = 0
     this.savedPoint = { x: UNSAVED_POINT, y: UNSAVED_POINT }
     this.dimRects = []
+    this.bakedLighting = null
     this.caveDarkness = null
     this.ambientOverlay = null
     this.weatherLayer = null
@@ -336,6 +339,7 @@ export default class WorldScene extends Phaser.Scene {
     this.areaDef = area
 
     this.terrain = buildTerrain(this, area)
+    this.bakedLighting = new BakedLighting(this, area)
     const camera = this.cameras.main
     camera.setZoom(1)
     camera.roundPixels = true
@@ -476,6 +480,8 @@ export default class WorldScene extends Phaser.Scene {
       this.dimRects = []
       saveTorchFuel(this.torchFuelMs)
       this.saveClock()
+      this.bakedLighting?.destroy()
+      this.bakedLighting = null
       this.caveDarkness?.destroy()
       this.caveDarkness = null
       this.ambientOverlay?.destroy()
