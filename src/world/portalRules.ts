@@ -2,6 +2,19 @@ import type { Portal } from './maps'
 import { TILE_BY_CHAR } from './tileset'
 
 export const PORTAL_MIN_SPACING = 8
+export const PORTAL_HOUSE_CLEARANCE = 2
+export const PORTAL_ROAD_REACH = 2
+
+const BUILDING_TILES: ReadonlySet<string> = new Set(['r', 'w', 'f', 'd', 'k'])
+const ROAD_TILES: ReadonlySet<string> = new Set(['-', '='])
+
+export interface PortalClearanceViolation {
+  kind: 'near-building' | 'far-from-road'
+  areaId: string
+  x: number
+  y: number
+  distance?: number
+}
 
 export type PortalViolation =
   | { kind: 'blocked-portal'; areaId: string; x: number; y: number }
@@ -78,6 +91,52 @@ export function findPortalViolations(
           distance,
         })
       }
+    }
+  }
+
+  return violations
+}
+
+/**
+ * Waystones stand in open roadside plazas rather than in the road or tucked
+ * against a building. Building clearance uses Chebyshev distance so a stone
+ * has breathing room on the diagonals too; the road check only looks beside
+ * the stone, not at the cobble underfoot.
+ */
+export function findPortalClearanceViolations(
+  areaId: string,
+  rows: readonly string[],
+  portals: readonly Portal[],
+): PortalClearanceViolation[] {
+  const violations: PortalClearanceViolation[] = []
+
+  for (const portal of portals) {
+    let nearestBuilding = Number.POSITIVE_INFINITY
+    let besideRoad = false
+
+    const reach = Math.max(PORTAL_HOUSE_CLEARANCE, PORTAL_ROAD_REACH)
+    for (let dy = -reach; dy <= reach; dy += 1) {
+      for (let dx = -reach; dx <= reach; dx += 1) {
+        if (dx === 0 && dy === 0) continue
+        const distance = Math.max(Math.abs(dx), Math.abs(dy))
+        const char = rows[portal.y + dy]?.[portal.x + dx]
+        if (!char) continue
+        if (BUILDING_TILES.has(char)) nearestBuilding = Math.min(nearestBuilding, distance)
+        if (distance <= PORTAL_ROAD_REACH && ROAD_TILES.has(char)) besideRoad = true
+      }
+    }
+
+    if (nearestBuilding <= PORTAL_HOUSE_CLEARANCE) {
+      violations.push({
+        kind: 'near-building',
+        areaId,
+        x: portal.x,
+        y: portal.y,
+        distance: nearestBuilding,
+      })
+    }
+    if (!besideRoad) {
+      violations.push({ kind: 'far-from-road', areaId, x: portal.x, y: portal.y })
     }
   }
 
