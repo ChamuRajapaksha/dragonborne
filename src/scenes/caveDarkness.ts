@@ -3,13 +3,13 @@ import type { TorchLightState } from '../world/torch'
 import { lightRadiusFor } from '../world/torch'
 
 /** How dark the cave sits away from the light; near-black, not pure black. */
-export const CAVE_DARKNESS_ALPHA = 0.94
+export const CAVE_DARKNESS_ALPHA = 0.98
 
 const LIGHT_TEXTURE_PREFIX = 'cave-light-'
 const LIGHT_TEXTURE_STOPS: readonly (readonly [number, number])[] = [
   [0, 1],
-  [0.45, 0.9],
-  [0.8, 0.45],
+  [0.6, 0.98],
+  [0.85, 0.5],
   [1, 0],
 ]
 
@@ -68,6 +68,7 @@ export class CaveDarkness {
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(9)
+      .setRenderMode('all')
       .setVisible(false)
   }
 
