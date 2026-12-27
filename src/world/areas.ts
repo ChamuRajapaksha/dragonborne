@@ -182,7 +182,7 @@ export const CAVE: AreaDefinition = {
     body: [
       'The Thornwood track ends at a split in the rock, cold air breathing out of the dark.',
       'Iron and steel glitter in the walls, but only a pickaxe will shift them.',
-      'A carried torch burns while you are down here; select it in the hotbar for a wider light.',
+      'The dark down here swallows everything past a few paces; carry a burning torch to see, and select it in the hotbar for a wider glow.',
       'Deeper in, the tunnel winds on into the dark â€” the forest waypoint still points home.',
     ],
   },
