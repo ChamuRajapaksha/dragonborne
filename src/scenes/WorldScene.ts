@@ -100,7 +100,7 @@ import type { AreaNpcMarker, AreaItemMarker, AreaPortalMarker, AreaChestMarker, 
 import { buildChests, buildItems, buildMarkers, buildPortals, buildStations, buildTerrain } from '../world/buildArea'
 import { mineHitsRemaining, oreForTile } from '../world/ore'
 import type { TorchLightState } from '../world/torch'
-import { TORCH_BURN_MS, burnFuel, formatTorchTime, isLowFuel } from '../world/torch'
+import { TORCH_BURN_MS, burnFuel, caveLightState, formatTorchTime, isLowFuel } from '../world/torch'
 import { loadTorchFuel, saveTorchFuel } from '../world/torchFuel'
 import type { ClockState } from '../world/time'
 import { START_MINUTES, advanceClock, formatClock, phaseAt } from '../world/time'
@@ -908,12 +908,17 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   private torchLightState(): TorchLightState {
-    if (this.torchCount() === 0 || this.torchFuelMs <= 0) return 'none'
-    return this.selectedHotbarItemId() === TORCH_ITEM_ID ? 'selected' : 'carried'
+    return caveLightState(
+      this.torchCount(),
+      this.torchFuelMs,
+      this.selectedHotbarItemId() ?? null,
+      TORCH_ITEM_ID,
+    )
   }
 
   private torchHudText(): string {
-    if (this.torchCount() === 0) return 'Torch: none'
+    if (this.torchCount() === 0 || this.torchFuelMs <= 0) return 'Torch: none'
+    if (this.selectedHotbarItemId() !== TORCH_ITEM_ID) return 'Torch: stowed (select to widen)'
     return `Torch: ${formatTorchTime(this.torchFuelMs)}`
   }
 
