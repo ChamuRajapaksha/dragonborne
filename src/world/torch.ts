@@ -23,6 +23,16 @@ export function lightRadiusFor(state: TorchLightState): number {
   return LIGHT_RADII[state]
 }
 
+export function caveLightState(
+  torchCount: number,
+  fuelMs: number,
+  selectedItemId: string | null,
+  torchItemId: string,
+): TorchLightState {
+  if (torchCount <= 0 || fuelMs <= 0) return 'none'
+  return selectedItemId === torchItemId ? 'selected' : 'carried'
+}
+
 /** Cleans a frame delta: non-finite or negative reads as zero, and it is capped. */
 export function clampFrameDelta(deltaMs: number): number {
   if (!Number.isFinite(deltaMs) || deltaMs <= 0) return 0
