@@ -4,6 +4,7 @@ import {
   TORCH_LOW_FUEL_MS,
   TORCH_MAX_FRAME_DELTA_MS,
   burnFuel,
+  caveLightState,
   clampFrameDelta,
   formatTorchTime,
   isLowFuel,
@@ -70,6 +71,29 @@ describe('torch light radius', () => {
     expect(lightRadiusFor('selected')).toBe(280)
     expect(lightRadiusFor('none')).toBeLessThan(lightRadiusFor('carried'))
     expect(lightRadiusFor('carried')).toBeLessThan(lightRadiusFor('selected'))
+  })
+})
+
+describe('cave light state', () => {
+  it('gives a wide light when a burning torch is selected', () => {
+    expect(caveLightState(1, TORCH_BURN_MS, 'torch', 'torch')).toBe('selected')
+    expect(lightRadiusFor(caveLightState(1, TORCH_BURN_MS, 'torch', 'torch'))).toBe(280)
+  })
+
+  it('gives a smaller carried light when the torch is stowed', () => {
+    const state = caveLightState(1, TORCH_BURN_MS, 'pickaxe', 'torch')
+    expect(state).toBe('carried')
+    expect(lightRadiusFor(state)).toBeLessThan(lightRadiusFor('selected'))
+    expect(lightRadiusFor(state)).toBeGreaterThan(lightRadiusFor('none'))
+  })
+
+  it('keeps the cave dark when no torch is held', () => {
+    expect(caveLightState(0, TORCH_BURN_MS, 'torch', 'torch')).toBe('none')
+    expect(caveLightState(-1, TORCH_BURN_MS, 'torch', 'torch')).toBe('none')
+  })
+
+  it('keeps the cave dark once the torch has burned out', () => {
+    expect(caveLightState(1, 0, 'torch', 'torch')).toBe('none')
   })
 })
 
