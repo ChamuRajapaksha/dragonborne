@@ -52,7 +52,8 @@ export const ONBOARDING_TIPS: readonly OnboardingTip[] = [
     title: 'The Stranger',
     body: [
       'Walk within reach and press E to talk. Walking away closes the conversation again.',
-      'His errand, The Road to Emberhold, is offered to every class, so it is a safe first quest.',
+      'His first errand is written for your class. Complete it for 100 XP to reach level 2 and a Worn Dagger.',
+      'Press I for the Pack and equip the dagger to raise your stats, then press J to track quests and follow the compass east.',
     ],
   },
   {
