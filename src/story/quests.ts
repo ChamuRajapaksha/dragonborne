@@ -28,14 +28,17 @@ const ALL_CLASSES = ['warrior', 'rogue', 'mage', 'cleric', 'ranger', 'bard']
 const questData = [
   {
     id: 'road-to-emberhold',
-    xp: 60,
+    xp: 100,
 
     title: 'The Road to Emberhold',
     description:
-      'The stranger will not say who cast you into the woods, only that smoke rises east along the old track. Walk it before the light goes.',
-    availableToClasses: ALL_CLASSES,
+      'The Stranger promises a worn dagger if you walk the old track east to Emberhold. Complete the errand to reach level 2, then press I to equip your blade and J to track the class work that follows.',
+    availableToClasses: ['warrior'],
     npcId: 'forest-guide',
-    rewards: [{ itemId: 'heath-herb', quantity: 3 }],
+    rewards: [
+      { itemId: 'worn-dagger' },
+      { itemId: 'heath-herb', quantity: 3 },
+    ],
     reputation: [{ factionId: 'emberhold', delta: 5 }],
   },
   {
