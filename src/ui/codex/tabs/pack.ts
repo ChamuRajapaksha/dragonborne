@@ -17,11 +17,8 @@ import {
 } from '../../../inventory'
 import { itemSpriteMarkup, paintItemIcons } from '../../../itemIcon'
 import { buildTooltipModel, STAT_LABELS } from '../../../itemTooltipModel'
-import { buildPackViewModel, HOTBAR_KEYS, packCellAriaLabel, packRows } from '../packView'
-import type { PackCellView } from '../packView'
+import { buildPackViewModel, HOTBAR_KEYS, packCellMarkup, packRows } from '../packView'
 import { escapeHtml } from '../../chrome'
-import { icon } from '../../icons'
-import type { IconId } from '../../icons'
 import type { CodexContext, CodexTabHandle } from '../types'
 
 type DragSource = { kind: 'slot'; ref: SlotRef } | { kind: 'gear'; slot: EquipSlot }
@@ -31,13 +28,6 @@ interface InspectorSelection {
   quantity: number
 }
 
-const EQUIP_PLACEHOLDERS: Record<EquipSlot, IconId> = {
-  mainhand: 'sword',
-  head: 'crest',
-  chest: 'shield',
-  legs: 'bag',
-}
-
 function readSlotRef(element: Element): SlotRef | null {
   const container = element.getAttribute('data-container')
   const index = Number(element.getAttribute('data-index'))
@@ -45,39 +35,8 @@ function readSlotRef(element: Element): SlotRef | null {
   return { container, index }
 }
 
-function cellAttributes(cell: PackCellView): string {
-  const target =
-    cell.kind === 'equip'
-      ? ` data-equip="${escapeHtml(cell.slot ?? '')}"`
-      : ` data-container="${escapeHtml(cell.ref?.container ?? '')}" data-index="${cell.ref?.index ?? 0}"`
-  const item = cell.empty
-    ? ''
-    : ` data-cell-item="${escapeHtml(cell.itemId ?? '')}" data-cell-qty="${cell.quantity}"`
-  const label = escapeHtml(packCellAriaLabel(cell))
-  return `role="button" tabindex="0" draggable="${cell.empty ? 'false' : 'true'}"${target}${item} aria-label="${label}" title="${label}"`
-}
-
-function cellContent(cell: PackCellView, hotkey?: string): string {
-  const key = hotkey ? `<span class="db-pack-hotkey">${hotkey}</span>` : ''
-  const visual = cell.empty
-    ? cell.kind === 'equip'
-      ? `<span class="db-pack-equip-placeholder">${icon(EQUIP_PLACEHOLDERS[cell.slot ?? 'mainhand'], { size: 24 })}</span>`
-      : ''
-    : `<span class="inv-slot-glyph">${itemSpriteMarkup(cell.itemId ?? '')}</span>`
-  const qty = cell.quantity > 1 ? `<span class="db-pack-cell-qty">${cell.quantity}</span>` : ''
-  return `${key}${visual}${qty}`
-}
-
-function cellMarkup(cell: PackCellView, extraClass = '', hotkey?: string): string {
-  const classes = [
-    'db-pack-cell',
-    cell.empty ? 'db-pack-cell--empty' : '',
-    extraClass,
-  ]
-    .filter(Boolean)
-    .join(' ')
-  return `<div class="${classes}" ${cellAttributes(cell)}>${cellContent(cell, hotkey)}</div>`
-}
+const cellMarkup = (cell: Parameters<typeof packCellMarkup>[0], hotkey?: string): string =>
+  packCellMarkup(cell, itemSpriteMarkup, { hotkey })
 
 function inspectorHtml(selection: InspectorSelection | null): string {
   if (!selection) {
@@ -145,7 +104,7 @@ function renderPack(root: HTMLElement): void {
     .join('')
 
   const hotbar = model.hotbar
-    .map((cell, index) => cellMarkup(cell, '', HOTBAR_KEYS[index]))
+    .map((cell, index) => cellMarkup(cell, HOTBAR_KEYS[index]))
     .join('')
 
   root.innerHTML = `
