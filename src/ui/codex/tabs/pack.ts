@@ -9,10 +9,13 @@ import {
   subscribeInventory,
   updateInventory,
 } from '../../../inventory'
-import { paintItemIcons } from '../../../itemIcon'
+import { itemSpriteMarkup, paintItemIcons } from '../../../itemIcon'
 import { buildTooltipModel, STAT_LABELS } from '../../../itemTooltipModel'
-import { buildPackViewModel } from '../packView'
+import { buildPackViewModel, HOTBAR_KEYS, packCellAriaLabel, packRows } from '../packView'
+import type { PackCellView } from '../packView'
 import { escapeHtml } from '../../chrome'
+import { icon } from '../../icons'
+import type { IconId } from '../../icons'
 import type { CodexContext, CodexTabHandle } from '../types'
 
 type DragSource = { kind: 'slot'; ref: SlotRef } | { kind: 'gear'; slot: EquipSlot }
@@ -22,11 +25,52 @@ interface InspectorSelection {
   quantity: number
 }
 
+const EQUIP_PLACEHOLDERS: Record<EquipSlot, IconId> = {
+  mainhand: 'sword',
+  head: 'crest',
+  chest: 'shield',
+  legs: 'bag',
+}
+
 function readSlotRef(element: Element): SlotRef | null {
   const container = element.getAttribute('data-container')
   const index = Number(element.getAttribute('data-index'))
   if ((container !== 'slots' && container !== 'hotbar') || !Number.isInteger(index)) return null
   return { container, index }
+}
+
+function cellAttributes(cell: PackCellView): string {
+  const target =
+    cell.kind === 'equip'
+      ? ` data-equip="${escapeHtml(cell.slot ?? '')}"`
+      : ` data-container="${escapeHtml(cell.ref?.container ?? '')}" data-index="${cell.ref?.index ?? 0}"`
+  const item = cell.empty
+    ? ''
+    : ` data-cell-item="${escapeHtml(cell.itemId ?? '')}" data-cell-qty="${cell.quantity}"`
+  const label = escapeHtml(packCellAriaLabel(cell))
+  return `role="button" tabindex="0" draggable="${cell.empty ? 'false' : 'true'}"${target}${item} aria-label="${label}" title="${label}"`
+}
+
+function cellContent(cell: PackCellView, hotkey?: string): string {
+  const key = hotkey ? `<span class="db-pack-hotkey">${hotkey}</span>` : ''
+  const visual = cell.empty
+    ? cell.kind === 'equip'
+      ? `<span class="db-pack-equip-placeholder">${icon(EQUIP_PLACEHOLDERS[cell.slot ?? 'mainhand'], { size: 24 })}</span>`
+      : ''
+    : `<span class="inv-slot-glyph">${itemSpriteMarkup(cell.itemId ?? '')}</span>`
+  const qty = cell.quantity > 1 ? `<span class="db-pack-cell-qty">${cell.quantity}</span>` : ''
+  return `${key}${visual}${qty}`
+}
+
+function cellMarkup(cell: PackCellView, extraClass = '', hotkey?: string): string {
+  const classes = [
+    'db-pack-cell',
+    cell.empty ? 'db-pack-cell--empty' : '',
+    extraClass,
+  ]
+    .filter(Boolean)
+    .join(' ')
+  return `<div class="${classes}" ${cellAttributes(cell)}>${cellContent(cell, hotkey)}</div>`
 }
 
 function inspectorHtml(selection: InspectorSelection | null): string {
@@ -83,48 +127,39 @@ function renderPack(root: HTMLElement): void {
   const equip = model.equipment
     .map(
       (cell) => `
-        <div class="db-pack-cell${cell.empty ? ' db-pack-cell--empty' : ''}" role="button" tabindex="0" draggable="${cell.empty ? 'false' : 'true'}" data-equip="${escapeHtml(cell.slot ?? '')}"${
-          cell.empty
-            ? ''
-            : ` data-cell-item="${escapeHtml(cell.itemId ?? '')}" data-cell-qty="${cell.quantity}"`
-        }>
-          <span class="db-pack-cell-label">${escapeHtml(cell.label)}</span>
-          <span class="db-pack-cell-name">${escapeHtml(cell.name)}</span>
-          ${cell.quantity > 1 ? `<span class="db-pack-cell-qty">x${cell.quantity}</span>` : ''}
+        <div class="db-pack-equip-cell">
+          ${cellMarkup(cell)}
+          <span class="db-pack-equip-label">${escapeHtml(cell.label)}</span>
         </div>`,
     )
     .join('')
 
-  const slots = (cells: typeof model.hotbar, title: string) => `
-    <section class="db-section">
-      <h3 class="db-section-title">${escapeHtml(title)}</h3>
-      <div class="db-pack-grid">
-        ${cells
-          .map(
-            (cell) => `
-              <div class="db-pack-cell${cell.empty ? ' db-pack-cell--empty' : ''}" role="button" tabindex="0" draggable="${cell.empty ? 'false' : 'true'}" data-container="${escapeHtml(cell.ref?.container ?? '')}" data-index="${cell.ref?.index ?? 0}"${
-                cell.empty
-                  ? ''
-                  : ` data-cell-item="${escapeHtml(cell.itemId ?? '')}" data-cell-qty="${cell.quantity}"`
-              }>
-                <span class="db-pack-cell-name">${escapeHtml(cell.empty ? '' : cell.name)}</span>
-                ${cell.quantity > 1 ? `<span class="db-pack-cell-qty">x${cell.quantity}</span>` : ''}
-              </div>`,
-          )
-          .join('')}
-      </div>
-    </section>`
+  const packGrid = packRows(model.slots)
+    .map((row) => `<div class="db-pack-grid-row">${row.map((cell) => cellMarkup(cell)).join('')}</div>`)
+    .join('')
+
+  const hotbar = model.hotbar
+    .map((cell, index) => cellMarkup(cell, '', HOTBAR_KEYS[index]))
+    .join('')
 
   root.innerHTML = `
     <div class="db-codex-columns">
       <div class="db-codex-main db-pack-pane">
-        <section class="db-section">
-          <h3 class="db-section-title">Equipment</h3>
-          <div class="db-pack-equip">${equip}</div>
-        </section>
-        ${slots(model.hotbar, 'Hotbar')}
-        ${slots(model.slots, 'Pack')}
-        <p class="db-pack-hint">${model.hasCursor ? `Carrying: ${escapeHtml(model.cursorName ?? 'item')}` : 'Drag items to move them.'}</p>
+        <div class="db-pack-frame">
+          <section class="db-section">
+            <h3 class="db-section-title">Equipment</h3>
+            <div class="db-pack-equip">${equip}</div>
+          </section>
+          <section class="db-section">
+            <h3 class="db-section-title">Pack</h3>
+            <div class="db-pack-grid" data-pack-grid>${packGrid}</div>
+          </section>
+          <section class="db-section">
+            <h3 class="db-section-title">Hotbar</h3>
+            <div class="db-pack-grid" data-hotbar-grid>${hotbar}</div>
+          </section>
+          <p class="db-pack-hint">${model.hasCursor ? `Carrying: ${escapeHtml(model.cursorName ?? 'item')}` : 'Left click: pick up / place \u00b7 Right click: split / place one \u00b7 Drag: move'}</p>
+        </div>
       </div>
       <aside class="db-codex-side">
         <div class="db-codex-inspector" data-pack-inspector></div>
