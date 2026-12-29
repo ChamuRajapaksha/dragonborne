@@ -1,10 +1,16 @@
 import type { EquipSlot, SlotRef, StatKey } from '../../../inventory'
 import {
+  equipCursor,
   equipFromSlot,
   getInventory,
   getItemById,
   moveGearToSlot,
   moveStack,
+  pickUpGear,
+  pickUpHalf,
+  pickUpSlot,
+  placeCursor,
+  placeOne,
   returnCursor,
   subscribeInventory,
   updateInventory,
@@ -261,11 +267,46 @@ export function mountPackTab(root: HTMLElement, _context: CodexContext): CodexTa
     updateInventory((current) => moveStack(current, from.ref, to))
   }
 
+  const applyClick = (target: Element, secondary: boolean): void => {
+    const equipSlot = target.getAttribute('data-equip') as EquipSlot | null
+    if (equipSlot) {
+      if (secondary) return
+      updateInventory((current) =>
+        current.cursor
+          ? equipCursor(current, equipSlot).state
+          : pickUpGear(current, equipSlot),
+      )
+      return
+    }
+
+    const ref = readSlotRef(target)
+    if (!ref) return
+    updateInventory((current) => {
+      if (current.cursor) {
+        return secondary ? placeOne(current, ref) : placeCursor(current, ref)
+      }
+      return secondary ? pickUpHalf(current, ref) : pickUpSlot(current, ref)
+    })
+  }
+
+  const onCellClick = (event: MouseEvent): void => {
+    const target = (event.target as Element | null)?.closest('[data-container], [data-equip]')
+    if (target) applyClick(target, false)
+  }
+
+  const onCellContextMenu = (event: MouseEvent): void => {
+    event.preventDefault()
+    const target = (event.target as Element | null)?.closest('[data-container], [data-equip]')
+    if (target) applyClick(target, true)
+  }
+
   root.addEventListener('dragstart', onDragStart)
   root.addEventListener('dragend', onDragEnd)
   root.addEventListener('dragover', onDragOver)
   root.addEventListener('dragleave', onDragLeave)
   root.addEventListener('drop', onDrop)
+  root.addEventListener('click', onCellClick)
+  root.addEventListener('contextmenu', onCellContextMenu)
   root.addEventListener('mouseover', selectFromEvent)
   root.addEventListener('focusin', selectFromEvent)
 
@@ -279,6 +320,8 @@ export function mountPackTab(root: HTMLElement, _context: CodexContext): CodexTa
       root.removeEventListener('dragover', onDragOver)
       root.removeEventListener('dragleave', onDragLeave)
       root.removeEventListener('drop', onDrop)
+      root.removeEventListener('click', onCellClick)
+      root.removeEventListener('contextmenu', onCellContextMenu)
       root.removeEventListener('mouseover', selectFromEvent)
       root.removeEventListener('focusin', selectFromEvent)
       // Park any carried cursor back into the pack before the tab goes away.
