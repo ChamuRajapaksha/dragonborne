@@ -1,5 +1,8 @@
 import { EQUIP_SLOTS, getItemById } from '../../inventory'
 import type { EquipSlot, InventoryState, ItemStack, SlotRef } from '../../inventory'
+import { escapeHtml } from '../chrome'
+import { icon } from '../icons'
+import type { IconId } from '../icons'
 
 export interface PackCellView {
   kind: 'slot' | 'equip'
@@ -36,6 +39,46 @@ export function packCellAriaLabel(cell: PackCellView): string {
   if (cell.empty) return `Empty ${cell.label}`
   const item = `${cell.name}${cell.quantity > 1 ? ` x${cell.quantity}` : ''}`
   return cell.kind === 'equip' ? `${cell.label}: ${item}` : `${item} (${cell.label})`
+}
+
+export const PACK_EQUIP_PLACEHOLDERS: Readonly<Record<EquipSlot, IconId>> = {
+  mainhand: 'sword',
+  head: 'crest',
+  chest: 'shield',
+  legs: 'bag',
+}
+
+export interface PackCellMarkupOptions {
+  hotkey?: string
+  extraClass?: string
+}
+
+/** Renders one square Minecraft-style pack slot with its pixel model and metadata. */
+export function packCellMarkup(
+  cell: PackCellView,
+  sprite: (itemId: string) => string,
+  options: PackCellMarkupOptions = {},
+): string {
+  const target =
+    cell.kind === 'equip'
+      ? ` data-equip="${escapeHtml(cell.slot ?? '')}"`
+      : ` data-container="${escapeHtml(cell.ref?.container ?? '')}" data-index="${cell.ref?.index ?? 0}"`
+  const item = cell.empty
+    ? ''
+    : ` data-cell-item="${escapeHtml(cell.itemId ?? '')}" data-cell-qty="${cell.quantity}"`
+  const label = escapeHtml(packCellAriaLabel(cell))
+  const classes = ['db-pack-cell', cell.empty ? 'db-pack-cell--empty' : '', options.extraClass ?? '']
+    .filter(Boolean)
+    .join(' ')
+  const key = options.hotkey ? `<span class="db-pack-hotkey">${escapeHtml(options.hotkey)}</span>` : ''
+  const visual = cell.empty
+    ? cell.kind === 'equip'
+      ? `<span class="db-pack-equip-placeholder">${icon(PACK_EQUIP_PLACEHOLDERS[cell.slot ?? 'mainhand'], { size: 24 })}</span>`
+      : ''
+    : `<span class="inv-slot-glyph">${sprite(cell.itemId ?? '')}</span>`
+  const qty = cell.quantity > 1 ? `<span class="db-pack-cell-qty">${cell.quantity}</span>` : ''
+
+  return `<div class="${classes}" role="button" tabindex="0" draggable="${cell.empty ? 'false' : 'true'}"${target}${item} aria-label="${label}" title="${label}">${key}${visual}${qty}</div>`
 }
 
 function stackView(stack: ItemStack | null): Pick<PackCellView, 'itemId' | 'quantity' | 'name' | 'empty'> {
