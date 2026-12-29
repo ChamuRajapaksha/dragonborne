@@ -67,14 +67,20 @@
 }
 
 .inv-slot-glyph,
-.db-hotbar-glyph {
+.db-hotbar-glyph,
+.db-item-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
-  font-size: 1rem;
-  color: #3f2f1f;
+}
+
+.db-item-sprite {
+  display: block;
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
 }
 
 .inv-slot-count {
