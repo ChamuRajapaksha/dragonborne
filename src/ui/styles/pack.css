@@ -65,6 +65,10 @@
   gap: 2px;
 }
 
+.db-pack-grid-row {
+  display: contents;
+}
+
 .db-pack-cell {
   position: relative;
   display: inline-flex;
