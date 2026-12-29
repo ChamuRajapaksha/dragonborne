@@ -1,28 +1,29 @@
 import { getItemById } from './inventory'
-import { toCssColor } from './world/tileset'
+import { itemSpriteSvg } from './art/itemModels'
 
 /**
- * Placeholder icon for an item: its catalog glyph on a tint of its own colour.
+ * Item icon: the item's 16x16 pixel model rendered as crisp inline SVG.
  * Deliberately a span rather than a canvas — the panel markup is plain HTML and
  * hand-restyled later, so nothing here should need a re-render path.
  */
+export function itemSpriteMarkup(itemId: string): string {
+  return itemSpriteSvg(itemId)
+}
+
 export function createItemIcon(itemId: string): HTMLElement {
   const item = getItemById(itemId)
   const icon = document.createElement('span')
   icon.className = 'inv-slot-glyph db-item-icon'
   icon.dataset.itemId = itemId
   icon.setAttribute('role', 'img')
+  icon.innerHTML = itemSpriteMarkup(itemId)
 
   if (!item) {
-    icon.textContent = '?'
     icon.setAttribute('aria-label', 'Unknown item')
+    icon.title = 'Unknown item'
     return icon
   }
 
-  const color = toCssColor(item.icon.color)
-  icon.textContent = item.icon.glyph
-  icon.style.color = color
-  icon.style.textShadow = `0 0 6px ${color}`
   icon.setAttribute('aria-label', item.name)
   icon.title = item.name
   return icon
