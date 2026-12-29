@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyInventory } from '../../inventory'
-import { buildPackViewModel, packEquipmentCells, packSlotCells } from './packView'
+import {
+  buildPackViewModel,
+  HOTBAR_KEYS,
+  PACK_COLUMNS,
+  PACK_ROWS,
+  packCellAriaLabel,
+  packEquipmentCells,
+  packRows,
+  packSlotCells,
+} from './packView'
 
 describe('packEquipmentCells', () => {
   it('returns one cell per equipment slot in order', () => {
@@ -66,5 +75,34 @@ describe('buildPackViewModel', () => {
     const model = buildPackViewModel(state)
     expect(model.hasCursor).toBe(true)
     expect(model.cursorName).toBe('Wood Log')
+  })
+})
+
+describe('pack grid helpers', () => {
+  it('chunks slots into 9x3 pack rows', () => {
+    const cells = packSlotCells(createEmptyInventory(), 'slots')
+    const rows = packRows(cells)
+    expect(PACK_COLUMNS).toBe(9)
+    expect(PACK_ROWS).toBe(3)
+    expect(rows).toHaveLength(PACK_ROWS)
+    expect(rows.every((row) => row.length === PACK_COLUMNS)).toBe(true)
+    expect(rows[0][0].ref).toEqual({ container: 'slots', index: 0 })
+    expect(rows[2][8].ref).toEqual({ container: 'slots', index: 26 })
+  })
+
+  it('provides hotbar keycaps for nine slots', () => {
+    expect(HOTBAR_KEYS).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9'])
+  })
+
+  it('labels empty and filled cells for assistive text', () => {
+    const state = createEmptyInventory()
+    state.hotbar[0] = { itemId: 'wood', quantity: 5 }
+    state.equipment.head = { itemId: 'iron-helm', quantity: 1 }
+    const [hotbar] = packSlotCells(state, 'hotbar')
+    const [helm] = packEquipmentCells(state)
+    expect(packCellAriaLabel(hotbar)).toBe('Wood Log x5 (Hotbar 1)')
+    expect(packCellAriaLabel(packSlotCells(state, 'hotbar')[1])).toBe('Empty Hotbar 2')
+    expect(packCellAriaLabel(helm)).toBe('Head: Iron Helm')
+    expect(packCellAriaLabel(packEquipmentCells(state)[1])).toBe('Empty Head')
   })
 })
