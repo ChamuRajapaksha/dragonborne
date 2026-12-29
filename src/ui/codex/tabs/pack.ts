@@ -326,6 +326,14 @@ export function mountPackTab(root: HTMLElement, _context: CodexContext): CodexTa
     if (target) applyClick(target, true)
   }
 
+  const onCellKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    const target = (event.target as Element | null)?.closest('[data-container], [data-equip]')
+    if (!target) return
+    event.preventDefault()
+    applyClick(target, event.shiftKey)
+  }
+
   root.addEventListener('dragstart', onDragStart)
   root.addEventListener('dragend', onDragEnd)
   root.addEventListener('dragover', onDragOver)
@@ -333,6 +341,7 @@ export function mountPackTab(root: HTMLElement, _context: CodexContext): CodexTa
   root.addEventListener('drop', onDrop)
   root.addEventListener('click', onCellClick)
   root.addEventListener('contextmenu', onCellContextMenu)
+  root.addEventListener('keydown', onCellKeyDown)
   root.addEventListener('mouseover', selectFromEvent)
   root.addEventListener('focusin', selectFromEvent)
 
@@ -350,6 +359,7 @@ export function mountPackTab(root: HTMLElement, _context: CodexContext): CodexTa
       root.removeEventListener('drop', onDrop)
       root.removeEventListener('click', onCellClick)
       root.removeEventListener('contextmenu', onCellContextMenu)
+      root.removeEventListener('keydown', onCellKeyDown)
       root.removeEventListener('mouseover', selectFromEvent)
       root.removeEventListener('focusin', selectFromEvent)
       // Park any carried cursor back into the pack before the tab goes away.
