@@ -6,6 +6,7 @@ import {
   PACK_COLUMNS,
   PACK_ROWS,
   packCellAriaLabel,
+  packCellMarkup,
   packEquipmentCells,
   packRows,
   packSlotCells,
@@ -104,5 +105,29 @@ describe('pack grid helpers', () => {
     expect(packCellAriaLabel(packSlotCells(state, 'hotbar')[1])).toBe('Empty Hotbar 2')
     expect(packCellAriaLabel(helm)).toBe('Head: Iron Helm')
     expect(packCellAriaLabel(legs)).toBe('Empty Legs')
+  })
+
+  it('renders filled slot markup with pixel sprite, stack count and keycap', () => {
+    const state = createEmptyInventory()
+    state.hotbar[0] = { itemId: 'wood', quantity: 7 }
+    const html = packCellMarkup(packSlotCells(state, 'hotbar')[0], (id) => `<svg data-sprite="${id}"/>`, {
+      hotkey: '1',
+    })
+    expect(html).toContain('class="db-pack-cell"')
+    expect(html).toContain('data-container="hotbar" data-index="0"')
+    expect(html).toContain('data-cell-item="wood" data-cell-qty="7"')
+    expect(html).toContain('<svg data-sprite="wood"/>')
+    expect(html).toContain('<span class="db-pack-cell-qty">7</span>')
+    expect(html).toContain('<span class="db-pack-hotkey">1</span>')
+    expect(html).toContain('aria-label="Wood Log x7 (Hotbar 1)"')
+  })
+
+  it('renders empty equipment slots with a placeholder and no item attributes', () => {
+    const html = packCellMarkup(packEquipmentCells(createEmptyInventory())[0], () => '<svg/>')
+    expect(html).toContain('class="db-pack-cell db-pack-cell--empty"')
+    expect(html).toContain('data-equip="mainhand"')
+    expect(html).toContain('db-pack-equip-placeholder')
+    expect(html).not.toContain('data-cell-item')
+    expect(html).toContain('draggable="false"')
   })
 })
