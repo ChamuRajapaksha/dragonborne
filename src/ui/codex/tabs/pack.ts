@@ -140,6 +140,8 @@ export function mountPackTab(root: HTMLElement, _context: CodexContext): CodexTa
   const cursorGhost = document.createElement('div')
   cursorGhost.className = 'db-pack-cursor'
   cursorGhost.hidden = true
+  cursorGhost.style.left = `${Math.round(window.innerWidth / 2 - 24)}px`
+  cursorGhost.style.top = `${Math.round(window.innerHeight / 2 - 24)}px`
   document.body.appendChild(cursorGhost)
 
   const renderCursorGhost = (): void => {
