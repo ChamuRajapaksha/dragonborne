@@ -106,3 +106,19 @@ describe('faction-gated quest lines', () => {
     }
   })
 })
+
+describe('warrior starter quest', () => {
+  it('teaches the core loop with level-2 XP and an equipable reward', () => {
+    const quest = QUESTS.find((entry) => entry.id === 'road-to-emberhold')!
+    expect(quest.availableToClasses).toEqual(['warrior'])
+    expect(quest.npcId).toBe('forest-guide')
+    expect(quest.requiresStats).toBeUndefined()
+    expect(quest.requiresReputation).toBeUndefined()
+    expect(quest.xp).toBe(100)
+    expect(quest.rewards).toEqual([
+      { itemId: 'worn-dagger' },
+      { itemId: 'heath-herb', quantity: 3 },
+    ])
+    expect(getItemById('worn-dagger')?.equipSlot).toBe('mainhand')
+  })
+})
