@@ -178,6 +178,31 @@ export function mountPackTab(root: HTMLElement, _context: CodexContext): CodexTa
   let dragSource: DragSource | null = null
   let selection: InspectorSelection | null = null
 
+  const cursorGhost = document.createElement('div')
+  cursorGhost.className = 'db-pack-cursor'
+  cursorGhost.hidden = true
+  document.body.appendChild(cursorGhost)
+
+  const renderCursorGhost = (): void => {
+    const stack = getInventory().cursor
+    if (!stack) {
+      cursorGhost.hidden = true
+      cursorGhost.innerHTML = ''
+      return
+    }
+    cursorGhost.hidden = false
+    cursorGhost.innerHTML =
+      `<span class="inv-slot-glyph">${itemSpriteMarkup(stack.itemId)}</span>` +
+      (stack.quantity > 1 ? `<span class="db-pack-cell-qty">${stack.quantity}</span>` : '')
+  }
+
+  const onPointerMove = (event: MouseEvent): void => {
+    cursorGhost.style.left = `${event.clientX - 24}px`
+    cursorGhost.style.top = `${event.clientY - 24}px`
+  }
+
+  document.addEventListener('mousemove', onPointerMove)
+
   const selectFromEvent = (event: Event): void => {
     const target = (event.target as Element | null)?.closest('[data-cell-item]')
     const itemId = target?.getAttribute('data-cell-item')
@@ -191,6 +216,7 @@ export function mountPackTab(root: HTMLElement, _context: CodexContext): CodexTa
   const refresh = (): void => {
     renderPack(root)
     renderInspector(root, selection)
+    renderCursorGhost()
   }
 
   const onDragStart = (event: DragEvent): void => {
@@ -315,6 +341,8 @@ export function mountPackTab(root: HTMLElement, _context: CodexContext): CodexTa
   return {
     destroy() {
       unsubscribe()
+      document.removeEventListener('mousemove', onPointerMove)
+      cursorGhost.remove()
       root.removeEventListener('dragstart', onDragStart)
       root.removeEventListener('dragend', onDragEnd)
       root.removeEventListener('dragover', onDragOver)
