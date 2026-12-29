@@ -60,7 +60,8 @@ describe('buildJournalView', () => {
     const card = cardFor(view, 'road-to-emberhold')
 
     expect(card?.rewards).toEqual([
-      { kind: 'xp', label: '60 XP' },
+      { kind: 'xp', label: '100 XP' },
+      { kind: 'item', label: 'Worn Dagger' },
       { kind: 'item', label: 'Heath Herb \u00d73' },
       { kind: 'reputation', label: 'Emberhold +5' },
     ])
