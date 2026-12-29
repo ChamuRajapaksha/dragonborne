@@ -204,6 +204,12 @@ export function mountPackTab(root: HTMLElement, _context: CodexContext): CodexTa
   document.addEventListener('mousemove', onPointerMove)
 
   const selectFromEvent = (event: Event): void => {
+    const cell = (event.target as Element | null)?.closest('[data-container], [data-equip]')
+    root.querySelectorAll('.is-selected').forEach((node) => {
+      if (node !== cell) node.classList.remove('is-selected')
+    })
+    cell?.classList.add('is-selected')
+
     const target = (event.target as Element | null)?.closest('[data-cell-item]')
     const itemId = target?.getAttribute('data-cell-item')
     if (!itemId) return
