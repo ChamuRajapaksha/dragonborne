@@ -99,10 +99,10 @@ describe('pack grid helpers', () => {
     state.hotbar[0] = { itemId: 'wood', quantity: 5 }
     state.equipment.head = { itemId: 'iron-helm', quantity: 1 }
     const [hotbar] = packSlotCells(state, 'hotbar')
-    const [helm] = packEquipmentCells(state)
+    const [, helm, , legs] = packEquipmentCells(state)
     expect(packCellAriaLabel(hotbar)).toBe('Wood Log x5 (Hotbar 1)')
     expect(packCellAriaLabel(packSlotCells(state, 'hotbar')[1])).toBe('Empty Hotbar 2')
     expect(packCellAriaLabel(helm)).toBe('Head: Iron Helm')
-    expect(packCellAriaLabel(packEquipmentCells(state)[1])).toBe('Empty Head')
+    expect(packCellAriaLabel(legs)).toBe('Empty Legs')
   })
 })
