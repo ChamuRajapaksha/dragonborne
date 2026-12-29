@@ -47,9 +47,10 @@ the Vitest suite.
    and press **E**. Maerwyn the
    Archivist and Odile the Host each greet you and offer their own quests, filtered to
    **your class**. Brennan the Smith opens his smithy instead (see the smithy step below) —
-   his quests live behind its **Ask about work** button. A Warrior sees different work from
-   a Mage; create a second character to compare. The Stranger in the forest gives every
-   class the same first errand: *The Road to Emberhold*.
+    his quests live behind its **Ask about work** button. A Warrior sees different work from
+    a Mage; create a second character to compare. The Stranger in the forest gives each
+    class its own first errand: for a Warrior, *The Road to Emberhold* pays **100 XP**,
+    a **Worn Dagger**, and **Heath Herb ×3**, enough to reach level 2 and equip a first weapon.
 6. Press **Complete (stub)** on a quest to mark it complete: it pays the quest's item
    rewards into your hotbar and pack, awards its **XP** (a toast confirms both), and the
    completed state persists. Payouts are **all-or-nothing**: if the whole reward will not
