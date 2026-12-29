@@ -115,8 +115,11 @@
     0 0 0 2px var(--db-pixel-gold);
 }
 
-.db-pack-cell--empty {
-  cursor: default;
+.db-pack-cell:active {
+  background: #9e9278;
+  box-shadow:
+    inset 2px 2px 0 #6f6656,
+    inset -2px -2px 0 #e2d7ba;
 }
 
 .db-pack-cell .db-item-sprite {
