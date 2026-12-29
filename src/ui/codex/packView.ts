@@ -12,11 +12,30 @@ export interface PackCellView {
   empty: boolean
 }
 
+export const PACK_COLUMNS = 9
+export const PACK_ROWS = 3
+export const HOTBAR_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
+
 const EQUIP_LABELS: Record<EquipSlot, string> = {
   mainhand: 'Main Hand',
   head: 'Head',
   chest: 'Chest',
   legs: 'Legs',
+}
+
+/** Splits a flat slot view into fixed-width rows for the Minecraft-style pack grid. */
+export function packRows<T>(cells: readonly T[], columns = PACK_COLUMNS): T[][] {
+  const rows: T[][] = []
+  for (let index = 0; index < cells.length; index += columns) {
+    rows.push(cells.slice(index, index + columns))
+  }
+  return rows
+}
+
+export function packCellAriaLabel(cell: PackCellView): string {
+  if (cell.empty) return `Empty ${cell.label}`
+  const item = `${cell.name}${cell.quantity > 1 ? ` x${cell.quantity}` : ''}`
+  return cell.kind === 'equip' ? `${cell.label}: ${item}` : `${item} (${cell.label})`
 }
 
 function stackView(stack: ItemStack | null): Pick<PackCellView, 'itemId' | 'quantity' | 'name' | 'empty'> {
