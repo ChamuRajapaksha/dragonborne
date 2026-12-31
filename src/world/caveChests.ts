@@ -110,25 +110,25 @@ export function generateCaveChests(
   const rng = mulberry32(seed ^ 0x5bf03635)
   const chosen: ChestCandidate[] = []
 
-  const pickFrom = (pool: readonly ChestCandidate[], count: number): void => {
+  const pickFrom = (pool: readonly ChestCandidate[], target: number): void => {
     const shuffled = shuffle(rng, [...pool])
+    let added = 0
     for (const candidate of shuffled) {
-      if (chosen.length >= count) return
+      if (added >= target || chosen.length >= OUTER_CHESTS + INNER_CHESTS) return
       if (chosen.some((other) => distance(other, candidate) < CHEST_MIN_SPACING)) continue
       if (RESERVED_POINTS.some((point) => distance(point, candidate) < ENTRY_CLEARANCE)) {
         continue
       }
       chosen.push(candidate)
+      added += 1
     }
   }
 
-  pickFrom(candidates.filter((candidate) => candidate.depth >= INNER_MIN_DEPTH), INNER_CHESTS)
-  const remaining = candidates.filter(
-    (candidate) =>
-      candidate.depth < INNER_MIN_DEPTH &&
-      !chosen.some((other) => other.x === candidate.x && other.y === candidate.y),
+  pickFrom(
+    candidates.filter((candidate) => candidate.depth < INNER_MIN_DEPTH),
+    OUTER_CHESTS,
   )
-  pickFrom(remaining, INNER_CHESTS + OUTER_CHESTS - chosen.length)
+  pickFrom(candidates, OUTER_CHESTS + INNER_CHESTS)
 
   chosen.sort((a, b) => a.y - b.y || a.x - b.x)
 
