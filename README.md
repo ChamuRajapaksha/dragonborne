@@ -554,6 +554,18 @@ mining / Crystal Cave plan, forge smelting, and the crafting-progression plan �
   and unit-tested. The ware table is unchanged. Iron comes from village chests and cave
   iron veins; no forest or cave chest holds iron. **Still out of scope:** building/placing
   blocks and combat.
+- Seeded cave dungeon chests are in scope: `src/world/chestLoot.ts` holds four depth-tiered
+  loot tables (`explorer-cache`, `provisions-cache`, `miners-cache`, `relic-cache`), and
+  `src/world/caveChests.ts` generates seven spaced `cave-vault-*` placements deterministically
+  from the cave seed via `resolveAreaChests` (`src/world/areas.ts`). Generation keeps a
+  2×2 body-walkable floor, avoids spawn, portals, the entry corridor and other chests, and
+  never edits the tilemap; chests use the existing one-time `chest:cave:*` flag and the
+  all-or-nothing capacity rule. No iron ore spawns outside the village.
+- NPC daily routines are in scope: `src/npc/routes.ts` defines clock-keyframed errands for
+  the five main Emberhold NPCs, `src/npc/path.ts` computes walkable paths (including room
+  door links), and `src/npc/schedule.ts` interpolates a pure pose from the world clock with
+  cached paths. `WorldScene` places, steers, and animates routed NPCs each frame; escorts
+  take priority, and off-duty visibility is still governed by `activeHours`.
 - Mining is in scope by explicit sign-off (`.agents/plans/plan.md`): the **Miner's
   Pickaxe** sold by Brennan (25 gold + 3 iron ore), the `o`/`v`/`x` tiles in
   `src/world/tileset.ts`, and a third area — the Crystal Cave — on a portal off the
@@ -629,6 +641,9 @@ authoring approach, art style, and any backend beyond localStorage.
   `torchFuel.ts` (versioned fuel storage), and `time.ts` / `ambient.ts` / `weather.ts` /
   `weatherSchedule.ts` / `clockStorage.ts` (world clock, day/night palette, weather
   model + seeded schedule, and its versioned storage)
+- `src/npc/` — data-driven daily routine stops (`routes.ts`), walkable pathfinding and door
+  links (`path.ts`), pure clock-driven pose interpolation (`schedule.ts`), and the public API
+  (`index.ts`); pure logic with no Phaser imports
 - `src/inventory/` — item types and catalog, pure inventory logic (add/move/split/equip,
   effective stats, remove-everywhere), versioned storage, and the subscribing store
   singleton
