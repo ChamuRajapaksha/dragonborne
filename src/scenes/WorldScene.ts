@@ -94,7 +94,8 @@ import { CaveDarkness } from './caveDarkness'
 import { AmbientOverlay } from './ambientOverlay'
 import { BakedLighting } from './bakedLighting'
 import { WeatherLayer } from './weatherLayer'
-import { AREAS, getAreaById, getAreaSpawn, tileToWorld, worldToTile } from '../world/areas'
+import { getNpcRoute, npcPoseAt } from '../npc'
+import { AREAS, getAreaById, getAreaSpawn, resolveAreaRows, tileToWorld, worldToTile } from '../world/areas'
 import type { AreaDefinition, AreaRoom, AreaRoomDoor } from '../world/areas'
 import type { AreaNpcMarker, AreaItemMarker, AreaPortalMarker, AreaChestMarker, AreaStationMarker } from '../world/buildArea'
 import { buildChests, buildItems, buildMarkers, buildPortals, buildStations, buildTerrain } from '../world/buildArea'
@@ -391,6 +392,7 @@ export default class WorldScene extends Phaser.Scene {
     // uncaptured lets it activate focused DOM buttons/checkboxes on its own.
     this.input.keyboard!.removeCapture(Phaser.Input.Keyboard.KeyCodes.SPACE)
 
+    this.loadClock()
     this.activeEscort = getActiveEscort()
     const escortOverride =
       this.activeEscort?.areaId === area.id
@@ -403,6 +405,7 @@ export default class WorldScene extends Phaser.Scene {
         : undefined
     this.roofMarkers = buildRoofs(this, area)
     this.npcMarkers = buildMarkers(this, area, this.terrain, escortOverride)
+    this.applyNpcRoutines()
     this.ensureCharacterAnimations()
     this.portalMarkers = buildPortals(this, area)
     this.itemMarkers = buildItems(this, area)
@@ -415,7 +418,6 @@ export default class WorldScene extends Phaser.Scene {
 
     this.applyMovementProfile(resolveMovementProfile(resolveMovementContext(this.areaId, false)))
     this.torchFuelMs = loadTorchFuel()
-    this.loadClock()
     this.caveDarkness =
       area.id === 'cave' ? new CaveDarkness(this, this.scale.width, this.scale.height) : null
     this.ambientOverlay = new AmbientOverlay(this, this.scale.width, this.scale.height)
@@ -594,6 +596,24 @@ export default class WorldScene extends Phaser.Scene {
       const visible = marker.roomId === null || marker.roomId === room?.id
       marker.object.setVisible(visible)
       marker.label.setVisible(visible)
+    }
+  }
+
+  /** Places routed NPCs at the clock-driven pose for the current moment. */
+  private applyNpcRoutines(): void {
+    const area = getAreaById(this.areaId)
+    const rows = resolveAreaRows(area)
+    for (const marker of this.npcMarkers) {
+      if (this.activeEscort?.npcId === marker.npcId) continue
+      const route = getNpcRoute(area.id, marker.npcId)
+      if (!route) continue
+      const pose = npcPoseAt(route, rows, area.rooms ?? [], this.clock.totalMinutes)
+      marker.motion = pose
+      marker.object.setPosition(pose.x, pose.y)
+      marker.body.reset(pose.x, pose.y)
+      marker.label.setPosition(pose.x, pose.y + 14)
+      marker.x = pose.x
+      marker.y = pose.y
     }
   }
 
