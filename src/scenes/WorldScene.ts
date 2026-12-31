@@ -617,6 +617,25 @@ export default class WorldScene extends Phaser.Scene {
     }
   }
 
+  /** Steers routed NPCs along their clock-driven path each frame. */
+  private updateNpcRoutines(): void {
+    const area = getAreaById(this.areaId)
+    const rows = resolveAreaRows(area)
+    for (const marker of this.npcMarkers) {
+      if (this.activeEscort?.npcId === marker.npcId) continue
+      const route = getNpcRoute(area.id, marker.npcId)
+      if (!route) continue
+      const pose = npcPoseAt(route, rows, area.rooms ?? [], this.clock.totalMinutes)
+      marker.motion = pose
+      marker.body.reset(pose.x, pose.y)
+      if (!pose.doorJump) marker.body.setVelocity(pose.vx, pose.vy)
+      marker.object.setPosition(pose.x, pose.y)
+      marker.label.setPosition(pose.x, pose.y + 14)
+      marker.x = pose.x
+      marker.y = pose.y
+    }
+  }
+
   /** Hides and reveals NPC markers by schedule and by whether they are indoors. */
   private updateNpcSchedule(room: AreaRoom | null): void {
     for (const marker of this.npcMarkers) {
@@ -1109,8 +1128,9 @@ export default class WorldScene extends Phaser.Scene {
     this.movementState = stepMovement(this.movementState, input, profile, delta / 1000, !panelsOpen)
     this.playerBody.setVelocity(this.movementState.vx, this.movementState.vy)
     this.playerPoint = { x: this.player.x, y: this.player.y }
-    this.updateCharacterAnimations()
+    this.updateNpcRoutines()
     this.updateEscortFollower(delta)
+    this.updateCharacterAnimations()
     this.updateDepthSort()
     this.checkEscortArrival()
     this.updateTorch(delta)
