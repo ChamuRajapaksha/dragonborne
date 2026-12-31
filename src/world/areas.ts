@@ -33,6 +33,7 @@ import {
   VILLAGE_SPAWN,
   VILLAGE_STATIONS,
 } from './maps'
+import { generateCaveChests } from './caveChests'
 import { CAVE_SKELETON, generateCaveMap } from './caveGen'
 import { FOREST_SKELETON, generateForestMap } from './forestGen'
 import { getCaveSeed, getForestSeed } from './progress'
@@ -183,6 +184,7 @@ export const CAVE: AreaDefinition = {
       'The Thornwood track ends at a split in the rock, cold air breathing out of the dark.',
       'Iron and steel glitter in the walls, but only a pickaxe will shift them.',
       'The dark down here swallows everything past a few paces; carry a burning torch to see, and select it in the hotbar for a wider glow.',
+      'Buried supply chests wait in the deeper chambers, their caches sealed until you find them.',
       'Deeper in, the tunnel winds on into the dark â€” the forest waypoint still points home.',
     ],
   },
@@ -204,6 +206,7 @@ export function getAreaById(areaId: string): AreaDefinition {
 /** Generated forest rows per seed, so re-entering the area never re-rolls it. */
 const FOREST_ROWS_BY_SEED = new Map<number, readonly string[]>()
 const CAVE_ROWS_BY_SEED = new Map<number, readonly string[]>()
+const CAVE_CHESTS_BY_SEED = new Map<number, readonly AreaChestPlacement[]>()
 
 /**
  * The rows terrain is built from: the seeded forest and cave layouts for
@@ -234,6 +237,17 @@ function memoizedRows(
     cache.set(seed, rows)
   }
   return rows
+}
+
+export function resolveAreaChests(area: AreaDefinition): readonly AreaChestPlacement[] {
+  if (area.id !== 'cave') return area.chests ?? []
+  const seed = getCaveSeed()
+  let generated = CAVE_CHESTS_BY_SEED.get(seed)
+  if (!generated) {
+    generated = generateCaveChests(resolveAreaRows(area), seed)
+    CAVE_CHESTS_BY_SEED.set(seed, generated)
+  }
+  return [...(area.chests ?? []), ...generated]
 }
 
 export function getAreaSize(area: AreaDefinition): Phaser.Geom.Rectangle {
