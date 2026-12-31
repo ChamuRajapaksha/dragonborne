@@ -8,6 +8,7 @@ import {
   resolveAreaRows,
   tileToWorld,
 } from './areas'
+import type { NpcRoutinePose } from '../npc'
 import { getNpcById } from '../story'
 import { getCraftStation } from '../crafting'
 import { getItemById } from '../inventory'
@@ -73,6 +74,8 @@ export interface AreaNpcMarker {
   label: Phaser.GameObjects.Text
   /** Whether the NPC is currently on the clock's schedule. */
   scheduleActive: boolean
+  /** Current clock-driven routine pose, when the NPC follows a daily route. */
+  motion?: NpcRoutinePose | undefined
 }
 
 /** Pixel positions keyed by NPC id; used to restore an escorted NPC mid-area. */
@@ -275,7 +278,7 @@ export function buildMarkers(
 
     const roomId = roomIdAt(area.rooms ?? [], Math.floor(x / TILE_SIZE), Math.floor(y / TILE_SIZE))
 
-    return [{ npcId: npc.id, name: npc.name, x, y, roomId, object, label, body, scheduleActive: true }]
+    return [{ npcId: npc.id, name: npc.name, x, y, roomId, object, label, body, scheduleActive: true, motion: undefined }]
   })
 }
 
