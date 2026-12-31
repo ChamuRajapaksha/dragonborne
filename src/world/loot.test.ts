@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getItemById } from '../inventory/catalog'
+import { generateCaveChests } from './caveChests'
 import { generateCaveMap } from './caveGen'
 import { generateForestMap } from './forestGen'
 import { findMapViolations } from './mapRules'
@@ -25,14 +26,20 @@ const CHESTS_BY_AREA: Readonly<Record<string, readonly AreaChestPlacement[]>> = 
   cave: CAVE_CHESTS,
 }
 
+const FOREST_SEEDS = Array.from({ length: 20 }, (_, index) => index * 104729 + 17)
+const CAVE_SEEDS = Array.from({ length: 25 }, (_, index) => index * 104729 + 17)
+
+const CAVE_ROWS_BY_SEED = new Map(CAVE_SEEDS.map((seed) => [seed, generateCaveMap(seed)]))
+const CAVE_CHESTS_BY_SEED = new Map(
+  CAVE_SEEDS.map((seed) => [seed, generateCaveChests(CAVE_ROWS_BY_SEED.get(seed)!, seed)]),
+)
+
 const ALL_CHESTS: readonly AreaChestPlacement[] = [
   ...VILLAGE_CHESTS,
   ...FOREST_CHESTS,
   ...CAVE_CHESTS,
+  ...CAVE_SEEDS.flatMap((seed) => [...CAVE_CHESTS_BY_SEED.get(seed)!]),
 ]
-
-const FOREST_SEEDS = Array.from({ length: 20 }, (_, index) => index * 104729 + 17)
-const CAVE_SEEDS = Array.from({ length: 25 }, (_, index) => index * 104729 + 17)
 
 const FOREST_PLACEMENTS = {
   spawn: FOREST_SPAWN,
@@ -42,12 +49,14 @@ const FOREST_PLACEMENTS = {
   chests: FOREST_CHESTS,
 }
 
-const CAVE_PLACEMENTS = {
-  spawn: CAVE_SPAWN,
-  npcs: CAVE_NPCS,
-  portals: CAVE_PORTALS,
-  items: CAVE_ITEMS,
-  chests: CAVE_CHESTS,
+function cavePlacements(seed: number) {
+  return {
+    spawn: CAVE_SPAWN,
+    npcs: CAVE_NPCS,
+    portals: CAVE_PORTALS,
+    items: CAVE_ITEMS,
+    chests: [...CAVE_CHESTS, ...CAVE_CHESTS_BY_SEED.get(seed)!],
+  }
 }
 
 function chestItemIds(chests: readonly AreaChestPlacement[]): Set<string> {
@@ -111,7 +120,7 @@ describe('chest placements', () => {
   it('keeps every cave chest walkable and reachable on every seed', () => {
     for (const seed of CAVE_SEEDS) {
       expect(
-        findMapViolations(generateCaveMap(seed), CAVE_PLACEMENTS),
+        findMapViolations(CAVE_ROWS_BY_SEED.get(seed)!, cavePlacements(seed)),
         `cave seed ${seed}`,
       ).toEqual([])
     }
