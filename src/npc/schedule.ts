@@ -90,7 +90,7 @@ export function npcPoseAt(
   const legMinutes = Math.max(0, toMinute - fromMinute)
   const elapsed = minute >= fromMinute ? minute - fromMinute : minute + MINUTES_PER_DAY - fromMinute
 
-  if (from.tile.x === to.tile.x && from.tile.y === to.tile.y) {
+  if (elapsed <= 0 || (from.tile.x === to.tile.x && from.tile.y === to.tile.y)) {
     return poseAtTile(from.tile, from.label)
   }
 
