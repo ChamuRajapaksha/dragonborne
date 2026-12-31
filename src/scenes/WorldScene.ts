@@ -1348,6 +1348,11 @@ export default class WorldScene extends Phaser.Scene {
       showToast(`+${quantity} ${name}`)
     }
 
+    if (marker.chestId.startsWith('cave-vault-')) {
+      const total = marker.loot.reduce((sum, loot) => sum + (loot.quantity ?? 1), 0)
+      showToast(`Dungeon chest opened · ${total} items`)
+    }
+
     if (marker.flagKey) setProgressFlag(marker.flagKey)
     this.popPickup(marker.object)
     this.chestMarkers = this.chestMarkers.filter((entry) => entry !== marker)
