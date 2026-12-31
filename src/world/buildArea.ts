@@ -1,6 +1,13 @@
 import type Phaser from 'phaser'
 import type { AreaDefinition } from './areas'
-import { getAreaById, getAreaSize, parseAreaMap, resolveAreaRows, tileToWorld } from './areas'
+import {
+  getAreaById,
+  getAreaSize,
+  parseAreaMap,
+  resolveAreaChests,
+  resolveAreaRows,
+  tileToWorld,
+} from './areas'
 import { getNpcById } from '../story'
 import { getCraftStation } from '../crafting'
 import { getItemById } from '../inventory'
@@ -414,7 +421,7 @@ export function buildChests(
   scene: Phaser.Scene,
   area: AreaDefinition,
 ): AreaChestMarker[] {
-  return (area.chests ?? []).flatMap((placement) => {
+  return resolveAreaChests(area).flatMap((placement) => {
     for (const loot of placement.loot) {
       const item = getItemById(loot.itemId)
       if (!item) {
