@@ -92,8 +92,12 @@ the Vitest suite.
    remembers opened chests across reloads. If your pack cannot hold the whole haul the chest
    stays shut and nothing is consumed. The village houses are enterable — the **Cottage**
    (south-west), **Warehouse** (south-east), **Keep** (north-centre), and **The Hall** off
-   the longhouse each have a floor, walls, a door, and a chest. Step onto a door tile and
-   press **E** to go inside, then press **E** at the door again to leave.
+    the longhouse each have a floor, walls, a door, and a chest. Step onto a door tile and
+    press **E** to go inside, then press **E** at the door again to leave. The Crystal Cave
+    also hides **seven seeded dungeon chests** (`cave-vault-1` … `cave-vault-7`) in its
+    outer and deeper chambers; deeper chests draw from richer loot tables (still no iron
+    ore outside the village). Each vault opens once, remembers its `chest:cave:*` flag,
+    and toasts `Dungeon chest opened · N items` when you take the haul.
 9. The Thornwood is **generated from a seed kept in your save**: randomised tree groves
    scatter across the interior, and the open ground between them is verified walkable by
    your two-tile-wide body — only the world border and standing trees block you, so you can
@@ -258,7 +262,15 @@ the Vitest suite.
   06:00–20:00, Maerwyn 09:00–17:00, Odile 16:00–02:00, and Hollis 07:00–19:00.
   **The Night Watch** stands at the Emberhold gate from 20:00–05:00 and offers
   *Watch at the Gate* (all classes, one torch as pay). Off-duty NPCs cannot be
-  interacted with; an open panel closes by the usual walk-away rules.
+  interacted with; an open panel closes by the usual walk-away rules. While on duty,
+  the five main Emberhold NPCs follow **daily routines** from `src/npc/routes.ts`:
+  Brennan checks the workbench and the Hall, Maerwyn reads in the Keep and browses
+  the Store, Odile fetches supplies and visits the crossroads, Hollis calls on the
+  Forge and the Warehouse, and the Night Watch patrols the crossroads, west gate, and
+  inn yard. Routes follow walkable paths through door links (`src/npc/path.ts`), are
+  interpolated from the world clock (`src/npc/schedule.ts`), pause with the clock,
+  stay at their posted tiles at shift start/end, and yield to an active escort. The
+  compass tracks their live positions.
 - **Persistence:** the clock and weather schedule live under their own versioned
   key, `dragonborne.clock`, separate from world progress. Creating a new character
   resets it to Day 1, 08:00, clear.
