@@ -100,6 +100,7 @@ import type { AreaDefinition, AreaRoom, AreaRoomDoor } from '../world/areas'
 import type { AreaNpcMarker, AreaItemMarker, AreaPortalMarker, AreaChestMarker, AreaStationMarker } from '../world/buildArea'
 import { buildChests, buildItems, buildMarkers, buildPortals, buildStations, buildTerrain } from '../world/buildArea'
 import { mineHitsRemaining, oreForTile } from '../world/ore'
+import { roomIdAt } from '../world/roofRules'
 import type { TorchLightState } from '../world/torch'
 import { TORCH_BURN_MS, burnFuel, caveLightState, formatTorchTime, isLowFuel } from '../world/torch'
 import { loadTorchFuel, saveTorchFuel } from '../world/torchFuel'
@@ -609,6 +610,7 @@ export default class WorldScene extends Phaser.Scene {
       if (!route) continue
       const pose = npcPoseAt(route, rows, area.rooms ?? [], this.clock.totalMinutes)
       marker.motion = pose
+      marker.roomId = roomIdAt(area.rooms ?? [], pose.tile.x, pose.tile.y)
       marker.object.setPosition(pose.x, pose.y)
       marker.body.reset(pose.x, pose.y)
       marker.label.setPosition(pose.x, pose.y + 14)
@@ -627,6 +629,7 @@ export default class WorldScene extends Phaser.Scene {
       if (!route) continue
       const pose = npcPoseAt(route, rows, area.rooms ?? [], this.clock.totalMinutes)
       marker.motion = pose
+      marker.roomId = roomIdAt(area.rooms ?? [], pose.tile.x, pose.tile.y)
       marker.body.reset(pose.x, pose.y)
       if (!pose.doorJump) marker.body.setVelocity(pose.vx, pose.vy)
       marker.object.setPosition(pose.x, pose.y)
