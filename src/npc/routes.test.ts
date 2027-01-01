@@ -46,19 +46,14 @@ function roomsFor(areaId: string): readonly AreaRoom[] {
 }
 
 describe('daily NPC routes', () => {
-  it('covers the original main village NPCs with unique ids', () => {
-    for (const npcId of [
-      'village-smith',
-      'village-archivist',
-      'village-host',
-      'village-trader',
-      'night-watch',
-    ]) {
-      expect(getNpcRoute('village', npcId), npcId).not.toBeNull()
+  it('gives every placed NPC a unique daily route', () => {
+    const routed = new Set(NPC_ROUTES.map((route) => `${route.areaId}:${route.npcId}`))
+    expect(routed.size).toBe(NPC_ROUTES.length)
+    for (const [areaId, placements] of Object.entries(AREA_NPCS)) {
+      for (const npc of placements) {
+        expect(routed.has(`${areaId}:${npc.npcId}`), `${areaId}:${npc.npcId}`).toBe(true)
+      }
     }
-    expect(new Set(NPC_ROUTES.map((route) => `${route.areaId}:${route.npcId}`)).size).toBe(
-      NPC_ROUTES.length,
-    )
     expect(getNpcRoute('forest', 'village-smith')).toBeNull()
   })
 
@@ -72,7 +67,13 @@ describe('daily NPC routes', () => {
         previous = stop.atMinute
       }
       expect(route.stops[0]!.atMinute).toBe(0)
-      expect(route.stops.some((stop) => stop.tile !== route.stops[0]!.tile)).toBe(true)
+      expect(
+        route.stops.some(
+          (stop) =>
+            stop.tile.x !== route.stops[0]!.tile.x || stop.tile.y !== route.stops[0]!.tile.y,
+        ),
+        `${route.npcId} leaves their post during the day`,
+      ).toBe(true)
     }
   })
 
@@ -132,6 +133,38 @@ describe('daily NPC routes', () => {
           y: placement.y,
         })
         expect(isNpcActive(npc, minute), `${placement.npcId} active at ${minute}`).toBe(true)
+      }
+    }
+  })
+
+  it('keeps forest routes walkable and connected across generated seeds', () => {
+    const seeds = Array.from({ length: 20 }, (_, index) => index * 104729 + 17)
+    const forestRoutes = NPC_ROUTES.filter((route) => route.areaId === 'forest')
+    expect(forestRoutes.length).toBeGreaterThan(0)
+    for (const seed of seeds) {
+      const rows = generateForestMap(seed)
+      for (const route of forestRoutes) {
+        for (const stop of route.stops) {
+          expect(
+            isBodyWalkable(rows, stop.tile.x, stop.tile.y),
+            `seed ${seed} ${route.npcId} '${stop.label}'`,
+          ).toBe(true)
+        }
+        for (let i = 1; i < route.stops.length; i += 1) {
+          expect(
+            findNpcPath(rows, [], route.stops[i - 1]!.tile, route.stops[i]!.tile),
+            `seed ${seed} ${route.npcId} ${i - 1} → ${i}`,
+          ).not.toBeNull()
+        }
+        expect(
+          findNpcPath(
+            rows,
+            [],
+            route.stops[route.stops.length - 1]!.tile,
+            route.stops[0]!.tile,
+          ),
+          `seed ${seed} ${route.npcId} midnight wrap`,
+        ).not.toBeNull()
       }
     }
   })
