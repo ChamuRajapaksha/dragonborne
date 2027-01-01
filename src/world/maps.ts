@@ -259,6 +259,9 @@ export const VILLAGE_NPCS: readonly AreaNpcPlacement[] = [
   { npcId: 'village-host', x: 27, y: 42 },
   { npcId: 'village-trader', x: 56, y: 22 },
   { npcId: 'night-watch', x: 50, y: 36 },
+  { npcId: 'village-herbalist', x: 3, y: 25 },
+  { npcId: 'village-carpenter', x: 46, y: 36 },
+  { npcId: 'village-courier', x: 40, y: 36 },
 ]
 
 export const VILLAGE_STATIONS: readonly AreaStationPlacement[] = [
