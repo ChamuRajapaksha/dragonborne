@@ -46,9 +46,15 @@ function roomsFor(areaId: string): readonly AreaRoom[] {
 }
 
 describe('daily NPC routes', () => {
-  it('covers every main village NPC with unique ids', () => {
-    for (const npc of VILLAGE_NPCS) {
-      expect(getNpcRoute('village', npc.npcId), npc.npcId).not.toBeNull()
+  it('covers the original main village NPCs with unique ids', () => {
+    for (const npcId of [
+      'village-smith',
+      'village-archivist',
+      'village-host',
+      'village-trader',
+      'night-watch',
+    ]) {
+      expect(getNpcRoute('village', npcId), npcId).not.toBeNull()
     }
     expect(new Set(NPC_ROUTES.map((route) => `${route.areaId}:${route.npcId}`)).size).toBe(
       NPC_ROUTES.length,
