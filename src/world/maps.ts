@@ -250,6 +250,7 @@ export const PLAINS_SPAWN: TilePoint = { x: 32, y: 20 }
 
 export const FOREST_NPCS: readonly AreaNpcPlacement[] = [
   { npcId: 'forest-guide', x: 16, y: 22 },
+  { npcId: 'forest-forager', x: 20, y: 24 },
 ]
 
 export const VILLAGE_NPCS: readonly AreaNpcPlacement[] = [
@@ -307,6 +308,7 @@ export const VILLAGE_PORTALS: readonly Portal[] = [
 
 export const PLAINS_NPCS: readonly AreaNpcPlacement[] = [
   { npcId: 'plains-waystone-keeper', x: 40, y: 17 },
+  { npcId: 'plains-scout', x: 45, y: 20 },
 ]
 
 export const PLAINS_PORTALS: readonly Portal[] = [
