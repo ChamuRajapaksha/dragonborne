@@ -134,6 +134,33 @@ export const NPCS: readonly NpcDefinition[] = [
     },
   },
   {
+    id: 'village-herbalist',
+    name: 'Renna',
+    role: 'Herbalist',
+    activeHours: { start: 8 * 60, end: 18 * 60 },
+    greeting:
+      'Heath herb for fevers, bog reed for bandages, and a cure for the ache of walking too far too fast. Bring me what you find along the lanes.',
+    factionId: 'wardens',
+  },
+  {
+    id: 'village-carpenter',
+    name: 'Torin',
+    role: 'Carpenter',
+    activeHours: { start: 7 * 60, end: 17 * 60 },
+    greeting:
+      'A sound plank is worth two grand plans. If you have timber to spare, the workbench by the road is always busy.',
+    factionId: 'traders',
+  },
+  {
+    id: 'village-courier',
+    name: 'Pell',
+    role: 'Courier',
+    activeHours: { start: 9 * 60, end: 21 * 60 },
+    greeting:
+      'Messages between the gate, the Inn and the Hall, rain or shine. If something needs carrying, I already know the shortest road.',
+    factionId: 'emberhold',
+  },
+  {
     id: 'plains-waystone-keeper',
     name: 'Sella',
     role: 'Waystone Keeper',
