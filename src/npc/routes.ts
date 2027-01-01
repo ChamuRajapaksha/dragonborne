@@ -93,6 +93,61 @@ export const NPC_ROUTES: readonly NpcRoute[] = [
       { atMinute: 1380, tile: { x: 27, y: 45 }, label: 'Patrol: inn yard' },
     ],
   },
+  {
+    npcId: 'forest-guide',
+    areaId: 'forest',
+    stops: [
+      { atMinute: 0, tile: { x: 16, y: 22 }, label: 'By the fire ring' },
+      { atMinute: 360, tile: { x: 16, y: 22 }, label: 'Watching the track' },
+      { atMinute: 420, tile: { x: 26, y: 24 }, label: 'Walking the east track' },
+      { atMinute: 540, tile: { x: 26, y: 24 }, label: 'Trailhead errand' },
+      { atMinute: 600, tile: { x: 16, y: 22 }, label: 'Back at the fire ring' },
+      { atMinute: 1320, tile: { x: 16, y: 22 }, label: 'Resting by the fire' },
+    ],
+  },
+  {
+    npcId: 'forest-forager',
+    areaId: 'forest',
+    stops: [
+      { atMinute: 0, tile: { x: 20, y: 24 }, label: 'At the trailhead' },
+      { atMinute: 420, tile: { x: 20, y: 24 }, label: 'Setting out at dawn' },
+      { atMinute: 480, tile: { x: 3, y: 23 }, label: 'Near the cave path' },
+      { atMinute: 600, tile: { x: 3, y: 23 }, label: 'Gathering by the west track' },
+      { atMinute: 660, tile: { x: 50, y: 24 }, label: 'Checking the eastern grove' },
+      { atMinute: 780, tile: { x: 50, y: 24 }, label: 'Grove errand' },
+      { atMinute: 840, tile: { x: 20, y: 24 }, label: 'Back at the trailhead' },
+      { atMinute: 1050, tile: { x: 20, y: 24 }, label: 'Sorting the morning haul' },
+    ],
+  },
+  {
+    npcId: 'plains-waystone-keeper',
+    areaId: 'plains',
+    stops: [
+      { atMinute: 0, tile: { x: 40, y: 17 }, label: 'At the waystone' },
+      { atMinute: 360, tile: { x: 40, y: 17 }, label: 'Reading the stones' },
+      { atMinute: 420, tile: { x: 40, y: 20 }, label: 'Down to the crossroads' },
+      { atMinute: 540, tile: { x: 2, y: 18 }, label: 'Greeting the wood road' },
+      { atMinute: 660, tile: { x: 2, y: 18 }, label: 'Waystone watch' },
+      { atMinute: 720, tile: { x: 61, y: 18 }, label: 'Watching the village road' },
+      { atMinute: 840, tile: { x: 61, y: 18 }, label: 'Crossroads errand' },
+      { atMinute: 900, tile: { x: 40, y: 17 }, label: 'Back at the waystone' },
+      { atMinute: 1320, tile: { x: 40, y: 17 }, label: 'Tending the stones' },
+    ],
+  },
+  {
+    npcId: 'plains-scout',
+    areaId: 'plains',
+    stops: [
+      { atMinute: 0, tile: { x: 45, y: 20 }, label: 'At the roadside' },
+      { atMinute: 360, tile: { x: 45, y: 20 }, label: 'Taking the morning watch' },
+      { atMinute: 420, tile: { x: 32, y: 20 }, label: 'Crossroads patrol' },
+      { atMinute: 540, tile: { x: 32, y: 30 }, label: 'South road patrol' },
+      { atMinute: 660, tile: { x: 32, y: 20 }, label: 'Back at the crossroads' },
+      { atMinute: 780, tile: { x: 50, y: 20 }, label: 'Scanning the eastern grass' },
+      { atMinute: 900, tile: { x: 45, y: 20 }, label: 'Back on watch' },
+      { atMinute: 1140, tile: { x: 45, y: 20 }, label: 'Evening watch' },
+    ],
+  },
 ]
 
 export function getNpcRoute(areaId: string, npcId: string): NpcRoute | null {
