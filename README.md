@@ -258,19 +258,26 @@ the Vitest suite.
 - **No gameplay effect:** weather is atmosphere only. It never touches stats, quests,
   combat (none exists yet), or the economy.
 - **NPC schedules:** NPCs keep posted hours and hide when off duty. The Stranger in
-  the Thornwood is always present so the intro can never be blocked. Brennan works
-  06:00–20:00, Maerwyn 09:00–17:00, Odile 16:00–02:00, and Hollis 07:00–19:00.
-  **The Night Watch** stands at the Emberhold gate from 20:00–05:00 and offers
-  *Watch at the Gate* (all classes, one torch as pay). Off-duty NPCs cannot be
-  interacted with; an open panel closes by the usual walk-away rules. While on duty,
-  the five main Emberhold NPCs follow **daily routines** from `src/npc/routes.ts`:
-  Brennan checks the workbench and the Hall, Maerwyn reads in the Keep and browses
-  the Store, Odile fetches supplies and visits the crossroads, Hollis calls on the
-  Forge and the Warehouse, and the Night Watch patrols the crossroads, west gate, and
-  inn yard. Routes follow walkable paths through door links (`src/npc/path.ts`), are
-  interpolated from the world clock (`src/npc/schedule.ts`), pause with the clock,
-  stay at their posted tiles at shift start/end, and yield to an active escort. The
-  compass tracks their live positions.
+  the Thornwood and Sella at the Amber Plains waystone are always present so the
+  intro and waypoint can never be blocked. Brennan works 06:00–20:00, Maerwyn
+  09:00–17:00, Odile 16:00–02:00, Hollis 07:00–19:00, Ilya the Forager 07:00–19:00,
+  Kestrel the Scout 06:00–20:00, Renna the Herbalist 08:00–18:00, Torin the Carpenter
+  07:00–17:00, and Pell the Courier 09:00–21:00. **The Night Watch** stands at the
+  Emberhold gate from 20:00–05:00 and offers *Watch at the Gate* (all classes, one
+  torch as pay). Off-duty NPCs cannot be interacted with; an open panel closes by the
+  usual walk-away rules. While on duty, **every placed NPC** follows a **daily
+  routine** from `src/npc/routes.ts`: Brennan checks the workbench and the Hall,
+  Maerwyn reads in the Keep and browses the Store, Odile fetches supplies and visits
+  the crossroads, Hollis calls on the Forge and the Warehouse, the Night Watch
+  patrols the crossroads, west gate and inn yard, the Stranger and Ilya walk the
+  Thornwood track, Sella visits both plains roads and Kestrel patrols the crossroads
+  and south road, while Renna, Torin and Pell circulate between the cottages, the
+  workbench, the Store, the Inn and the Hall. Ambient NPCs greet you without
+  offering class-gated quests. Routes follow walkable paths through door links
+  (`src/npc/path.ts`), are interpolated from the world clock (`src/npc/schedule.ts`),
+  pause with the clock, stay at their posted tiles at shift start/end, hide and
+  reveal correctly across room doors, and yield to an active escort. The compass
+  tracks their live positions.
 - **Persistence:** the clock and weather schedule live under their own versioned
   key, `dragonborne.clock`, separate from world progress. Creating a new character
   resets it to Day 1, 08:00, clear.
@@ -562,10 +569,12 @@ mining / Crystal Cave plan, forge smelting, and the crafting-progression plan �
   never edits the tilemap; chests use the existing one-time `chest:cave:*` flag and the
   all-or-nothing capacity rule. No iron ore spawns outside the village.
 - NPC daily routines are in scope: `src/npc/routes.ts` defines clock-keyframed errands for
-  the five main Emberhold NPCs, `src/npc/path.ts` computes walkable paths (including room
-  door links), and `src/npc/schedule.ts` interpolates a pure pose from the world clock with
-  cached paths. `WorldScene` places, steers, and animates routed NPCs each frame; escorts
-  take priority, and off-duty visibility is still governed by `activeHours`.
+  every placed NPC across the Thornwood, Emberhold and the Amber Plains,
+  `src/npc/path.ts` computes walkable paths (including room door links), and
+  `src/npc/schedule.ts` interpolates a pure pose from the world clock with cached paths.
+  `WorldScene` places, steers, and animates routed NPCs each frame and refreshes their room
+  membership; escorts take priority, and off-duty visibility is still governed by
+  `activeHours`.
 - Mining is in scope by explicit sign-off (`.agents/plans/plan.md`): the **Miner's
   Pickaxe** sold by Brennan (25 gold + 3 iron ore), the `o`/`v`/`x` tiles in
   `src/world/tileset.ts`, and a third area — the Crystal Cave — on a portal off the
