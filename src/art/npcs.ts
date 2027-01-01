@@ -58,6 +58,11 @@ export const NPC_ROLE_BY_STORY_ROLE: Readonly<Record<string, NpcRole>> = {
   Trader: 'villager',
   Watch: 'guard',
   'Waystone Keeper': 'elder',
+  Forager: 'villager',
+  Scout: 'guard',
+  Herbalist: 'elder',
+  Carpenter: 'smith',
+  Courier: 'villager',
 }
 
 export function npcRoleFor(role: string): NpcRole {
