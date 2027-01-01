@@ -1,19 +1,58 @@
 import { describe, expect, it } from 'vitest'
-import { VILLAGE_NPCS, VILLAGE_MAP } from '../world/maps'
+import { generateForestMap } from '../world/forestGen'
+import {
+  FOREST_NPCS,
+  PLAINS_MAP,
+  PLAINS_NPCS,
+  VILLAGE_MAP,
+  VILLAGE_NPCS,
+} from '../world/maps'
+import type { AreaNpcPlacement } from '../world/maps'
 import { VILLAGE_ROOMS } from '../world/rooms'
+import type { AreaRoom } from '../world/rooms'
 import { getNpcById, isNpcActive } from '../story/npcs'
 import { findNpcPath, isBodyWalkable } from './path'
 import { NPC_ROUTES, getNpcRoute } from './routes'
 
 const MINUTES_PER_DAY = 1440
+const FOREST_SEED = 4242
+
+const AREA_ROWS: Readonly<Record<string, readonly string[]>> = {
+  forest: generateForestMap(FOREST_SEED),
+  village: VILLAGE_MAP,
+  plains: PLAINS_MAP,
+}
+
+const AREA_ROOMS: Readonly<Record<string, readonly AreaRoom[]>> = {
+  forest: [],
+  village: VILLAGE_ROOMS,
+  plains: [],
+}
+
+const AREA_NPCS: Readonly<Record<string, readonly AreaNpcPlacement[]>> = {
+  forest: FOREST_NPCS,
+  village: VILLAGE_NPCS,
+  plains: PLAINS_NPCS,
+}
+
+function rowsFor(areaId: string): readonly string[] {
+  const rows = AREA_ROWS[areaId]
+  expect(rows, `no map for area '${areaId}'`).toBeDefined()
+  return rows!
+}
+
+function roomsFor(areaId: string): readonly AreaRoom[] {
+  return AREA_ROOMS[areaId] ?? []
+}
 
 describe('daily NPC routes', () => {
   it('covers every main village NPC with unique ids', () => {
-    expect(NPC_ROUTES).toHaveLength(VILLAGE_NPCS.length)
-    expect(new Set(NPC_ROUTES.map((route) => route.npcId)).size).toBe(NPC_ROUTES.length)
     for (const npc of VILLAGE_NPCS) {
       expect(getNpcRoute('village', npc.npcId), npc.npcId).not.toBeNull()
     }
+    expect(new Set(NPC_ROUTES.map((route) => `${route.areaId}:${route.npcId}`)).size).toBe(
+      NPC_ROUTES.length,
+    )
     expect(getNpcRoute('forest', 'village-smith')).toBeNull()
   })
 
@@ -23,6 +62,7 @@ describe('daily NPC routes', () => {
       for (const stop of route.stops) {
         expect(stop.atMinute, `${route.npcId} minute`).toBeGreaterThan(previous)
         expect(stop.atMinute).toBeLessThan(MINUTES_PER_DAY)
+        expect(stop.label.trim().length, `${route.npcId} stop label`).toBeGreaterThan(0)
         previous = stop.atMinute
       }
       expect(route.stops[0]!.atMinute).toBe(0)
@@ -30,11 +70,12 @@ describe('daily NPC routes', () => {
     }
   })
 
-  it('places every stop on a body-walkable village tile', () => {
+  it('places every stop on a body-walkable tile in its area', () => {
     for (const route of NPC_ROUTES) {
+      const rows = rowsFor(route.areaId)
       for (const stop of route.stops) {
         expect(
-          isBodyWalkable(VILLAGE_MAP, stop.tile.x, stop.tile.y),
+          isBodyWalkable(rows, stop.tile.x, stop.tile.y),
           `${route.npcId} '${stop.label}' at ${stop.tile.x},${stop.tile.y}`,
         ).toBe(true)
       }
@@ -43,18 +84,20 @@ describe('daily NPC routes', () => {
 
   it('has a valid walkable path between every pair of consecutive stops', () => {
     for (const route of NPC_ROUTES) {
+      const rows = rowsFor(route.areaId)
+      const rooms = roomsFor(route.areaId)
       for (let i = 1; i < route.stops.length; i += 1) {
         const path = findNpcPath(
-          VILLAGE_MAP,
-          VILLAGE_ROOMS,
+          rows,
+          rooms,
           route.stops[i - 1]!.tile,
           route.stops[i]!.tile,
         )
         expect(path, `${route.npcId} ${i - 1} → ${i}`).not.toBeNull()
       }
       const wrapPath = findNpcPath(
-        VILLAGE_MAP,
-        VILLAGE_ROOMS,
+        rows,
+        rooms,
         route.stops[route.stops.length - 1]!.tile,
         route.stops[0]!.tile,
       )
@@ -62,13 +105,17 @@ describe('daily NPC routes', () => {
     }
   })
 
-  it('keeps every NPC at their posted tile at the start and end of their shift', () => {
-    for (const placement of VILLAGE_NPCS) {
-      const route = getNpcRoute('village', placement.npcId)!
+  it('keeps every routed NPC at their posted tile at the start and end of their shift', () => {
+    for (const route of NPC_ROUTES) {
+      const placement = AREA_NPCS[route.areaId]?.find((npc) => npc.npcId === route.npcId)
+      expect(placement, `${route.npcId} has no placement in '${route.areaId}'`).toBeDefined()
+      if (!placement) continue
       const npc = getNpcById(placement.npcId)!
-      const hours = npc.activeHours!
-      const start = hours.start
-      const end = ((hours.end - 1) % MINUTES_PER_DAY + MINUTES_PER_DAY) % MINUTES_PER_DAY
+      const hours = npc.activeHours
+      const start = hours?.start ?? 0
+      const end = hours
+        ? ((hours.end - 1) % MINUTES_PER_DAY + MINUTES_PER_DAY) % MINUTES_PER_DAY
+        : MINUTES_PER_DAY - 1
       for (const minute of [start, end]) {
         let latest = route.stops[0]!
         for (const stop of route.stops) {
