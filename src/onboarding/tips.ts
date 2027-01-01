@@ -1,3 +1,4 @@
+import { NPCS } from '../story/npcs'
 import type { OnboardingTip } from './types'
 
 /**
@@ -5,7 +6,7 @@ import type { OnboardingTip } from './types'
  * unique id, a trigger, and short lines. Area tips fire once per save, so keep
  * them focused on the verbs and progression hooks a new player needs there.
  */
-export const ONBOARDING_TIPS: readonly OnboardingTip[] = [
+const SCRIPTED_TIPS: readonly OnboardingTip[] = [
   {
     id: 'area:forest',
     trigger: { kind: 'area', areaId: 'forest' },
@@ -120,6 +121,29 @@ export const ONBOARDING_TIPS: readonly OnboardingTip[] = [
       'Felled trees stay stumps until you replant them, and they persist across reloads.',
     ],
   },
+]
+
+const SCRIPTED_NPC_IDS = new Set(
+  SCRIPTED_TIPS.filter((tip) => tip.trigger.kind === 'npc').map((tip) =>
+    tip.trigger.kind === 'npc' ? tip.trigger.npcId : '',
+  ),
+)
+
+const FALLBACK_NPC_TIPS: readonly OnboardingTip[] = NPCS.filter(
+  (npc) => !SCRIPTED_NPC_IDS.has(npc.id),
+).map((npc) => ({
+  id: `npc:${npc.id}`,
+  trigger: { kind: 'npc', npcId: npc.id },
+  title: npc.name,
+  body: [
+    `Walk within reach and press E to talk to ${npc.name}.`,
+    'Press J to review the quests available to your class.',
+  ],
+}))
+
+export const ONBOARDING_TIPS: readonly OnboardingTip[] = [
+  ...SCRIPTED_TIPS,
+  ...FALLBACK_NPC_TIPS,
 ]
 
 export function getOnboardingTipById(id: string): OnboardingTip | undefined {
