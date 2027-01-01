@@ -37,6 +37,15 @@ export const NPCS: readonly NpcDefinition[] = [
     factionId: 'wardens',
   },
   {
+    id: 'forest-forager',
+    name: 'Ilya',
+    role: 'Forager',
+    activeHours: { start: 7 * 60, end: 19 * 60 },
+    greeting:
+      'The Thornwood gives up roots, berries and good kindling to anyone patient enough to walk its edges without breaking the young growth.',
+    factionId: 'wardens',
+  },
+  {
     id: 'village-smith',
     name: 'Brennan the Smith',
     role: 'Smith',
@@ -131,6 +140,15 @@ export const NPCS: readonly NpcDefinition[] = [
     service: 'quest',
     greeting:
       'The waystone points down every road in the kingdom, but it cannot walk them. Tell me where you are bound and I will tell you who waits there.',
+    factionId: 'traders',
+  },
+  {
+    id: 'plains-scout',
+    name: 'Kestrel',
+    role: 'Scout',
+    activeHours: { start: 6 * 60, end: 20 * 60 },
+    greeting:
+      'Out on the Amber Plains you can see a storm an hour before it arrives, and a caravan two hours before that. Keep to the road and keep your eyes up.',
     factionId: 'traders',
   },
 ]
