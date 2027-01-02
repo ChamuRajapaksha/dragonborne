@@ -131,6 +131,7 @@ import {
   isTreeTrunkTile,
 } from '../world/tileset'
 import { buildRoofs, depthForY, type AreaRoofMarker } from '../world/buildArea'
+import { TreeLayer } from '../world/treeLayer'
 
 const NEW_CHARACTER_AREA_ID = 'forest'
 const INTERACT_RANGE = 55
@@ -230,6 +231,7 @@ export default class WorldScene extends Phaser.Scene {
   /** Crafting stations placed in the area. */
   private stationMarkers: AreaStationMarker[] = []
   private terrain!: Phaser.Tilemaps.TilemapLayerBase
+  private treeLayer!: TreeLayer
   /** Transient hits remaining per tree tile, keyed `"x,y"`; never persisted. */
   private chopProgress = new Map<string, number>()
   /** Transient swings remaining per ore tile, keyed `"x,y"`; never persisted. */
@@ -341,6 +343,8 @@ export default class WorldScene extends Phaser.Scene {
     this.areaDef = area
 
     this.terrain = buildTerrain(this, area)
+    this.treeLayer = new TreeLayer(this)
+    this.treeLayer.build(area.id, resolveAreaRows(area))
     this.bakedLighting = new BakedLighting(this, area)
     const camera = this.cameras.main
     camera.setZoom(1)
@@ -1869,6 +1873,7 @@ export default class WorldScene extends Phaser.Scene {
     this.grantItem(WOOD_ITEM_ID, WOOD_YIELD)
     this.playInteractionPulse()
     this.terrain.putTileAt(STUMP_TILE_INDEX, tree.tileX, tree.tileY)
+    this.treeLayer.setStump(tree.tileX, tree.tileY)
     setProgressFlag(chopFlagKey(this.areaId, tree.tileX, tree.tileY))
     showToast(`+${WOOD_YIELD} Wood Log`)
   }
@@ -1896,6 +1901,7 @@ export default class WorldScene extends Phaser.Scene {
     clearChopFlag(this.areaId, stump.tileX, stump.tileY)
     this.playInteractionPulse()
     this.terrain.putTileAt(TREE_TRUNK_INDEX, stump.tileX, stump.tileY)
+    this.treeLayer.setTree(stump.tileX, stump.tileY)
     showToast('Sapling planted')
   }
 
