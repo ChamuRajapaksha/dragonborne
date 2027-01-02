@@ -41,9 +41,11 @@ export function treeSpritePlacement(
 
 export class TreeLayer {
   private readonly sprites = new Map<string, Phaser.GameObjects.Image>()
+  private readonly scene: Phaser.Scene
   private seed = 0
 
-  constructor(private readonly scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene) {
+    this.scene = scene
     ensureTreeTextures(scene)
   }
 
