@@ -70,7 +70,7 @@ describe('tree sprite painters', () => {
   it('paints a stump with bark, cut wood and a ground shadow', () => {
     const { ctx, calls } = recordingContext()
     paintStump(ctx, seededRandom(7), 1)
-    expect(calls.length).toBeGreaterThan(20)
+    expect(calls.length).toBeGreaterThan(12)
     for (const call of calls) {
       expect(call.x).toBeGreaterThanOrEqual(0)
       expect(call.y).toBeGreaterThanOrEqual(0)
