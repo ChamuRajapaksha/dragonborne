@@ -66,6 +66,23 @@ function scatter(
   }
 }
 
+function circle(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  color: string,
+): void {
+  for (let y = Math.floor(cy - radius); y <= Math.ceil(cy + radius); y += 1) {
+    const dy = (y + 0.5 - cy) / radius
+    if (Math.abs(dy) > 1) continue
+    const half = radius * Math.sqrt(1 - dy * dy)
+    const left = Math.ceil(cx - half - 0.5)
+    const right = Math.floor(cx + half - 0.5)
+    if (right >= left) rect(ctx, left, y, right - left + 1, 1, color)
+  }
+}
+
 function drawGrass(
   ctx: CanvasRenderingContext2D,
   random: () => number,
@@ -207,23 +224,28 @@ function drawTile(
       drawPebbles(ctx, random, variant)
       break
     case 'T': {
-      fill(ctx, variant % 2 === 0 ? PIXEL_PALETTE.grassDeep : 0x196426)
-      scatter(ctx, random, [PIXEL_PALETTE.grass, PIXEL_PALETTE.grassDark], 22)
-      const shift = variant % 2
-      rect(ctx, 1 + shift, 1, 13, 11, css(PIXEL_PALETTE.grassDark))
-      rect(ctx, 3 + shift, 2, 9, 7, css(PIXEL_PALETTE.grass))
-      rect(ctx, 5 + shift, 3, 5, 3, css(PIXEL_PALETTE.grassLight))
-      scatter(ctx, random, [PIXEL_PALETTE.grassLight, PIXEL_PALETTE.grassDeep], 10)
+      fill(ctx, PIXEL_PALETTE.leafDeep)
+      scatter(ctx, random, [PIXEL_PALETTE.leafShadow, PIXEL_PALETTE.grassDark], 14)
+      const lobes = [
+        { x: 8, y: 8, r: 6 },
+        { x: 4 + (variant % 2), y: 6 + (variant % 2), r: 4.5 },
+        { x: 12 - (variant % 2), y: 7, r: 4.5 },
+        { x: 7, y: 11, r: 4 },
+      ]
+      for (const lobe of lobes) {
+        circle(ctx, lobe.x, lobe.y, lobe.r, css(PIXEL_PALETTE.leafShadow))
+      }
+      for (const lobe of lobes) {
+        circle(ctx, lobe.x - 1, lobe.y - 1, lobe.r - 1, css(PIXEL_PALETTE.leafMid))
+      }
+      circle(ctx, 6, 5, 2.5, css(PIXEL_PALETTE.grassLight))
+      rect(ctx, 5, 4, 2, 1, css(PIXEL_PALETTE.leafBright))
+      rect(ctx, 9, 6, 2, 1, css(PIXEL_PALETTE.leafBright))
+      scatter(ctx, random, [PIXEL_PALETTE.leafDeep, PIXEL_PALETTE.grassLight], 5)
       break
     }
     case 't':
-      rect(ctx, 0, 0, TILE_SIZE, TILE_SIZE, css(PIXEL_PALETTE.grassDeep))
-      rect(ctx, 4, 0, 8, TILE_SIZE, css(PIXEL_PALETTE.bark))
-      rect(ctx, 6, 0, 4, TILE_SIZE, css(PIXEL_PALETTE.skinDark))
-      for (let y = 2; y < TILE_SIZE; y += 3) {
-        put(ctx, 6 + Math.floor(random() * 3), y, css(PIXEL_PALETTE.leather))
-      }
-      if (variant > 0) rect(ctx, 4, 10, 2, 4, css(PIXEL_PALETTE.grassDark))
+      drawGrass(ctx, random, variant)
       break
     case '#': {
       fill(ctx, variant % 2 === 0 ? PIXEL_PALETTE.stone : PIXEL_PALETTE.stoneDark)
@@ -295,11 +317,7 @@ function drawTile(
       break
     }
     case 's':
-      fill(ctx, PIXEL_PALETTE.bark)
-      rect(ctx, 3, 3, 10, 9, css(PIXEL_PALETTE.skinDark))
-      rect(ctx, 5, 5, 6, 5, css(PIXEL_PALETTE.path))
-      rect(ctx, 7, 6, 2, 3, css(PIXEL_PALETTE.bark))
-      rect(ctx, 3, 12, 10, 2, css(PIXEL_PALETTE.leather))
+      drawGrass(ctx, random, variant)
       break
     case 'o':
       fill(ctx, PIXEL_PALETTE.stoneDark)
