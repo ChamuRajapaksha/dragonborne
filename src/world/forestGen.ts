@@ -213,6 +213,9 @@ const TRUNK_CHAR = 't'
 const TRUNK_MIN = 35
 const TRUNK_MAX = 45
 
+/** Minimum Chebyshev distance between trunk centers, so crowns never stack. */
+const TRUNK_SPACING = 3
+
 function hasWalkableNeighbour(rows: string[][], tile: TilePoint): boolean {
   return GROWTH_DIRECTIONS.some((direction) => {
     const char = rows[tile.y + direction.y]?.[tile.x + direction.x]
@@ -230,9 +233,16 @@ function placeTrunks(rows: string[][], rng: Rng, scattered: TilePoint[]): void {
   const edgeTiles = scattered.filter((tile) => hasWalkableNeighbour(rows, tile))
   const candidates = shuffle(rng, edgeTiles)
   const target = Math.min(randomInt(rng, TRUNK_MIN, TRUNK_MAX + 1), candidates.length)
-  for (let index = 0; index < target; index += 1) {
-    const tile = candidates[index]
+  const placed: TilePoint[] = []
+  for (const tile of candidates) {
+    if (placed.length >= target) break
+    const tooClose = placed.some(
+      (other) =>
+        Math.max(Math.abs(other.x - tile.x), Math.abs(other.y - tile.y)) < TRUNK_SPACING,
+    )
+    if (tooClose) continue
     rows[tile.y][tile.x] = TRUNK_CHAR
+    placed.push(tile)
   }
 }
 
