@@ -152,6 +152,28 @@ describe('generated choppable trunks', () => {
       }
     }
   })
+
+  it('keeps at least three tiles between trunk centers', () => {
+    for (const seed of TRUNK_SEEDS) {
+      const rows = generateForestMap(seed)
+      const trunks: { x: number; y: number }[] = []
+      rows.forEach((row, y) => {
+        for (let x = 0; x < row.length; x += 1) {
+          if (row[x] === 't') trunks.push({ x, y })
+        }
+      })
+      expect(trunks.length, `seed ${seed} trunk count`).toBeGreaterThanOrEqual(30)
+      for (let index = 0; index < trunks.length; index += 1) {
+        for (let other = index + 1; other < trunks.length; other += 1) {
+          const distance = Math.max(
+            Math.abs(trunks[index].x - trunks[other].x),
+            Math.abs(trunks[index].y - trunks[other].y),
+          )
+          expect(distance, `seed ${seed} trunks ${index} and ${other}`).toBeGreaterThanOrEqual(3)
+        }
+      }
+    }
+  })
 })
 
 const LOOP_SEEDS = [3, 11, 42, 101, 2718, 31415, 65535, 777777, 20260, 999983]
