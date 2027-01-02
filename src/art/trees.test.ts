@@ -24,7 +24,7 @@ function recordingContext(): { ctx: CanvasRenderingContext2D; calls: RectCall[] 
   const calls: RectCall[] = []
   const ctx = {
     fillStyle: '',
-    fillRect(x: number, y: number, w: number, h: number) {
+    fillRect(this: { fillStyle: string }, x: number, y: number, w: number, h: number) {
       calls.push({ x, y, w, h, color: this.fillStyle })
     },
   } as unknown as CanvasRenderingContext2D
